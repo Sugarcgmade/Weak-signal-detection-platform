@@ -1,0 +1,4 @@
+# 复制到获批的方案目录后，按该方案的要求补充配置。
+method_name: null
+method_version: null
+parameters: {}

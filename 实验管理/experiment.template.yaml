@@ -1,0 +1,20 @@
+# 每次实验复制此模板为独立配置，并填写实际使用的值。
+# 相对路径以项目根目录为起点。
+experiment_id: "example"
+method:
+  directory: "AlgorithmLibrary/<方案目录>"
+  version: null
+  # 记录本次实验实际使用的参数，包括生效的默认值。
+  parameters: {}
+inputs:
+  images: "输入图像/<数据集>"
+  annotations: null
+  settings: {}
+output:
+  directory: "输出与评价/example"
+  # 列出本次需保存的中间结果。
+  intermediates: []
+evaluation:
+  # 待定义确认后，填写所用定义版本和指标名称。
+  version: null
+  metrics: []
