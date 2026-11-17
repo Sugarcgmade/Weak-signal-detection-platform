@@ -2,19 +2,33 @@
 # 相对路径以项目根目录为起点。
 experiment_id: "example"
 method:
-  directory: "AlgorithmLibrary/<方案目录>"
+  directory: "AlgorithmLibrary/<方案目录名>"
   version: null
   # 记录本次实验实际使用的参数，包括生效的默认值。
   parameters: {}
 inputs:
   images: "输入图像/<数据集>"
   annotations: null
+  # 记录数据版本、标注规范与修订版本，或合成数据生成记录及其版本。
+  # 在 settings 中记录本次实际使用的输入设置。
   settings: {}
 output:
-  directory: "输出与评价/example"
-  # 列出本次需保存的中间结果。
+  # 方案目录名与 method.directory 末级目录一致，末级实验目录名与 experiment_id 一致。
+  directory: "输出与评价/<方案目录名>/example"
+  # 按实际输出填写中间结果路径，图像归入评价体系/README.md 规定的五类目录。
   intermediates: []
 evaluation:
-  # 待定义确认后，填写所用定义版本和指标名称。
+  # 见评价体系/README.md。按已确认的定义填写评价版本和实际选用的指标及版本。
+  # FROC 可选用 froc-v1.0。常规 ROC 具体口径待确认。
   version: null
   metrics: []
+  # null 表示尚未填写。
+  settings:
+    # 使用 FROC 时记录实际 k_start、k_stop、k_step。实际应用的工作阈值和虚警预算待确认。
+    detection: null
+    # 使用 FROC 时按 froc-v1.0 记录一对一 NCE <= 0.5 匹配。其他匹配口径待确认。
+    matching: null
+    # 使用 SCRG、BSF 时记录背景环模式及实际参数，见 scrg-bsf-v1.1。
+    image_processing: null
+    # Runtime 为可选评价。选用时记录测试条件及计时范围，可比时才横向比较。
+    runtime: null
