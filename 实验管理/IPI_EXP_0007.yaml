@@ -1,0 +1,60 @@
+{
+  "experiment_id": "EXP_0007",
+  "method": {
+    "directory": "AlgorithmLibrary/IPI",
+    "version": "1.0",
+    "parameters": {
+      "patch_height": 50,
+      "patch_width": 50,
+      "y_step": 10,
+      "x_step": 10,
+      "lambda_weight": 0.06741998624632421,
+      "continuation_decay": 0.9,
+      "mu_floor_factor": 0.005,
+      "tolerance": 1e-06,
+      "max_iterations": 1000,
+      "rank_stability_iterations": 10,
+      "cardinality_tolerance": 20,
+      "rank_limit_fraction": 0.3
+    }
+  },
+  "inputs": {
+    "source_type": "Public",
+    "dataset": "输入图像/Public/IPI_作者示例",
+    "images": "输入图像/Public/IPI_作者示例/Images/5.jpg",
+    "annotations": null,
+    "settings": {
+      "grayscale": "as stored",
+      "sha256": "a77db070d209dc046b6cdb7c5be64eda695da45d7058b13a9b278de8cc63197a",
+      "source": "https://github.com/gaocq/IPI-for-small-target-detection/tree/92098285a7bcfac4b5848c16ae2d92ac86472f82/images",
+      "revision": "92098285a7bcfac4b5848c16ae2d92ac86472f82",
+      "upstream_path": "images/5.jpg"
+    }
+  },
+  "output": {
+    "directory": "输出与评价/IPI/EXP_0007",
+    "intermediates": [],
+    "previews": [
+      "输出与评价/IPI/EXP_0007/原始输入图像/5_原图灰度_预览.png",
+      "输出与评价/IPI/EXP_0007/分量图/5_背景分量_预览.png",
+      "输出与评价/IPI/EXP_0007/分量图/5_目标分量_预览.png",
+      "输出与评价/IPI/EXP_0007/最终目标响应图/5_最终目标响应_预览.png"
+    ],
+    "detection_view": "输出与评价/IPI/EXP_0007/最终检测定位图/5_检测_k3.png",
+    "target_component": "输出与评价/IPI/EXP_0007/分量图/5_目标分量.tif",
+    "target_response": "输出与评价/IPI/EXP_0007/最终目标响应图/5_最终目标响应.tif"
+  },
+  "evaluation": {
+    "version": null,
+    "metrics": [],
+    "settings": {
+      "detection": {
+        "version": "froc-v1.0",
+        "display_k": 3
+      },
+      "matching": null,
+      "image_processing": null,
+      "runtime": null
+    }
+  }
+}

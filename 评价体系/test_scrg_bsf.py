@@ -16,6 +16,23 @@ def _roi(shape, x, y, w, h):
 
 
 class BackgroundRingTests(unittest.TestCase):
+    def test_labelme_can_select_one_rectangle_without_changing_roi_statistics(self):
+        original = np.arange(80, dtype=float).reshape(8, 10)
+        processed = original.copy()
+        processed[3:6, 2:5] += 20
+        first = {"shape_type": "rectangle", "points": [[1, 1], [2, 2]]}
+        second = {"shape_type": "rectangle", "points": [[2.3, 3.6], [4.2, 5.1]]}
+        labelme = {"imagePath": "test.tif", "imageWidth": 10, "imageHeight": 8, "shapes": [first, second]}
+        native = _roi(original.shape, 2, 3, 3, 3)
+
+        expected = evaluate_scrg_bsf(original, processed, native)
+        self.assertEqual(evaluate_scrg_bsf(original, processed, labelme, roi_index=1), expected)
+        self.assertEqual(evaluate_scrg_bsf(original, processed, dict(labelme, shapes=[second])), expected)
+        with self.assertRaisesRegex(ValueError, "Choose one with roi_index"):
+            evaluate_scrg_bsf(original, processed, labelme)
+        with self.assertRaisesRegex(ValueError, "out of range"):
+            evaluate_scrg_bsf(original, processed, labelme, roi_index=2)
+
     def assert_regions(self, shape, box, outer, inner, **settings):
         x, y, w, h = box
         target = np.s_[y:y + h, x:x + w]

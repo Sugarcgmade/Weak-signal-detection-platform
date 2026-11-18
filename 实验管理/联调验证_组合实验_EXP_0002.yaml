@@ -1,0 +1,39 @@
+{
+  "experiment_id": "EXP_0002",
+  "method": {
+    "directory": "AlgorithmLibrary/联调验证_组合实验",
+    "version": "1.1",
+    "parameters": {}
+  },
+  "inputs": {
+    "source_type": "Synthetic",
+    "dataset": "输入图像/Synthetic/多弱光斑_复杂噪声_2448x2048",
+    "images": "输入图像/Synthetic/多弱光斑_复杂噪声_2448x2048/001/D_混合图像.tif",
+    "annotations": "输入图像/Synthetic/多弱光斑_复杂噪声_2448x2048/001",
+    "settings": {
+      "metadata": "输入图像/Synthetic/多弱光斑_复杂噪声_2448x2048/001/metadata.json",
+      "components": {
+        "B": "输入图像/Synthetic/多弱光斑_复杂噪声_2448x2048/001/B_背景真值.tif",
+        "T": "输入图像/Synthetic/多弱光斑_复杂噪声_2448x2048/001/T_光斑真值.tif",
+        "N": "输入图像/Synthetic/多弱光斑_复杂噪声_2448x2048/001/N_噪声真值.tif",
+        "D": "输入图像/Synthetic/多弱光斑_复杂噪声_2448x2048/001/D_混合图像.tif"
+      }
+    }
+  },
+  "output": {
+    "directory": "输出与评价/联调验证_组合实验/EXP_0002",
+    "intermediates": [
+      "输出与评价/联调验证_组合实验/EXP_0002/中间处理图/001_Identity.tif"
+    ]
+  },
+  "evaluation": {
+    "version": null,
+    "metrics": [],
+    "settings": {
+      "detection": null,
+      "matching": null,
+      "image_processing": null,
+      "runtime": null
+    }
+  }
+}

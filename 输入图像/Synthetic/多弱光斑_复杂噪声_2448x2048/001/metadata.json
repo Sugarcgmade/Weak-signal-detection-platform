@@ -1,0 +1,209 @@
+{
+  "dataset_name": "多弱光斑_复杂噪声_2448x2048",
+  "image_id": "001",
+  "image": {
+    "width": 2448,
+    "height": 2048,
+    "format": "TIFF",
+    "dtype": "float32",
+    "channels": 1
+  },
+  "files": {
+    "D": "D_混合图像.tif",
+    "B": "B_背景真值.tif",
+    "T": "T_光斑真值.tif",
+    "N": "N_噪声真值.tif"
+  },
+  "sources": {
+    "background": "procedural vertical gradient with two broad Gaussian patches",
+    "target": "five procedural Gaussian spots"
+  },
+  "coordinate_system": {
+    "origin": "top-left",
+    "x_direction": "right",
+    "y_direction": "down"
+  },
+  "noise": {
+    "enabled": true,
+    "background_contains_noise": false,
+    "definition": "N = float32(D - clean), where clean = float32(B + T)",
+    "steps_after_clean": [
+      {
+        "type": "prnu",
+        "operation": "multiply by gain clipped at zero then mean-normalized",
+        "stream_id": 4
+      },
+      {
+        "type": "poisson",
+        "operation": "replace intensity with scaled Poisson counts",
+        "stream_id": 1
+      },
+      {
+        "type": "dark_current",
+        "operation": "add scaled dark-current Poisson counts",
+        "stream_id": 3
+      },
+      {
+        "type": "hot_pixels",
+        "operation": "add fixed hot-pixel offsets",
+        "stream_id": 5
+      },
+      {
+        "type": "gaussian",
+        "operation": "add Gaussian noise",
+        "stream_id": 2
+      }
+    ],
+    "seed_derivation": "numpy.random.default_rng(SeedSequence([config.experiment.seed, stream_id]))"
+  },
+  "postprocessing": [],
+  "generator": {
+    "name": "Weak-Light-Scene-Generator",
+    "version": "sha256:30f3548129e573066a70f1c5adac14a3c22c892dc975524b55c14f59f9c40ff6",
+    "python": "3.13.12",
+    "numpy": "2.4.2"
+  },
+  "config": {
+    "experiment": {
+      "name": "多弱光斑_复杂噪声_2448x2048",
+      "seed": 20261117
+    },
+    "image": {
+      "height": 2048,
+      "width": 2448,
+      "num_frames": 1
+    },
+    "background": {
+      "type": "gradient",
+      "start": 0.006,
+      "end": 0.016,
+      "direction": "vertical"
+    },
+    "noise": {
+      "gaussian": {
+        "enabled": true,
+        "mean": 0.0,
+        "sigma": 0.0015
+      },
+      "poisson": {
+        "enabled": true,
+        "photon_scale": 2500.0
+      },
+      "dark_current": {
+        "enabled": true,
+        "level": 0.002,
+        "photon_scale": 2500.0
+      },
+      "prnu": {
+        "enabled": true,
+        "relative_sigma": 0.06
+      },
+      "hot_pixels": {
+        "enabled": true,
+        "fraction": 0.001,
+        "intensity": 0.04
+      }
+    },
+    "targets": {
+      "count": 5,
+      "items": [
+        {
+          "position": [
+            407.4,
+            379.7
+          ],
+          "intensity": 0.0045,
+          "kernel": {
+            "type": "gaussian",
+            "sigma_x": 2.4,
+            "sigma_y": 3.2
+          }
+        },
+        {
+          "position": [
+            1818.7,
+            506.2
+          ],
+          "intensity": 0.006,
+          "kernel": {
+            "type": "gaussian",
+            "sigma_x": 3.3,
+            "sigma_y": 2.6
+          }
+        },
+        {
+          "position": [
+            1158.3,
+            1012.6
+          ],
+          "intensity": 0.0085,
+          "kernel": {
+            "type": "gaussian",
+            "sigma_x": 4.4,
+            "sigma_y": 3.4
+          }
+        },
+        {
+          "position": [
+            638.8,
+            1546.1
+          ],
+          "intensity": 0.012,
+          "kernel": {
+            "type": "gaussian",
+            "sigma_x": 2.9,
+            "sigma_y": 2.7
+          }
+        },
+        {
+          "position": [
+            2001.25,
+            1575.5
+          ],
+          "intensity": 0.016,
+          "kernel": {
+            "type": "gaussian",
+            "sigma_x": 5.0,
+            "sigma_y": 3.9
+          }
+        }
+      ]
+    }
+  },
+  "generation": {
+    "mode": "standalone_multi_target",
+    "spatial_units": "pixels (integer coordinates are pixel centers)",
+    "background_patches": [
+      {
+        "position": [
+          760.0,
+          560.0
+        ],
+        "intensity": 0.004,
+        "kernel": {
+          "type": "gaussian",
+          "sigma_x": 440.0,
+          "sigma_y": 290.0
+        }
+      },
+      {
+        "position": [
+          1840.0,
+          1290.0
+        ],
+        "intensity": 0.003,
+        "kernel": {
+          "type": "gaussian",
+          "sigma_x": 310.0,
+          "sigma_y": 440.0
+        }
+      }
+    ],
+    "replay_steps": [
+      "Construct ImageConfig, BackgroundConfig and NoiseConfig from the config object. Construct TargetConfig and GaussianKernelConfig from each target and background patch.",
+      "Create B with background.generate_background(image, background_config). Add all background_patches in the recorded order with target.render_single_target(image, patch), using float32.",
+      "Start T with float32 zeros. Add target.render_single_target(image, target) for each config.targets.items entry in order.",
+      "Compute clean = T + B, D = noise.apply_noise(clean, noise_config, config.experiment.seed), and N = D - clean in float32. Export the single frame of each component."
+    ]
+  }
+}

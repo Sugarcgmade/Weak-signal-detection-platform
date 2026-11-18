@@ -1,0 +1,18 @@
+{
+  "image_id": "Misc_96",
+  "image_height": 215,
+  "image_width": 291,
+  "rois": [
+    {
+      "x": 146,
+      "y": 113,
+      "w": 16,
+      "h": 10
+    }
+  ],
+  "source_masks": [
+    "输入图像/Public/SIRST/masks/Misc_96_pixels0.png"
+  ],
+  "source_xml": "输入图像/Public/SIRST/masks/Misc_96.xml",
+  "conversion": "minimal rectangle enclosing nonzero pixels, zero-based half-open bounds"
+}

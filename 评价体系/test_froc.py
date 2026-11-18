@@ -1,4 +1,7 @@
+import json
 import unittest
+from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 import numpy as np
 
@@ -56,6 +59,49 @@ class MatchingTests(unittest.TestCase):
 
 
 class FrocTests(unittest.TestCase):
+    def test_labelme_json_reads_all_rectangles_and_keeps_native_results(self):
+        image = np.zeros((6, 8))
+        image[2, 3], image[4, 6], image[0, 0] = 10, 9, 1
+        labelme = {
+            "imagePath": r"..\Images\001.png", "imageHeight": 6, "imageWidth": 8,
+            "imageData": None,
+            "shapes": [
+                {"label": "one", "shape_type": "rectangle", "points": [[4.1, 3.1], [1.9, 1.9]]},
+                {"label": "note", "shape_type": "point", "points": [[2, 2]]},
+                {"label": "two", "shape_type": "rectangle", "points": [[6, 4], [8, 6]]},
+            ],
+        }
+        native = _annotation(
+            image, "001", {"x": 1, "y": 1, "w": 4, "h": 3}, {"x": 6, "y": 4, "w": 2, "h": 2},
+        )
+        settings = dict(k_start=1, k_stop=2, k_step=1)
+        with NamedTemporaryFile(mode="w", suffix=".json", encoding="utf-8-sig", delete=False) as output:
+            path = Path(output.name)
+            self.addCleanup(path.unlink)
+            json.dump(labelme, output)
+        actual = evaluate_froc([(image, path)], **settings)
+        self.assertEqual(actual, evaluate_froc([(image, native)], **settings))
+        self.assertEqual((actual[0].tp, actual[0].fn), (2, 0))
+
+    def test_labelme_distinguishes_confirmed_empty_from_unusable_shapes(self):
+        image = np.array([[0, 1, 5], [0, 0, 0]])
+        labelme = {"imagePath": "001.png", "imageHeight": 2, "imageWidth": 3, "shapes": []}
+        settings = dict(k_start=0, k_stop=0, k_step=1)
+        point, = evaluate_froc([(image, labelme)], **settings)
+        self.assertIsNone(point.pd)
+        self.assertEqual((point.tp, point.fp, point.fn), (0, 1, 0))
+
+        for shape in (
+            {"shape_type": "polygon", "points": [[0, 0], [2, 0], [2, 2]]},
+            {"shape_type": "rectangle", "points": [[1.1, 1], [1.1, 1.5]]},
+            {"shape_type": "rectangle", "points": [[0, 0], [3.1, 2]]},
+            {"shape_type": "rectangle", "points": [[float("nan"), 0], [3, 2]]},
+        ):
+            with self.subTest(shape=shape), self.assertRaises(ValueError):
+                evaluate_froc([(image, dict(labelme, shapes=[shape]))], **settings)
+        with self.assertRaisesRegex(ValueError, "dimensions differ"):
+            evaluate_froc([(image, dict(labelme, imageWidth=4))], **settings)
+
     def test_counts_across_one_group_and_debug_details(self):
         first = np.zeros((8, 10))
         first[2, 2], first[6, 8], first[0, 0] = 8, 5, 1

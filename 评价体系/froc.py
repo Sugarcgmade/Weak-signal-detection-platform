@@ -1,6 +1,5 @@
 """Evaluate one group of target maps and annotations with an FROC sweep."""
 
-import json
 from collections import deque
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
@@ -12,6 +11,7 @@ from pathlib import Path
 import numpy as np
 
 from .froc_detector import Candidate, TargetMap, detect_components, load_target_map
+from .labelme_annotations import load_annotation
 
 
 _NCE_LIMIT = 0.5
@@ -66,10 +66,7 @@ class FrocPoint:
 def _read_annotation(
     annotation: str | Path | Mapping[str, object], shape: tuple[int, int]
 ) -> tuple[str, tuple[TruthBox, ...]]:
-    if isinstance(annotation, (str, Path)):
-        annotation = json.loads(Path(annotation).read_text(encoding="utf-8-sig"))
-    if not isinstance(annotation, Mapping):
-        raise ValueError("Annotation must be a JSON object.")
+    annotation = load_annotation(annotation)
 
     height, width = shape
     image_id = annotation.get("image_id")
@@ -206,7 +203,7 @@ def evaluate_froc(
     k_stop: float,
     k_step: float,
 ) -> tuple[FrocPoint, ...]:
-    """Sweep k for one group of (target map, ROI annotation) pairs."""
+    """Sweep k for one group of (target map, native or Labelme annotation) pairs."""
     prepared = []
     ids = set()
     for source, annotation in samples:

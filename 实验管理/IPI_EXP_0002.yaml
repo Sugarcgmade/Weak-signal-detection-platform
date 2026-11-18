@@ -1,0 +1,88 @@
+{
+  "experiment_id": "EXP_0002",
+  "method": {
+    "directory": "AlgorithmLibrary/IPI",
+    "version": "1.0",
+    "parameters": {
+      "patch_height": 50,
+      "patch_width": 50,
+      "y_step": 10,
+      "x_step": 10,
+      "lambda_weight": 0.020211302086361082,
+      "continuation_decay": 0.9,
+      "mu_floor_factor": 0.005,
+      "tolerance": 1e-06,
+      "max_iterations": 1000,
+      "rank_stability_iterations": 10,
+      "cardinality_tolerance": 20,
+      "rank_limit_fraction": 0.3
+    }
+  },
+  "inputs": {
+    "source_type": "Synthetic",
+    "dataset": "输入图像/Synthetic/多弱光斑_复杂噪声_2448x2048_提亮",
+    "images": "输入图像/Synthetic/多弱光斑_复杂噪声_2448x2048_提亮/001/D_混合图像.tif",
+    "annotations": "输入图像/Synthetic/多弱光斑_复杂噪声_2448x2048_提亮/001",
+    "settings": {
+      "metadata": "输入图像/Synthetic/多弱光斑_复杂噪声_2448x2048_提亮/001/metadata.json",
+      "sha256": "0ee69396b4966ebfbf709fda8fe5987eec02097e42394fed3895dfcdd24a4073"
+    }
+  },
+  "output": {
+    "directory": "输出与评价/IPI/EXP_0002",
+    "intermediates": [],
+    "previews": [
+      "输出与评价/IPI/EXP_0002/原始输入图像/001_原始输入_预览.png",
+      "输出与评价/IPI/EXP_0002/分量图/001_背景分量_预览.png",
+      "输出与评价/IPI/EXP_0002/分量图/001_目标分量_预览.png",
+      "输出与评价/IPI/EXP_0002/最终目标响应图/001_最终目标响应_预览.png"
+    ],
+    "detection_view": "输出与评价/IPI/EXP_0002/最终检测定位图/001_IPI检测_k3.png",
+    "target_component": "输出与评价/IPI/EXP_0002/分量图/001_目标分量.tif",
+    "target_response": "输出与评价/IPI/EXP_0002/最终目标响应图/001_最终目标响应.tif"
+  },
+  "evaluation": {
+    "version": "1.0",
+    "metrics": [
+      {
+        "name": "SCRG",
+        "version": "scrg-bsf-v1.1"
+      },
+      {
+        "name": "BSF",
+        "version": "scrg-bsf-v1.1"
+      },
+      {
+        "name": "FROC",
+        "version": "froc-v1.0"
+      }
+    ],
+    "settings": {
+      "detection": {
+        "version": "froc-v1.0",
+        "k_start": 0.0,
+        "k_stop": 47.0,
+        "k_step": 0.25,
+        "display_k": 3.0
+      },
+      "matching": {
+        "method": "maximum_cardinality_one_to_one",
+        "nce_limit": 0.5
+      },
+      "image_processing": {
+        "roi": "输入图像/Synthetic/多弱光斑_复杂噪声_2448x2048_提亮/001/D_混合图像.json",
+        "roi_sha256": "a5c076922fc0f015b546ae0c498f0623f87b206781023f7e7f936c838cf02381",
+        "roi_indices": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "inner_scale": 1.5,
+        "outer_scale": 4.0
+      },
+      "runtime": null
+    }
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "experiment_id": "EXP_0011",
+  "method": {
+    "directory": "AlgorithmLibrary/IPI",
+    "version": "1.0",
+    "sample_parameters": {
+      "001": {
+        "lambda_weight": 0.05439282932204212
+      },
+      "002": {
+        "lambda_weight": 0.05773502691896257
+      },
+      "003": {
+        "lambda_weight": 0.05862103817605492
+      }
+    },
+    "parameters": {
+      "patch_height": 50,
+      "patch_width": 50,
+      "y_step": 10,
+      "x_step": 10,
+      "continuation_decay": 0.9,
+      "mu_floor_factor": 0.005,
+      "tolerance": 1e-06,
+      "max_iterations": 1000,
+      "rank_stability_iterations": 10,
+      "cardinality_tolerance": 20,
+      "rank_limit_fraction": 0.3
+    }
+  },
+  "inputs": {
+    "samples": [
+      {
+        "sample_id": "001",
+        "source_type": "Public",
+        "dataset": "输入图像/Public/SIRST",
+        "image": "输入图像/Public/SIRST/images/Misc_70.png",
+        "annotations": "输入图像/Public/SIRST/masks/Misc_70.weaklight.json",
+        "settings": {
+          "grayscale": "MATLAB rgb2gray",
+          "sha256": "bf572772a88cd178237ab5db36705373ef468ac5f84ea83384e14c5169a8d6c2"
+        }
+      },
+      {
+        "sample_id": "002",
+        "source_type": "Public",
+        "dataset": "输入图像/Public/SIRST",
+        "image": "输入图像/Public/SIRST/images/Misc_214.png",
+        "annotations": "输入图像/Public/SIRST/masks/Misc_214.weaklight.json",
+        "settings": {
+          "grayscale": "MATLAB rgb2gray",
+          "sha256": "5379c5814c7f6d89c9fa5dc6a2b358b773ed40350684e7725a742e4f0f4be832"
+        }
+      },
+      {
+        "sample_id": "003",
+        "source_type": "Public",
+        "dataset": "输入图像/Public/SIRST",
+        "image": "输入图像/Public/SIRST/images/Misc_96.png",
+        "annotations": "输入图像/Public/SIRST/masks/Misc_96.weaklight.json",
+        "settings": {
+          "grayscale": "MATLAB rgb2gray",
+          "sha256": "0feaff3cbe609ab864e6396073ac0d2d346fc049e1186f0980747a906d62268e"
+        }
+      }
+    ]
+  },
+  "output": {
+    "directory": "输出与评价/IPI/EXP_0011",
+    "intermediates": [],
+    "samples": {
+      "001": {
+        "original": "输出与评价/IPI/EXP_0011/原始输入图像/001_Misc_70_原始输入.png",
+        "background_component": "输出与评价/IPI/EXP_0011/分量图/001_Misc_70_背景分量.tif",
+        "target_component": "输出与评价/IPI/EXP_0011/分量图/001_Misc_70_目标分量.tif",
+        "target_response": "输出与评价/IPI/EXP_0011/最终目标响应图/001_Misc_70_最终目标响应.tif"
+      },
+      "002": {
+        "original": "输出与评价/IPI/EXP_0011/原始输入图像/002_Misc_214_原始输入.png",
+        "background_component": "输出与评价/IPI/EXP_0011/分量图/002_Misc_214_背景分量.tif",
+        "target_component": "输出与评价/IPI/EXP_0011/分量图/002_Misc_214_目标分量.tif",
+        "target_response": "输出与评价/IPI/EXP_0011/最终目标响应图/002_Misc_214_最终目标响应.tif"
+      },
+      "003": {
+        "original": "输出与评价/IPI/EXP_0011/原始输入图像/003_Misc_96_原始输入.png",
+        "background_component": "输出与评价/IPI/EXP_0011/分量图/003_Misc_96_背景分量.tif",
+        "target_component": "输出与评价/IPI/EXP_0011/分量图/003_Misc_96_目标分量.tif",
+        "target_response": "输出与评价/IPI/EXP_0011/最终目标响应图/003_Misc_96_最终目标响应.tif"
+      }
+    }
+  },
+  "evaluation": {
+    "version": "scrg-bsf-v1.1",
+    "metrics": [
+      {
+        "name": "SCRG",
+        "version": "scrg-bsf-v1.1"
+      },
+      {
+        "name": "BSF",
+        "version": "scrg-bsf-v1.1"
+      }
+    ],
+    "settings": {
+      "detection": null,
+      "matching": null,
+      "image_processing": {
+        "samples": {
+          "001": {
+            "roi": "输入图像/Public/SIRST/masks/Misc_70.weaklight.json",
+            "roi_index": 0,
+            "inner_scale": 1.5,
+            "outer_scale": 4.0
+          },
+          "002": {
+            "roi": "输入图像/Public/SIRST/masks/Misc_214.weaklight.json",
+            "roi_index": 0,
+            "inner_scale": 1.5,
+            "outer_scale": 4.0
+          },
+          "003": {
+            "roi": "输入图像/Public/SIRST/masks/Misc_96.weaklight.json",
+            "roi_index": 0,
+            "inner_scale": 1.5,
+            "outer_scale": 4.0
+          }
+        }
+      },
+      "runtime": null
+    }
+  }
+}

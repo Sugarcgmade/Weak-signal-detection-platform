@@ -1,0 +1,533 @@
+"""在同一个实验中对一张或多张图像执行 IPI 并归档。"""
+
+import argparse
+from collections.abc import Sequence
+from dataclasses import dataclass, replace
+import hashlib
+import json
+from math import sqrt
+from pathlib import Path
+import re
+import shutil
+from time import perf_counter, sleep
+from uuid import uuid4
+
+import cv2
+import numpy as np
+
+from 评价体系.labelme_annotations import load_annotation
+from 评价体系.scrg_bsf import evaluate_scrg_bsf
+
+from .ipi import PatchGrid, normalize_patch_image, solve_apg
+
+
+METHOD_DIR = Path(__file__).resolve().parent
+ROOT = METHOD_DIR.parents[1]
+REPORT_TEMPLATE = ROOT / "输出与评价" / "报告模板" / "EXPERIMENT_REPORT.template.md"
+BATCH_REPORT_TEMPLATE = REPORT_TEMPLATE.with_name("BATCH_EXPERIMENT_REPORT.template.md")
+IMAGE_DIRECTORIES = ("原始输入图像", "中间处理图", "分量图", "最终目标响应图", "最终检测定位图")
+METRIC_VERSION = "scrg-bsf-v1.1"
+METRIC_LABELS = {
+    "scr_in": "原图 SCR", "scr_out": "响应图 SCR", "scrg": "SCRG",
+    "bsf_local": "局部 BSF", "bsf_global": "全局 BSF",
+}
+UNDEFINED_METRIC_NOTE = "背景环像素不足、分母为零或结果非有限时，对应指标记为未定义。"
+IMAGE_LABELS = {
+    "original": "原图", "background_component": "背景分量",
+    "target_component": "目标分量", "target_response": "最终目标响应",
+}
+RING = {"inner_scale": 1.5, "outer_scale": 4.0}
+STOP_LABELS = {
+    "tolerance": "达到 APG 数值容差",
+    "rank_stability": "触发作者源码的秩和非零数稳定条件",
+    "rank_limit": "触发作者源码的秩上限",
+    "max_iterations": "达到迭代上限",
+}
+# MATLAB rgb2gray weights in OpenCV BGR order.
+BGR_WEIGHTS = np.array([0.114020904255103, 0.587043074451121, 0.298936021293776])
+
+
+@dataclass(frozen=True)
+class SampleInput:
+    path: Path
+    is_sample_directory: bool = False
+    roi_path: Path | None = None
+    roi_index: int | None = None
+
+
+@dataclass(frozen=True)
+class ImageResult:
+    inputs: dict
+    parameters: dict
+    files: dict[str, Path]
+    summary: dict
+
+
+def project_path(path: Path) -> str:
+    return path.relative_to(ROOT).as_posix()
+
+
+def read_input_image(source_bytes: bytes) -> np.ndarray:
+    if not source_bytes:
+        raise ValueError("输入图像文件为空。")
+    image = cv2.imdecode(np.frombuffer(source_bytes, dtype=np.uint8), cv2.IMREAD_UNCHANGED)
+    if image is None or not image.size or not np.isfinite(image).all():
+        raise ValueError("需要非空、像素有限的图像。")
+    return image
+
+
+def matlab_grayscale(image: np.ndarray) -> np.ndarray:
+    if image.ndim == 2:
+        return image
+    if image.ndim != 3 or image.shape[2] != 3:
+        raise ValueError("公开图像须为单通道灰度图或三通道 RGB 图。")
+    grayscale = image @ BGR_WEIGHTS
+    if image.dtype.kind == "u":
+        grayscale = np.floor(grayscale + 0.5)
+    return grayscale.astype(image.dtype, copy=False)
+
+
+def write_component(path: Path, image: np.ndarray) -> None:
+    ok, encoded = cv2.imencode(".tif", image)
+    if not ok:
+        raise ValueError(f"无法编码 {path.name}。")
+    decoded = cv2.imdecode(encoded, cv2.IMREAD_UNCHANGED)
+    if decoded is None or decoded.dtype != np.float64 or not np.array_equal(image, decoded):
+        raise ValueError(f"{path.name} 的 float64 TIFF 往返检查失败。")
+    path.write_bytes(encoded.tobytes())
+
+
+def _run_image(source: SampleInput, method_parameters: dict, staging: Path, sample_id: str | None) -> ImageResult:
+    roi_path, roi_index = source.roi_path, source.roi_index
+    if roi_index is not None and roi_path is None:
+        raise ValueError("选择 ROI 序号时须指定标注文件。")
+    if source.is_sample_directory:
+        sample = source.path
+        metadata_path = sample / "metadata.json"
+        metadata = json.loads(metadata_path.read_text(encoding="utf-8-sig"))
+        if (metadata["dataset_name"], metadata["image_id"]) != (sample.parent.name, sample.name):
+            raise ValueError("生成记录的数据集或样本编号与目录不一致。")
+        source_type, dataset, sample_name = "Synthetic", sample.parent, sample.name
+        image_path = sample / metadata["files"]["D"]
+        source_bytes = image_path.read_bytes()
+        image = read_input_image(source_bytes)
+        info = metadata["image"]
+        if (source_bytes[:4] not in (b"II*\x00", b"MM\x00*") or info["format"] != "TIFF"
+                or info["channels"] != 1 or image.shape != (info["height"], info["width"])
+                or image.dtype != np.dtype(info["dtype"])):
+            raise ValueError("需要与生成记录尺寸和数值类型一致的单通道 TIFF。")
+        annotations = project_path(sample)
+        input_settings = {"metadata": project_path(metadata_path)}
+    else:
+        image_path = source.path
+        public = ROOT / "输入图像" / "Public"
+        if not image_path.is_relative_to(public) or len(image_path.relative_to(public).parts) < 2:
+            raise ValueError("--image 应指向 输入图像/Public/<数据集名>/ 下的单张图。")
+        source_type, sample_name = "Public", image_path.stem
+        dataset = public / image_path.relative_to(public).parts[0]
+        source_bytes = image_path.read_bytes()
+        decoded = read_input_image(source_bytes)
+        image = matlab_grayscale(decoded)
+        annotations = None
+        input_settings = {"grayscale": "MATLAB rgb2gray" if decoded.ndim == 3 else "as stored"}
+
+    annotation = None
+    if roi_path is not None:
+        roi_path = (ROOT / roi_path).resolve()
+        project_path(roi_path)
+        annotation = load_annotation(roi_path)
+        if annotation.get("image_id") not in (sample_name, image_path.stem):
+            raise ValueError("矩形标注的图像编号与输入样本不符。")
+        if source_type == "Public":
+            annotations = project_path(roi_path)
+
+    parameters = method_parameters.copy()
+    grid_settings = {name: parameters.pop(name) for name in ("patch_height", "patch_width", "y_step", "x_step")}
+    grid = PatchGrid(image.shape, **grid_settings)
+    if parameters["lambda_weight"] is None:
+        parameters["lambda_weight"] = 1 / sqrt(max(image.shape))
+    print(f"{dataset.name}/{sample_name} · {image.shape[1]}×{image.shape[0]} {image.dtype}", flush=True)
+    print(f"Patch-Image {grid.matrix_shape[0]}×{grid.matrix_shape[1]}，正在执行 APG。", flush=True)
+
+    observed = grid.extract(image)
+    offset, scale = normalize_patch_image(observed)
+    start = perf_counter()
+
+    def show_progress(entry: dict) -> None:
+        print(f"APG {entry['iteration']:4d}  rank={entry['rank']:4d}  "
+              f"criterion={entry['stopping_criterion']:.3e}  "
+              f"residual={entry['relative_patch_residual']:.3e}", flush=True)
+
+    result = solve_apg(observed, **parameters, progress=show_progress)
+    apg_seconds = perf_counter() - start
+    del observed
+    print(f"{STOP_LABELS[result.stop_reason]}，正在重建分量。", flush=True)
+    background, target = grid.reconstruct(result.background), grid.reconstruct(result.target)
+    height, width = grid.covered_shape
+    background[:height, :width] *= scale
+    background[:height, :width] += offset
+    target *= scale
+
+    evaluation = {"version": METRIC_VERSION, "status": "missing_roi", "values": None}
+    if annotation is not None:
+        values = evaluate_scrg_bsf(image, target, annotation, roi_index=roi_index, **RING)
+        evaluation.update(
+            status="evaluated", values=values,
+            settings={"roi": project_path(roi_path), "roi_index": 0 if roi_index is None else roi_index, **RING},
+        )
+
+    inputs = {
+        "source_type": source_type, "dataset": project_path(dataset),
+        "image": project_path(image_path), "annotations": annotations,
+        "settings": {**input_settings, "sha256": hashlib.sha256(source_bytes).hexdigest()},
+    }
+    name = sample_name if sample_id is None else f"{sample_id}_{sample_name}"
+    files = {
+        "original": Path(IMAGE_DIRECTORIES[0]) / f"{name}_原始输入{image_path.suffix}",
+        "background_component": Path(IMAGE_DIRECTORIES[2]) / f"{name}_背景分量.tif",
+        "target_component": Path(IMAGE_DIRECTORIES[2]) / f"{name}_目标分量.tif",
+        "target_response": Path(IMAGE_DIRECTORIES[3]) / f"{name}_最终目标响应.tif",
+    }
+    (staging / files["original"]).write_bytes(source_bytes)
+    write_component(staging / files["background_component"], background)
+    write_component(staging / files["target_component"], target)
+    shutil.copyfile(staging / files["target_component"], staging / files["target_response"])
+    summary = {
+        "input_shape": image.shape, "input_dtype": str(image.dtype), "input_sha256": inputs["settings"]["sha256"],
+        "patch_matrix_shape": grid.matrix_shape, "covered_shape": grid.covered_shape,
+        "input_scale_transform": {"offset": offset, "scale": scale},
+        "step_size": 0.5, "mu_floor": result.mu_floor, "apg_seconds": apg_seconds,
+        "stop_reason": result.stop_reason, "apg_trace": result.trace,
+        "components": {
+            "background": {"min": float(background.min()), "max": float(background.max())},
+            "target": {"min": float(target.min()), "max": float(target.max()), "nonzero": int(np.count_nonzero(target))},
+        },
+        "evaluation": evaluation, "numpy_version": np.__version__, "opencv_version": cv2.__version__,
+    }
+    return ImageResult(inputs, {**grid_settings, **parameters}, files, summary)
+
+
+def _experiment_config(
+    experiment_id: str, method: dict, output: Path, results: dict[str, ImageResult],
+) -> dict:
+    first = next(iter(results.values()))
+    output_settings = {"directory": project_path(output), "intermediates": []}
+    method_settings = {"directory": project_path(METHOD_DIR), "version": method["method_version"]}
+    if len(results) == 1:
+        inputs = first.inputs.copy()
+        inputs["images"] = inputs.pop("image")
+        method_settings["parameters"] = first.parameters
+        evaluation_settings = first.summary["evaluation"].get("settings")
+        output_settings.update({
+            key: project_path(output / first.files[key]) for key in ("target_component", "target_response")
+        })
+    else:
+        inputs = {"samples": [{"sample_id": sample_id, **result.inputs} for sample_id, result in results.items()]}
+        output_settings["samples"] = {
+            sample_id: {role: project_path(output / path) for role, path in result.files.items()}
+            for sample_id, result in results.items()
+        }
+        parameters = method["parameters"].copy()
+        if parameters["lambda_weight"] is None:
+            del parameters["lambda_weight"]
+            method_settings["sample_parameters"] = {
+                sample_id: {"lambda_weight": result.parameters["lambda_weight"]}
+                for sample_id, result in results.items()
+            }
+        method_settings["parameters"] = parameters
+        evaluated = {
+            sample_id: result.summary["evaluation"]["settings"]
+            for sample_id, result in results.items() if result.summary["evaluation"]["status"] == "evaluated"
+        }
+        evaluation_settings = {"samples": evaluated} if evaluated else None
+
+    return {
+        "experiment_id": experiment_id,
+        "method": method_settings,
+        "inputs": inputs,
+        "output": output_settings,
+        "evaluation": {
+            "version": METRIC_VERSION if evaluation_settings else None,
+            "metrics": [{"name": name, "version": METRIC_VERSION} for name in ("SCRG", "BSF")]
+            if evaluation_settings else [],
+            "settings": {"detection": None, "matching": None, "image_processing": evaluation_settings, "runtime": None},
+        },
+    }
+
+
+def _image_links(files: dict[str, Path]) -> str:
+    return " · ".join(f"[{IMAGE_LABELS[role]}](<{path.as_posix()}>)" for role, path in files.items())
+
+
+def _metric_value(value: float | None) -> str:
+    return "未定义" if value is None else f"{value:.8g}"
+
+
+def _single_report(result: ImageResult) -> dict[str, str]:
+    summary, parameters = result.summary, result.parameters
+    height, width = summary["input_shape"]
+    covered_height, covered_width = summary["covered_shape"]
+    rows, columns = summary["patch_matrix_shape"]
+    offset, scale = (summary["input_scale_transform"][key] for key in ("offset", "scale"))
+    trace = summary["apg_trace"]
+    final = trace[-1]
+    evaluation = summary["evaluation"]
+    conditions = f"""- 输入 `{result.inputs['image']}`，进入 IPI 的灰度图为 {width}×{height} `{summary['input_dtype']}`。输入设置及 SHA-256 见配置。
+- 研究问题为作者 MATLAB 核心在该样本上的分解表现。窗口为 {parameters['patch_width']}×{parameters['patch_height']}，横纵步长为 {parameters['x_step']}/{parameters['y_step']} 像素，λ={parameters['lambda_weight']:.9g}。
+- 将 `{rows} × {columns}` 的 Patch-Image 减去 `{offset:.17g}` 再除以 `{scale:.17g}` 后送入 APG。重建分量换回原图强度单位。"""
+    evaluation_text = "缺少矩形 ROI，无法计算 SCRG 和 BSF。"
+    if evaluation["status"] == "evaluated":
+        settings = evaluation["settings"]
+        conditions += (
+            f"\n- SCRG 和 BSF 采用 `{METRIC_VERSION}`。取 `{settings['roi']}` 的第 {settings['roi_index']} 个 ROI"
+            f"（从 0 开始），比例背景环的内外倍率为 {settings['inner_scale']:g} 和 {settings['outer_scale']:g}。"
+        )
+        values = evaluation["values"]
+        evaluation_text = "\n".join([
+            "| 指标 | 数值 |", "| --- | --- |",
+            *(f"| {label} | {_metric_value(values[key])} |" for key, label in METRIC_LABELS.items()),
+        ])
+        if None in values.values():
+            evaluation_text += f"\n\n{UNDEFINED_METRIC_NOTE}"
+
+    return {
+        "conditions": conditions,
+        "results": f"""### APG 分解
+
+| 检查项 | 结果 |
+| --- | --- |
+| 停止原因 | {STOP_LABELS[summary['stop_reason']]}，共 {len(trace)} 次迭代 |
+| 数值收敛判据 | {trace[0]['stopping_criterion']:.6g} → {final['stopping_criterion']:.6g}，容差 {parameters['tolerance']:.6g} |
+| 相对 Patch-Image 残差 `‖D−B−T‖F/‖D‖F` | {trace[0]['relative_patch_residual']:.6g} → {final['relative_patch_residual']:.6g} |
+| 最终背景秩、稀疏矩阵非零数 | {final['rank']}、{final['cardinality']} |
+| APG 耗时 | {summary['apg_seconds']:.1f} 秒，仅计 μ 初始化和迭代 |
+
+### SCRG 与 BSF
+
+{evaluation_text}""",
+        "visuals": f"""- {_image_links(result.files)}
+- 原图按原始字节归档。背景和目标分量均通过 float64 TIFF 逐像素往返检查。最终目标响应保存同一份目标分量 `T`。
+- 窗口覆盖左上 {covered_width}×{covered_height} 像素。右侧 {width - covered_width} 列、底部 {height - covered_height} 行沿用作者代码的零值边界。""",
+    }
+
+
+def _batch_report(results: dict[str, ImageResult]) -> dict[str, str]:
+    settings = next(iter(results.values())).parameters
+    sample_rows, metric_rows, apg_rows, image_rows = [], [], [], []
+    evaluated_count = 0
+    undefined_count = 0
+    for sample_id, result in results.items():
+        summary = result.summary
+        height, width = summary["input_shape"]
+        covered_height, covered_width = summary["covered_shape"]
+        evaluation = summary["evaluation"]
+        roi = "缺少 ROI"
+        values = evaluation["values"]
+        metric_cells = " | ".join("—" for _ in METRIC_LABELS)
+        if values is not None:
+            evaluated_count += 1
+            undefined_count += sum(value is None for value in values.values())
+            roi_settings = evaluation["settings"]
+            roi = f"`{roi_settings['roi']}`，ROI {roi_settings['roi_index']}"
+            metric_cells = " | ".join(_metric_value(values[key]) for key in METRIC_LABELS)
+        sample_rows.append(
+            f"| {sample_id} | `{result.inputs['image']}` | {width}×{height} `{summary['input_dtype']}` | "
+            f"λ={result.parameters['lambda_weight']:.9g}，{roi} |"
+        )
+        metric_rows.append(f"| {sample_id} | {metric_cells} |")
+        trace = summary["apg_trace"]
+        apg_rows.append(
+            f"| {sample_id} | {STOP_LABELS[summary['stop_reason']]} | {len(trace)} | "
+            f"{trace[-1]['relative_patch_residual']:.6g} | {covered_width}×{covered_height} | {summary['apg_seconds']:.1f} |"
+        )
+        image_rows.append(f"| {sample_id} | {_image_links(result.files)} |")
+
+    conditions = (
+        f"- 共处理 {len(results)} 张图，逐图执行作者 MATLAB 核心对应的分解与重建。\n"
+        f"- 共用 {settings['patch_width']}×{settings['patch_height']} 窗口，横纵步长为 "
+        f"{settings['x_step']}/{settings['y_step']} 像素，APG 容差为 {settings['tolerance']:.6g}。"
+    )
+    if evaluated_count:
+        conditions += (
+            f"\n- SCRG 和 BSF 采用 `{METRIC_VERSION}`，比例背景环内外倍率为 "
+            f"{RING['inner_scale']:g} 和 {RING['outer_scale']:g}。ROI 序号从 0 开始。"
+        )
+    coverage = f"{evaluated_count}/{len(results)} 张图完成 ROI 评价。"
+    if evaluated_count < len(results):
+        coverage += "标为 `—` 的样本缺少矩形 ROI。"
+    if undefined_count:
+        coverage += f"其中 {undefined_count} 个指标结果未定义。{UNDEFINED_METRIC_NOTE}"
+
+    return {
+        "conditions": conditions,
+        "samples": "\n".join([
+            "| 样本 | 输入路径 | 尺寸及类型 | 标注与逐图设置 |", "| --- | --- | --- | --- |", *sample_rows,
+        ]),
+        "results": "\n".join([
+            coverage, "", "### SCRG 与 BSF", "",
+            "| 样本 | " + " | ".join(METRIC_LABELS.values()) + " |",
+            "| " + " | ".join(["---"] * (1 + len(METRIC_LABELS))) + " |", *metric_rows,
+            "", "### APG 分解", "",
+            "| 样本 | 停止原因 | 迭代次数 | 最终相对残差 | 左上窗口覆盖区 | APG 耗时（秒） |",
+            "| --- | --- | --- | --- | --- | --- |", *apg_rows,
+            "", "覆盖区以外按作者代码取零值。APG 耗时仅计 μ 初始化和迭代，完整记录见 [run.json](run.json)。",
+        ]),
+        "visuals": "\n".join([
+            "| 样本 | 图像产物 |", "| --- | --- |", *image_rows, "",
+            "原图按原始字节归档。背景和目标分量均通过 float64 TIFF 逐像素往返检查。每张图的最终目标响应与目标分量 `T` 字节一致。",
+        ]),
+    }
+
+
+def run(
+    experiment_id: str,
+    sample_directory: Path | None = None,
+    roi_path: Path | None = None,
+    roi_index: int | None = None,
+    *,
+    image_file: Path | None = None,
+    samples: Sequence[SampleInput] | None = None,
+) -> Path:
+    if not re.fullmatch(r"EXP_\d{4}", experiment_id):
+        raise ValueError("实验编号格式为 EXP_0001。")
+    output = ROOT / "输出与评价" / "IPI" / experiment_id
+    config_path = ROOT / "实验管理" / f"IPI_{experiment_id}.yaml"
+    if output.exists() or config_path.exists():
+        raise FileExistsError(f"实验 {experiment_id} 已占用，请使用新编号。")
+
+    method = json.loads((METHOD_DIR / "method.yaml").read_text(encoding="utf-8-sig"))
+    if samples is None:
+        if image_file is not None and sample_directory is not None:
+            raise ValueError("请用 samples 同时传入公开图像和合成样本目录。")
+        path = image_file if image_file is not None else sample_directory or Path(method["sample_directory"])
+        samples = [SampleInput(path, is_sample_directory=image_file is None, roi_path=roi_path, roi_index=roi_index)]
+    elif not samples or any(value is not None for value in (sample_directory, image_file, roi_path, roi_index)):
+        raise ValueError("请传入非空的 samples，并在其中指定各图输入和标注。")
+    sources = [replace(source, path=(ROOT / source.path).resolve()) for source in samples]
+    if len({source.path for source in sources}) != len(sources):
+        raise ValueError("同一实验重复选择了输入，请移除重复路径。")
+
+    batch = len(sources) > 1
+    template = BATCH_REPORT_TEMPLATE if batch else REPORT_TEMPLATE
+    template_text = template.read_text(encoding="utf-8-sig")
+    report_sections = re.findall(r"^(## .+?) <!-- report:([a-z_]+) -->[ \t]*$", template_text, re.MULTILINE)
+    section_keys = [key for _, key in report_sections]
+    required_sections = {"conditions", "results", "visuals"}
+    if batch:
+        required_sections.add("samples")
+    if len(section_keys) != len(set(section_keys)) or not required_sections.issubset(section_keys):
+        raise ValueError(f"{template.name} 的章节标记重复或缺失。应包含 {', '.join(sorted(required_sections))}。")
+
+    output.parent.mkdir(parents=True, exist_ok=True)
+    staging = (output.parent / f".{experiment_id}-{uuid4().hex}").resolve()
+    if staging.parent != output.parent.resolve():
+        raise ValueError("暂存目录须位于 IPI 输出目录内。")
+    staging.mkdir()
+    try:
+        for name in IMAGE_DIRECTORIES:
+            (staging / name).mkdir()
+        results = {}
+        for index, source in enumerate(sources, start=1):
+            sample_id = f"{index:03d}"
+            if batch:
+                print(f"[{index}/{len(sources)}] {source.path}", flush=True)
+            try:
+                results[sample_id] = _run_image(source, method["parameters"], staging, sample_id if batch else None)
+            except (OSError, KeyError, ValueError, cv2.error, np.linalg.LinAlgError) as error:
+                if not batch:
+                    raise
+                raise ValueError(f"样本 {sample_id}（{source.path}）处理失败。{error}") from error
+
+        config = _experiment_config(experiment_id, method, output, results)
+        if batch:
+            summary = {
+                "sample_count": len(results),
+                "samples": [{"sample_id": sample_id, **result.summary} for sample_id, result in results.items()],
+            }
+            report_content = _batch_report(results)
+        else:
+            first = next(iter(results.values()))
+            summary = first.summary
+            report_content = _single_report(first)
+        report_content["conditions"] = (
+            f"- IPI v{method['method_version']}。 [实验配置](<../../../{project_path(config_path)}>)"
+            f" · [数值与迭代记录](run.json)\n{report_content['conditions']}"
+        )
+        mode = "多图" if batch else "单图"
+        report_parts = [f"# IPI {experiment_id} {mode}实验报告", f"采用模板 [{template.name}](../../报告模板/{template.name})。"]
+        report_parts.extend(f"{heading}\n\n{report_content[key]}" for heading, key in report_sections if key in report_content)
+        (staging / "EXPERIMENT_REPORT.md").write_text("\n\n".join(report_parts) + "\n", encoding="utf-8")
+        (staging / "run.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+
+        file = config_path.open("x", encoding="utf-8")
+        try:
+            with file:
+                file.write(json.dumps(config, ensure_ascii=False, indent=2, allow_nan=False) + "\n")
+            # Windows can briefly deny renaming a directory after its files were written.
+            for attempt in range(4):
+                try:
+                    staging.rename(output)
+                except PermissionError as error:
+                    if attempt == 3 or getattr(error, "winerror", None) not in (5, 32, 33) or output.exists():
+                        raise
+                    sleep(0.05 * 2**attempt)
+                else:
+                    break
+        except BaseException:
+            config_path.unlink()
+            raise
+    finally:
+        if staging.exists():
+            shutil.rmtree(staging)
+    return output
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--experiment-id", default="EXP_0001")
+    input_choice = parser.add_mutually_exclusive_group()
+    input_choice.add_argument("--sample-directory", type=Path, nargs="+", action="extend", help="一个或多个合成样本目录。")
+    input_choice.add_argument("--image", type=Path, nargs="+", action="extend", help="输入图像/Public 下的一张或多张公开图像。")
+    input_choice.add_argument(
+        "--sample", nargs="+", action="append", metavar="PATH",
+        help="依次填公开图像或合成样本目录、可选 ROI JSON、可选框序号。多图时对每张图重复一次。",
+    )
+    parser.add_argument("--roi", type=Path, help="单图使用的矩形 ROI JSON。")
+    parser.add_argument("--roi-index", type=int, help="多个矩形时选用的框序号，从 0 开始。")
+    args = parser.parse_args()
+    paths = args.image or args.sample_directory
+    try:
+        if args.sample:
+            if args.roi is not None or args.roi_index is not None:
+                parser.error("使用 --sample 时请把标注路径和框序号跟在对应图像后面。")
+            samples = []
+            for fields in args.sample:
+                if len(fields) > 3:
+                    parser.error("每个 --sample 接受一个输入路径、一个可选标注路径和一个可选框序号。")
+                path = Path(fields[0])
+                source = ROOT / path
+                if not source.exists():
+                    raise FileNotFoundError(f"输入路径不存在。{path}")
+                samples.append(SampleInput(
+                    path, is_sample_directory=source.is_dir(),
+                    roi_path=Path(fields[1]) if len(fields) >= 2 else None,
+                    roi_index=int(fields[2]) if len(fields) == 3 else None,
+                ))
+            output = run(args.experiment_id, samples=samples)
+        elif paths:
+            if len(paths) > 1 and (args.roi is not None or args.roi_index is not None):
+                parser.error("多图各自的标注请使用 --sample 图像或目录 标注 [框序号] 逐组指定。")
+            output = run(args.experiment_id, samples=[
+                SampleInput(path, is_sample_directory=args.sample_directory is not None,
+                            roi_path=args.roi, roi_index=args.roi_index)
+                for path in paths
+            ])
+        else:
+            output = run(args.experiment_id, roi_path=args.roi, roi_index=args.roi_index)
+        print(output)
+    except (OSError, ValueError, KeyError, cv2.error, np.linalg.LinAlgError) as error:
+        parser.exit(1, f"{error}\n")
+
+
+if __name__ == "__main__":
+    main()

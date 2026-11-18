@@ -1,6 +1,5 @@
 """Compute SCRG and both BSF variants for one aligned image pair."""
 
-import json
 from collections.abc import Mapping
 from fractions import Fraction
 from math import ceil, isfinite
@@ -9,6 +8,8 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+
+from .labelme_annotations import load_annotation
 
 
 def _read_grayscale(source: str | Path | np.ndarray) -> np.ndarray:
@@ -48,12 +49,9 @@ def _integer(value: object, name: str, minimum: int) -> int:
 
 
 def _read_roi(
-    roi: str | Path | Mapping[str, object], height: int, width: int
+    roi: str | Path | Mapping[str, object], height: int, width: int, roi_index: int | None
 ) -> tuple[int, int, int, int]:
-    if isinstance(roi, (str, Path)):
-        roi = json.loads(Path(roi).read_text(encoding="utf-8-sig"))
-    if not isinstance(roi, Mapping):
-        raise ValueError("ROI data must be a JSON object.")
+    roi = load_annotation(roi)
     image_id = roi.get("image_id")
     if not isinstance(image_id, str) or not image_id.strip():
         raise ValueError("image_id must be a nonempty string.")
@@ -62,7 +60,15 @@ def _read_roi(
     if (roi_height, roi_width) != (height, width):
         raise ValueError("ROI metadata dimensions differ from the image dimensions.")
 
-    box = roi.get("roi")
+    boxes = [roi["roi"]] if "roi" in roi else roi.get("rois")
+    if not isinstance(boxes, (list, tuple)) or not boxes:
+        raise ValueError("SCRG and BSF require at least one rectangle annotation.")
+    if roi_index is None and len(boxes) > 1:
+        raise ValueError("Multiple rectangles are annotated. Choose one with roi_index (starting at 0).")
+    index = 0 if roi_index is None else _integer(roi_index, "roi_index", 0)
+    if index >= len(boxes):
+        raise ValueError(f"roi_index {index} is out of range for {len(boxes)} rectangles.")
+    box = boxes[index]
     if not isinstance(box, Mapping):
         raise ValueError("roi must be a JSON object with x, y, w and h.")
     x = _integer(box.get("x"), "roi.x", 0)
@@ -148,10 +154,12 @@ def evaluate_scrg_bsf(
     ring_width: int | None = None,
     inner_scale: float | None = None,
     outer_scale: float | None = None,
+    roi_index: int | None = None,
 ) -> dict[str, float | None]:
     """Evaluate a single ROI. Images must be aligned and share an intensity scale.
 
-    Accepts image paths or grayscale/BGR/BGRA arrays, and a JSON path or mapping.
+    Accepts image paths or grayscale/BGR/BGRA arrays, and a native or Labelme JSON path or mapping.
+    If multiple rectangles are annotated, use roi_index to select one (starting at 0).
     Defaults to ROI scaling with inner_scale=1.5 and outer_scale=4.0.
     Supply guard_gap and ring_width together to use fixed pixel padding instead.
     Returns scr_in, scr_out, scrg, bsf_local and bsf_global. Undefined values are None.
@@ -162,7 +170,7 @@ def evaluate_scrg_bsf(
         raise ValueError("Original and processed image dimensions must match.")
 
     height, width = image_in.shape
-    x, y, right, bottom = _read_roi(roi, height, width)
+    x, y, right, bottom = _read_roi(roi, height, width, roi_index)
     target = np.s_[y:bottom, x:right]
 
     (inner_x, inner_y), (outer_x, outer_y) = _ring_padding(

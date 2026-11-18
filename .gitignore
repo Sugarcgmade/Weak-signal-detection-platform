@@ -1,2 +1,44 @@
+# Synthetic inputs: generation records, annotations, and the small fixture
+/输入图像/Synthetic/**
+!/输入图像/Synthetic/**/
+!/输入图像/Synthetic/**/*.json
+!/输入图像/Synthetic/**/README.md
+!/输入图像/Synthetic/**/.gitkeep
+!/输入图像/Synthetic/单高斯光斑/001/D_混合图像.tif
+!/输入图像/Synthetic/单高斯光斑/001/B_背景真值.tif
+!/输入图像/Synthetic/单高斯光斑/001/T_光斑真值.tif
+!/输入图像/Synthetic/单高斯光斑/001/N_噪声真值.tif
+
+# Public inputs: local source notes, annotations, and approved file exceptions
+/输入图像/Public/**
+!/输入图像/Public/**/
+!/输入图像/Public/**/SOURCE.md
+!/输入图像/Public/**/.gitkeep
+!/输入图像/Public/**/*.weaklight.json
+
+# Collected inputs and their annotations
+/输入图像/Real/**
+!/输入图像/Real/.gitkeep
+
+# Experiment image archives and selected report figures
+/输出与评价/*/EXP_*/原始输入图像/**
+/输出与评价/*/EXP_*/中间处理图/**
+/输出与评价/*/EXP_*/分量图/**
+/输出与评价/*/EXP_*/最终目标响应图/**
+/输出与评价/*/EXP_*/最终检测定位图/**
+!/输出与评价/IPI/EXP_0001/最终目标响应图/001_最终目标响应_预览.png
+!/输出与评价/IPI/EXP_0002/最终目标响应图/001_最终目标响应_预览.png
+
+# Python environment and bytecode
 /.venv/
 __pycache__/
+*.pyc
+*.pyo
+
+# Local MATLAB and Windows files
+*.asv
+Thumbs.db
+desktop.ini
+
+# Experiment staging directories
+/输出与评价/*/.EXP_[0-9][0-9][0-9][0-9]-*/

@@ -1,0 +1,89 @@
+{
+  "experiment_id": "EXP_0010",
+  "method": {
+    "directory": "AlgorithmLibrary/IPI",
+    "version": "1.0",
+    "parameters": {
+      "patch_height": 50,
+      "patch_width": 50,
+      "y_step": 10,
+      "x_step": 10,
+      "lambda_weight": 0.05862103817605492,
+      "continuation_decay": 0.9,
+      "mu_floor_factor": 0.005,
+      "tolerance": 1e-06,
+      "max_iterations": 1000,
+      "rank_stability_iterations": 10,
+      "cardinality_tolerance": 20,
+      "rank_limit_fraction": 0.3
+    }
+  },
+  "inputs": {
+    "source_type": "Public",
+    "dataset": "输入图像/Public/SIRST",
+    "images": "输入图像/Public/SIRST/images/Misc_96.png",
+    "annotations": "输入图像/Public/SIRST/masks/Misc_96.weaklight.json",
+    "settings": {
+      "grayscale": "MATLAB rgb2gray",
+      "sha256": "0feaff3cbe609ab864e6396073ac0d2d346fc049e1186f0980747a906d62268e",
+      "split": "输入图像/Public/SIRST/idx_427/test.txt",
+      "split_order": 3,
+      "source_xml": "输入图像/Public/SIRST/masks/Misc_96.xml",
+      "source_masks": [
+        "输入图像/Public/SIRST/masks/Misc_96_pixels0.png"
+      ],
+      "annotation_sha256": "13dab50af6a1f15144f2a343dd6252da86e4680e17db89545e1a54d288318ed0",
+      "roi_conversion": "minimal rectangle enclosing nonzero pixels, zero-based half-open bounds"
+    }
+  },
+  "output": {
+    "directory": "输出与评价/IPI/EXP_0010",
+    "intermediates": [],
+    "previews": [
+      "输出与评价/IPI/EXP_0010/原始输入图像/Misc_96_原图灰度_预览.png",
+      "输出与评价/IPI/EXP_0010/分量图/Misc_96_背景分量_预览.png",
+      "输出与评价/IPI/EXP_0010/分量图/Misc_96_目标分量_预览.png",
+      "输出与评价/IPI/EXP_0010/最终目标响应图/Misc_96_最终目标响应_预览.png"
+    ],
+    "detection_view": "输出与评价/IPI/EXP_0010/最终检测定位图/Misc_96_检测_k3.png",
+    "target_component": "输出与评价/IPI/EXP_0010/分量图/Misc_96_目标分量.tif",
+    "target_response": "输出与评价/IPI/EXP_0010/最终目标响应图/Misc_96_最终目标响应.tif"
+  },
+  "evaluation": {
+    "version": "1.0",
+    "metrics": [
+      {
+        "name": "SCRG",
+        "version": "scrg-bsf-v1.1"
+      },
+      {
+        "name": "BSF",
+        "version": "scrg-bsf-v1.1"
+      },
+      {
+        "name": "FROC",
+        "version": "froc-v1.0"
+      }
+    ],
+    "settings": {
+      "detection": {
+        "version": "froc-v1.0",
+        "display_k": 3,
+        "k_start": 0,
+        "k_stop": 85,
+        "k_step": 0.25
+      },
+      "matching": {
+        "method": "maximum_cardinality_one_to_one",
+        "nce_limit": 0.5
+      },
+      "image_processing": {
+        "roi": "输入图像/Public/SIRST/masks/Misc_96.weaklight.json",
+        "roi_index": 0,
+        "inner_scale": 1.5,
+        "outer_scale": 4.0
+      },
+      "runtime": null
+    }
+  }
+}
