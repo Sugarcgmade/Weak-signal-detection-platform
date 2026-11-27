@@ -1,0 +1,86 @@
+{
+  "experiment_id": "EXP_0012",
+  "method": {
+    "directory": "AlgorithmLibrary/IPI",
+    "version": "1.0",
+    "parameters": {
+      "patch_height": 50,
+      "patch_width": 50,
+      "y_step": 10,
+      "x_step": 10,
+      "lambda_weight": 0.020211302086361082,
+      "continuation_decay": 0.9,
+      "mu_floor_factor": 0.005,
+      "tolerance": 1e-06,
+      "max_iterations": 1000,
+      "rank_stability_iterations": 10,
+      "cardinality_tolerance": 20,
+      "rank_limit_fraction": 0.3
+    }
+  },
+  "inputs": {
+    "source_type": "Real",
+    "dataset": "输入图像/Real",
+    "annotations": "输入图像/Real/representative_frame_pwm100.json",
+    "settings": {
+      "grayscale": "as stored",
+      "sha256": "e3de88a44c67a74a9e62824d4b879b4e7be0f1f6142a89a0596a32fdcb231f60"
+    },
+    "images": "输入图像/Real/representative_frame_pwm100.png"
+  },
+  "output": {
+    "directory": "输出与评价/IPI/EXP_0012_验证实拍分解_实拍PWM100_1张",
+    "report": "输出与评价/IPI/EXP_0012_验证实拍分解_实拍PWM100_1张/EXP_0012_实拍PWM100_1张.md",
+    "intermediates": [],
+    "target_component": "输出与评价/IPI/EXP_0012_验证实拍分解_实拍PWM100_1张/样本_001/representative_frame_pwm100_目标分量.tif",
+    "target_response": "输出与评价/IPI/EXP_0012_验证实拍分解_实拍PWM100_1张/样本_001/最终目标响应图/representative_frame_pwm100_最终目标响应.tif",
+    "previews": [
+      "输出与评价/IPI/EXP_0012_验证实拍分解_实拍PWM100_1张/样本_001/representative_frame_pwm100_目标分量_预览.png",
+      "输出与评价/IPI/EXP_0012_验证实拍分解_实拍PWM100_1张/样本_001/最终目标响应图/representative_frame_pwm100_最终目标响应_预览.png",
+      "输出与评价/IPI/EXP_0012_验证实拍分解_实拍PWM100_1张/样本_001/representative_frame_pwm100_背景分量_预览.png"
+    ],
+    "numerical_record": "输出与评价/IPI/EXP_0012_验证实拍分解_实拍PWM100_1张/run.json"
+  },
+  "evaluation": {
+    "version": "scrg-bsf-v1.1",
+    "metrics": [
+      {
+        "name": "SCRG",
+        "version": "scrg-bsf-v1.1"
+      },
+      {
+        "name": "BSF",
+        "version": "scrg-bsf-v1.1"
+      }
+    ],
+    "settings": {
+      "detection": null,
+      "matching": null,
+      "image_processing": {
+        "roi": "输入图像/Real/representative_frame_pwm100.json",
+        "roi_index": 0,
+        "inner_scale": 1.5,
+        "outer_scale": 4.0,
+        "roi_indices": [
+          0,
+          1,
+          2
+        ],
+        "roi_sha256": "749fd8abcd8c1a31c290bbdb61bba1396ab015f3c63344cd4040e0837b38518c"
+      },
+      "runtime": null
+    }
+  },
+  "purpose": "验证实拍分解",
+  "sample_short_name": "实拍PWM100_1张",
+  "reader_report": {
+    "style": "A",
+    "title": "IPI EXP_0012｜PWM100 单帧实拍分解",
+    "summary": "这张实拍图的三个标注区周边背景波动均减弱，局部 BSF 为 14.34–69.91。三个标注区的目标信杂比均下降，SCRG 为 0.000745–0.00880。",
+    "confirmed": "APG 在第 54 次迭代触发秩上限，最终停止判据值为 5.67×10⁻⁴，高于 10⁻⁶ 的容差。",
+    "uncertain": "这组结果来自一张实拍帧，能否在其他帧中复现，仍待验证。",
+    "guess": "仅放宽秩上限重跑，三个标注区的 SCRG 中位数可能高于本次的 0.000811。",
+    "comparison": "按 ROI 0、1、2，原图 SCR 分别为 59.71、3.72、4.19，最终响应图分别为 0.526、0.00302、0.00312。"
+  },
+  "previous_report_markdown": "# IPI EXP_0012 单图实验报告\n\n**摘要**　本次实验用于验证实拍分解，共处理 1 个输入。\n\n**目录**　[逐样本图像总览](#section-1) · [输入与运行条件](#section-2) · [单图结果](#section-3) · [图像与产物](#section-4)\n\n<a id=\"section-1\"></a>\n\n## 逐样本图像总览\n\n| 样本 | 输入 | 分量 | 最终响应 | 定位 |\n| --- | --- | --- | --- | --- |\n| 001 · representative_frame_pwm100 | <a href=\"%E6%A0%B7%E6%9C%AC_001/representative_frame_pwm100_%E5%8E%9F%E5%A7%8B%E8%BE%93%E5%85%A5.png\"><img src=\"%E6%A0%B7%E6%9C%AC_001/representative_frame_pwm100_%E5%8E%9F%E5%A7%8B%E8%BE%93%E5%85%A5.png\" width=\"115\" alt=\"representative_frame_pwm100_原始输入\" title=\"representative_frame_pwm100_原始输入\"></a> | <a href=\"%E6%A0%B7%E6%9C%AC_001/representative_frame_pwm100_%E7%9B%AE%E6%A0%87%E5%88%86%E9%87%8F_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_001/representative_frame_pwm100_%E7%9B%AE%E6%A0%87%E5%88%86%E9%87%8F_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"representative_frame_pwm100_目标分量\" title=\"representative_frame_pwm100_目标分量\"></a> <a href=\"%E6%A0%B7%E6%9C%AC_001/representative_frame_pwm100_%E8%83%8C%E6%99%AF%E5%88%86%E9%87%8F_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_001/representative_frame_pwm100_%E8%83%8C%E6%99%AF%E5%88%86%E9%87%8F_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"representative_frame_pwm100_背景分量\" title=\"representative_frame_pwm100_背景分量\"></a> | <a href=\"%E6%A0%B7%E6%9C%AC_001/%E6%9C%80%E7%BB%88%E7%9B%AE%E6%A0%87%E5%93%8D%E5%BA%94%E5%9B%BE/representative_frame_pwm100_%E6%9C%80%E7%BB%88%E7%9B%AE%E6%A0%87%E5%93%8D%E5%BA%94_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_001/%E6%9C%80%E7%BB%88%E7%9B%AE%E6%A0%87%E5%93%8D%E5%BA%94%E5%9B%BE/representative_frame_pwm100_%E6%9C%80%E7%BB%88%E7%9B%AE%E6%A0%87%E5%93%8D%E5%BA%94_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"representative_frame_pwm100_最终目标响应\" title=\"representative_frame_pwm100_最终目标响应\"></a> | — |\n\n<a id=\"section-2\"></a>\n\n## 输入与运行条件\n\n- IPI v1.0。 [实验配置](<../../../实验管理/IPI_EXP_0012.yaml>) · [数值与迭代记录](run.json)\n- 输入 `输入图像/Real/representative_frame_pwm100.png`，进入 IPI 的灰度图为 2448×2048 `uint8`。输入设置及 SHA-256 见配置。\n- 研究问题为作者 MATLAB 核心在该样本上的分解表现。窗口为 50×50，横纵步长为 10/10 像素，λ=0.0202113021。\n- 将 `2500 × 48000` 的 Patch-Image 减去 `7` 再除以 `211` 后送入 APG。重建分量换回原图强度单位。\n- SCRG 和 BSF 采用 scrg-bsf-v1.1。从 输入图像/Real/representative_frame_pwm100.json 按标注顺序逐框评价，共 3 个 ROI，序号从 0 开始。比例背景环的内外倍率为 1.5 和 4.0。\n- APG 使用项目的 Python 虚拟环境，运行时设置 OPENBLAS_NUM_THREADS=8。\n\n<a id=\"section-3\"></a>\n\n## 单图结果\n\n### APG 分解\n\n| 检查项 | 结果 |\n| --- | --- |\n| 停止原因 | 触发作者源码的秩上限，共 54 次迭代 |\n| 数值收敛判据 | 0.707107 → 0.000567092，容差 1e-06 |\n| 相对 Patch-Image 残差 `‖D−B−T‖F/‖D‖F` | 0.6428 → 0.0311733 |\n| 最终背景秩、稀疏矩阵非零数 | 962、457509 |\n| APG 耗时 | 1754.4 秒，仅计 μ 初始化和迭代 |\n\n### SCRG 与 BSF\n\n| ROI | 矩形 (x, y, w, h) | 原图 SCR | 响应图 SCR | SCRG | 局部 BSF | 全局 BSF |\n| --- | --- | --- | --- | --- | --- | --- |\n| 0 | (1057, 732, 499, 519) | 59.714192 | 0.52553826 | 0.0088008937 | 34.526816 | 32.6081 |\n| 1 | (1697, 672, 85, 94) | 3.7190407 | 0.0030165261 | 0.00081110327 | 69.914103 | 76.547556 |\n| 2 | (1661, 1115, 68, 110) | 4.1872619 | 0.0031197186 | 0.0007450498 | 14.338366 | 76.546359 |\n\n<a id=\"section-4\"></a>\n\n## 图像与产物\n\n- [原图](<样本_001/representative_frame_pwm100_原始输入.png>) · [背景分量](<样本_001/representative_frame_pwm100_背景分量.tif>)（[PNG](<样本_001/representative_frame_pwm100_背景分量_预览.png>)） · [目标分量](<样本_001/representative_frame_pwm100_目标分量.tif>)（[PNG](<样本_001/representative_frame_pwm100_目标分量_预览.png>)） · [最终目标响应](<样本_001/最终目标响应图/representative_frame_pwm100_最终目标响应.tif>)\n- 原图按原始字节归档。背景和目标分量均通过 float64 TIFF 逐像素往返检查。最终目标响应保存同一份目标分量 `T`。\n- 窗口覆盖左上 2440×2040 像素。右侧 8 列、底部 8 行沿用作者代码的零值边界。\n- [最终目标响应预览](<样本_001/最终目标响应图/representative_frame_pwm100_最终目标响应_预览.png>)。用全图正响应的第 99.9 百分位确定上限，将 0 至 10.868121 的原图强度线性映射为 8 位灰度，区间外截断。指标从浮点 TIFF 计算。\n\n- 背景分量的 PNG 预览按该图最小值到最大值线性映射为 8 位。\n\n采用模板 [EXPERIMENT_REPORT.template.md](../../报告模板/EXPERIMENT_REPORT.template.md)。\n"
+}

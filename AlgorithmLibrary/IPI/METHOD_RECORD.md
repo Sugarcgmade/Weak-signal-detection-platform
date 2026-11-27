@@ -22,25 +22,39 @@ Chenqiang Gao、Deyu Meng、Yi Yang、Yongtao Wang、Xiaofang Zhou、Alexander G
 ## 文件与运行
 
 - `ipi.py` 保存分块、APG 和重建。`run.py` 支持在同一实验中逐张处理及归档。`method.yaml` 保存可人工修改的参数，沿用已有方案的 JSON 兼容 YAML 格式。
+- `solve_apg` 默认使用原经济型 SVD 做奇异值软阈值。组合方案可传入等价的背景更新函数，与原版 IPI 共用迭代和停止条件。
 - 从项目根目录运行 `.\.venv\Scripts\python.exe -m AlgorithmLibrary.IPI.run --experiment-id EXP_0001`。`--sample-directory` 可接收一个或多个合成样本目录，每个目录须包含 `metadata.json` 及其中指定的混合图。每次用新实验编号。
 - 提亮样本的命令为 `.\.venv\Scripts\python.exe -m AlgorithmLibrary.IPI.run --experiment-id EXP_0002 --sample-directory '输入图像/Synthetic/多弱光斑_复杂噪声_2448x2048_提亮/001'`。上述两个编号为已归档实验，复跑时改用新编号。归档实验使用 `OPENBLAS_NUM_THREADS=8`。
-- 公开图像通过 `--image` 传入，可依次列出多个图像路径。RGB 图按作者代码的 `rgb2gray` 转为同位深灰度，原始文件按原格式归档。
-- 单图可继续用 `--roi` 和可选的 `--roi-index`。多图如需逐张指定标注，每张使用一次 `--sample 输入路径 [标注路径 [框序号]]`。输入可以是公开图像文件或合成样本目录，框序号从 0 开始。在同一条命令中可给有标注的图附加标注路径，其余图只填输入路径。例如以下命令处理两张带标注的图。
+- `--image` 可依次传入 `Public/<数据集名>/`、`Real/` 或 `ichoose/` 下的图像原路径。RGB 图按作者代码的 `rgb2gray` 转为同位深灰度，带全不透明 Alpha 的图像先取三个颜色通道。原始文件按原格式归档。
+- 单图可用 `--roi` 和可选的 `--roi-index`。多图如需逐张指定标注，每张使用一次 `--sample 输入路径 [标注路径 [框序号]]`。输入可为图像文件，也可为带生成记录的合成样本目录，框序号从 0 开始。例如以下命令直接读取 `ichoose` 分组里的两张图。
 
   ```powershell
-  .\.venv\Scripts\python.exe -B -m AlgorithmLibrary.IPI.run --experiment-id EXP_0012 `
-    --sample '输入图像/Public/SIRST/images/Misc_70.png' '输入图像/Public/SIRST/masks/Misc_70.weaklight.json' `
-    --sample '输入图像/Public/SIRST/images/Misc_96.png' '输入图像/Public/SIRST/masks/Misc_96.weaklight.json'
+  .\.venv\Scripts\python.exe -B -m AlgorithmLibrary.IPI.run --experiment-id EXP_0014 `
+    --sample '输入图像/ichoose/SIRST/Misc_1.png' '输入图像/ichoose/SIRST/Misc_1.weaklight.json' 0 `
+    --sample '输入图像/ichoose/SIRST/Misc_5.png' '输入图像/ichoose/SIRST/Misc_5.weaklight.json'
   ```
 
-- 多图共用 `method.yaml` 的方案参数。若 `lambda_weight` 由图像尺寸决定，实际值逐图写入配置的 `method.sample_parameters`。`inputs.samples`、`output.samples` 与 `run.json` 用同一个 `sample_id` 对应图像、产物和数值记录。整批成功后发布一份配置和一份报告。
+- 多图共用 `method.yaml` 的方案参数。若 `lambda_weight` 由图像尺寸决定，实际值逐图写入配置的 `method.sample_parameters`。开始求解前逐图检查路径、解码、生成记录、窗口网格和选用的 ROI，汇总发现的问题。`inputs.samples`、`output.samples` 与 `run.json` 用同一个 `sample_id` 对应图像、产物和数值记录。整批成功后发布一份配置和一份报告，报告中的样本旁显示短名，如 `001 · SIRST_Misc_1`。
 - `run.py` 归档原始输入及无损 `float64` 分量 TIFF。有效覆盖区的背景恢复为 `B × (Dmax−Dmin) + Dmin`，目标恢复为 `T × (Dmax−Dmin)`，使两张图使用原图的强度单位。报告记录用于求解的实际偏移和倍率。
-- 重建出的 `T` 同时作为目标分量和阈值检测前的最终响应。`分量图/` 和 `最终目标响应图/` 各保存一份字节一致的 TIFF，实验配置记录两份路径。`EXP_0001`–`EXP_0010` 的响应 TIFF 和 PNG 预览从原有目标分量文件逐字节复制。
+- 重建出的 `T` 同时作为目标分量和阈值检测前的最终响应。样本目录和其 `最终目标响应图/` 子目录 各保存一份字节一致的 TIFF，实验配置记录两份路径。`EXP_0001`–`EXP_0010` 的响应 TIFF 和 PNG 预览从原有目标分量文件逐字节复制。
+- 每张归档 TIFF 同目录保存 `_预览.png`。自动生成的预览保留 8 位原图像素，其他类型按单图最小值与最大值线性映射到 8 位。目标分量与最终目标响应的预览字节一致，报告提供可直接打开的链接。
 - `EXP_0001` 和 `EXP_0002` 已补充 `_预览.png` 和 `最终检测定位图/001_IPI检测_k3.png`。预览统一使用灰度范围 `[0, 0.025]`。补齐矩形标注后，使用平台 `froc-v1.0` 对浮点目标分量逐图扫描 `k=0…47`，步长 `0.25`。定位图用 `k=3` 展示，完整计数和匹配记录见各实验的 `run.json`。
 - `run.json` 保留 APG 迭代记录、覆盖范围、停止原因和评价状态。若已有矩形标注，可通过 `--roi` 指定项目原生或 Labelme JSON，多框文件用 `--roi-index` 选框。评价直接使用原图和同尺度目标分量，调用平台 `scrg-bsf-v1.1` 的比例环默认值 `1.5`、`4.0`。样本只有高斯生成参数时，记录 SCRG、BSF 缺少矩形 ROI。
 - 实验编号对应的配置保存在 `实验管理/`，图像、数值记录和报告保存在 `输出与评价/IPI/`。临时验证文件留在临时目录，完成对照后清理。
 - `run.py` 读取当前的[单图报告模板](../../输出与评价/报告模板/EXPERIMENT_REPORT.template.md)或[多图报告模板](../../输出与评价/报告模板/BATCH_EXPERIMENT_REPORT.template.md)，按模板标题和顺序填写报告。
-- `EXP_0011` 用一个实验编号处理三张 SIRST 图，逐图计算 SCRG 与 BSF。[多图实验报告](../../输出与评价/IPI/EXP_0011/EXPERIMENT_REPORT.md)
+- 报告名由实验编号、数据集或子集短名、实际张数组成。可用 `--report-dataset` 指定短名，设置对照可用 `--report-setting` 补充实际设置。配置的 `output.report` 记录归档路径。
+- `EXP_0011` 用一个实验编号处理三张 SIRST 图，逐图计算 SCRG 与 BSF。[多图实验报告](../../输出与评价/IPI/EXP_0011_验证公开图分解_SIRST测试子集_3张/EXP_0011_SIRST测试子集_3张.md)
+
+## PCA 重建图的 LRSD 对照
+
+`EXP_0013` 读取 `ichoose_less` 五张原图对应的 PC 和 OC 浮点 TIFF。`run_pca_components.py` 以原图 SHA-256 核对 PCA 样本，沿用式 (10) 的 APG 解法。求解矩阵直接使用重建图有效区的有符号像素。λ 按该区域最长边计算，另外设置 80 次迭代上限。归档时恢复原图尺寸，填零边缘排除在分解及评价之外。
+
+两路均输出低秩分量 $L$ 和稀疏分量 $S$，并分别以 $S$ 作为本路的目标响应。同一原图的两路 $S$ 还在重建图像上以有符号浮点数逐像素相加，归档相加分量和相加响应。已有矩形标注用于目标邻域放大和单路 SCRG、BSF 的逐框统计。复跑时为以下命令选用一个未占用的实验编号。 [对照报告](../../输出与评价/IPI/EXP_0013_图像域双路对照_精选5景_10张分量/EXP_0013_ichoose_less_10张_OC与PC.md)
+
+```powershell
+$env:OPENBLAS_NUM_THREADS = '8'
+.\.venv\Scripts\python.exe -B -m AlgorithmLibrary.IPI.run_pca_components --experiment-id EXP_0013
+```
 
 ## 数值验证
 
@@ -63,3 +77,8 @@ Chenqiang Gao、Deyu Meng、Yi Yang、Yongtao Wang、Xiaofang Zhou、Alexander G
 | 1.0 | Python 复现及平台归档 | NumPy `float64` 经济型 SVD、软阈值及中位数。固定步长下，以 `B−T` 保存动量所需状态，代数上等价于分别外推两分量。重建按条带汇集中位数。输出撤销 `mat2gray` 的仿射缩放，保留有符号浮点值。 |
 | 1.0 | 公开单图输入 | 支持直接传入公开图片及对应矩形标注。RGB 灰度转换和原 MATLAB 输入逐像素对照，沿用同一 APG 与重建。 |
 | 1.0 | 同一个实验处理多张图 | 每张图沿用原单图分解和评价，按样本编号对应产物、参数、标注和数值记录。多张图生成同一份多图报告。 |
+| 1.0 | 自采图像输入 | 从 `Real` 原路径读取图像及矩形标注，沿用公开图像的灰度读取、APG 和重建流程，配置记录实际来源。 |
+| 1.0 | 代表性样本集与批次输入检查 | 直接读取 `ichoose` 中的图像或合成样本，求解前检查整批输入。灰度转换沿用原有权重，报告按样本编号和短名查找逐图结果。 |
+| 1.0 | PCA 重建图的 LRSD 对照入口 | 复用同一个 APG 求解器，以原始尺度在重建图的有效区进行分解。 |
+
+归档按 `--purpose` 指定的实验目的和样本短名命名，样本内原图与分量同目录。[阅读与归档](../../输出与评价/README.md)

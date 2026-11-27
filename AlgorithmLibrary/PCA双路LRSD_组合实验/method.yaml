@@ -1,0 +1,39 @@
+{
+  "method_name": "PCA双路LRSD_组合实验",
+  "method_version": "1.0",
+  "parameters": {
+    "n_components": 5,
+    "ipi_method": "AlgorithmLibrary/IPI/method.yaml",
+    "froc_k_ranges": [[0, 8, 0.25], [8, 24, 0.5], [24, 64, 1], [64, 128, 2], [128, 256, 4]],
+    "fppi_budgets": [0, 0.2, 0.4, 1, 2, 5]
+  },
+  "samples": [
+    {
+      "sample_id": "001", "name": "IPI 作者示例图 1",
+      "image": "IPI_作者示例/Images/1.jpg", "annotation": "IPI_作者示例/Images/1.json",
+      "baseline": {"experiment_id": "EXP_0003", "sample_id": null}
+    },
+    {
+      "sample_id": "002", "name": "SIRST Misc_1",
+      "image": "SIRST/Misc_1.png", "annotation": "SIRST/Misc_1.weaklight.json",
+      "baseline": {"experiment_id": "EXP_0014", "sample_id": "001"}
+    },
+    {
+      "sample_id": "003", "name": "SIRST Misc_5",
+      "image": "SIRST/Misc_5.png", "annotation": "SIRST/Misc_5.weaklight.json",
+      "baseline": {"experiment_id": "EXP_0014", "sample_id": "002"}
+    },
+    {
+      "sample_id": "004", "name": "多弱光斑 · 提亮",
+      "image": "多弱光斑_复杂噪声_2448x2048_提亮/001/D_混合图像.tif",
+      "annotation": "多弱光斑_复杂噪声_2448x2048_提亮/001/D_混合图像.json",
+      "baseline": {"experiment_id": "EXP_0002", "sample_id": null}
+    },
+    {
+      "sample_id": "005", "name": "多弱光斑 · 再提亮",
+      "image": "多弱光斑_复杂噪声_2448x2048_再提亮/001/D_混合图像.tif",
+      "annotation": "多弱光斑_复杂噪声_2448x2048_再提亮/001/D_混合图像.json",
+      "baseline": {"experiment_id": "EXP_0014", "sample_id": "003"}
+    }
+  ]
+}

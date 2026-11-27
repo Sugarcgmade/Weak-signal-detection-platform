@@ -98,6 +98,14 @@ class APGResult:
     trace: list[dict[str, int | float]]
 
 
+def shrink_singular_values(matrix: np.ndarray, threshold: float) -> tuple[np.ndarray, int]:
+    left, singular_values, right = np.linalg.svd(matrix, full_matrices=False)
+    rank = int(np.count_nonzero(singular_values > threshold))
+    background = np.empty_like(matrix)
+    np.matmul((left[:, :rank] * (singular_values[:rank] - threshold)), right[:rank], out=background)
+    return background, rank
+
+
 def solve_apg(
     observed: np.ndarray,
     *,
@@ -110,6 +118,7 @@ def solve_apg(
     cardinality_tolerance: int,
     rank_limit_fraction: float,
     progress: Callable[[dict[str, int | float]], None] | None = None,
+    background_step: Callable[[np.ndarray, float], tuple[np.ndarray, int]] = shrink_singular_values,
 ) -> APGResult:
     """Solve paper Eq. (10) with the continuation and stops in APG_IR.m."""
     if observed.ndim != 2 or min(observed.shape) < 4:
@@ -138,13 +147,9 @@ def solve_apg(
         momentum += difference
         background_argument = observed + momentum
         background_argument *= 0.5
-        left, singular_values, right = np.linalg.svd(background_argument, full_matrices=False)
-        del background_argument
         singular_threshold = mu / 2
-        rank = int(np.count_nonzero(singular_values > singular_threshold))
-        background = np.empty_like(observed)
-        np.matmul((left[:, :rank] * (singular_values[:rank] - singular_threshold)), right[:rank], out=background)
-        del left, right
+        background, rank = background_step(background_argument, singular_threshold)
+        del background_argument
 
         target_argument = observed - momentum
         target_argument *= 0.5

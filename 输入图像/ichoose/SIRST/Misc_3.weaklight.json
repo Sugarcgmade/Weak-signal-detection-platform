@@ -1,0 +1,18 @@
+{
+  "image_id": "Misc_3",
+  "image_height": 324,
+  "image_width": 323,
+  "rois": [
+    {
+      "x": 199,
+      "y": 139,
+      "w": 5,
+      "h": 6
+    }
+  ],
+  "source_masks": [
+    "输入图像/Public/SIRST/masks/Misc_3_pixels0.png"
+  ],
+  "source_xml": "输入图像/Public/SIRST/masks/Misc_3.xml",
+  "conversion": "minimal rectangle for each 8-connected component of nonzero mask pixels, zero-based half-open bounds"
+}

@@ -1,6 +1,6 @@
 """Regression checks for IPI numerics and experiment archiving."""
 
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 import io
 import json
 from pathlib import Path
@@ -12,6 +12,9 @@ from uuid import uuid4
 import cv2
 import numpy as np
 
+from urllib.parse import unquote
+
+from AlgorithmLibrary.Common.archive import compose
 from . import run as ipi_run
 from .ipi import PatchGrid, solve_apg
 
@@ -65,11 +68,11 @@ class ExperimentRunTest(unittest.TestCase):
         self.enterContext(patch.multiple(ipi_run, ROOT=self.root, METHOD_DIR=method_dir))
         self.enterContext(redirect_stdout(io.StringIO()))
 
-    def make_image(self, dataset, shape, seed):
-        path = self.root / "输入图像" / "Public" / dataset / "spot.png"
+    def make_image(self, dataset, shape, seed, suffix=".png", *, source_type="Public", stem="spot"):
+        path = self.root / "输入图像" / source_type / dataset / f"{stem}{suffix}"
         path.parent.mkdir(parents=True)
         image = np.random.default_rng(seed).integers(0, 256, size=shape, dtype=np.uint8)
-        ok, encoded = cv2.imencode(".png", image)
+        ok, encoded = cv2.imencode(suffix, image)
         self.assertTrue(ok)
         path.write_bytes(encoded.tobytes())
         return path
@@ -80,7 +83,7 @@ class ExperimentRunTest(unittest.TestCase):
 
     def test_batch_preserves_same_named_inputs_and_pairs_annotations(self):
         first = self.make_image("dataset A", (16, 17), seed=1)
-        second = self.make_image("dataset B", (14, 15), seed=2)
+        second = self.make_image("dataset B", (14, 15), seed=2, suffix=".tiff")
         roi = first.with_suffix(".json")
         roi.write_text(json.dumps({
             "image_id": first.stem, "image_width": 17, "image_height": 16,
@@ -88,6 +91,7 @@ class ExperimentRunTest(unittest.TestCase):
         }), encoding="utf-8")
         with patch("sys.argv", [
             "run.py", "--experiment-id", "EXP_0001", "--sample", str(first), str(roi), "1", "--sample", str(second),
+            "--report-dataset", "验证子集", "--report-setting", "步长2",
         ]):
             ipi_run.main()
 
@@ -95,13 +99,18 @@ class ExperimentRunTest(unittest.TestCase):
         output = self.root / config["output"]["directory"]
         self.assertEqual(list(output.parent.iterdir()), [output])
         self.assertEqual(len(list((self.root / "实验管理").iterdir())), 1)
-        self.assertEqual(list(output.glob("*.md")), [output / "EXPERIMENT_REPORT.md"])
-        self.assertEqual({path.name for path in output.iterdir() if path.is_dir()}, set(ipi_run.IMAGE_DIRECTORIES))
+        report_path = self.root / config["output"]["report"]
+        self.assertEqual(report_path, output / "EXP_0001_验证子集_2张_步长2.md")
+        self.assertEqual(list(output.glob("*.md")), [report_path])
+        self.assertEqual(output.name, "EXP_0001_复现分解_验证子集_2张")
+        self.assertEqual({path.name for path in output.iterdir() if path.is_dir()}, {"样本_001", "样本_002"})
         inputs = config["inputs"]["samples"]
         self.assertEqual([sample["sample_id"] for sample in inputs], ["001", "002"])
         self.assertEqual([self.root / sample["image"] for sample in inputs], [first, second])
         self.assertEqual(self.root / inputs[0]["annotations"], roi)
         self.assertIsNone(inputs[1]["annotations"])
+        previews = config["output"]["previews"]
+        self.assertEqual(len(previews), 7)
         for sample, source, longest_side in zip(inputs, [first, second], [17, 15], strict=True):
             sample_id = sample["sample_id"]
             files = config["output"]["samples"][sample_id]
@@ -109,28 +118,62 @@ class ExperimentRunTest(unittest.TestCase):
             self.assertEqual((self.root / files["original"]).read_bytes(), source.read_bytes())
             self.assertEqual((self.root / files["target_response"]).read_bytes(),
                              (self.root / files["target_component"]).read_bytes())
+            target_preview = ipi_run.preview_path(self.root / files["target_component"])
+            response_preview = ipi_run.preview_path(self.root / files["target_response"])
+            self.assertEqual(target_preview.read_bytes(), response_preview.read_bytes())
+            if source.suffix == ".tiff":
+                original_preview = ipi_run.preview_path(self.root / files["original"])
+                np.testing.assert_array_equal(
+                    ipi_run.read_input_image(original_preview.read_bytes()),
+                    ipi_run.read_input_image(source.read_bytes()),
+                )
             self.assertAlmostEqual(config["method"]["sample_parameters"][sample_id]["lambda_weight"],
                                    1 / np.sqrt(longest_side))
         summary = json.loads((output / "run.json").read_text(encoding="utf-8"))
         self.assertEqual(summary["sample_count"], 2)
         self.assertEqual(summary["samples"][0]["evaluation"]["settings"]["roi_index"], 1)
         self.assertEqual(summary["samples"][1]["evaluation"]["status"], "missing_roi")
-        report = (output / "EXPERIMENT_REPORT.md").read_text(encoding="utf-8")
-        self.assertIn(ipi_run.BATCH_REPORT_TEMPLATE.name, report)
+        report = report_path.read_text(encoding="utf-8")
+        self.assertIn("A_逐图速读.template.md", report)
+        self.assertIn(ipi_run.BATCH_REPORT_TEMPLATE.name, config["previous_report_markdown"])
         self.assertIn("1/2 张图", report)
+        gallery, _, evaluation = unquote(report).partition("## 逐图评价")
+        lines = [line.strip("| ").split(" | ") for line in gallery.splitlines() if line.startswith("|")]
+        for row, sample_id in zip(lines[2:], ("001", "002"), strict=True):
+            for header, role in (("L（低秩背景）", "background_component"), ("S（稀疏目标）", "target_component")):
+                cell = row[lines[0].index(header)]
+                preview = ipi_run.preview_path(self.root / config["output"]["samples"][sample_id][role])
+                self.assertIn(preview.relative_to(output).as_posix(), cell)
+                self.assertEqual(cell.count("<img "), 1)
+        metric_rows = [line.strip("| ").split(" | ") for line in evaluation.splitlines() if line.startswith("|")]
+        self.assertEqual(metric_rows[0], ["样本", "目标区分度 SCRG", "局部背景抑制 BSF"])
+        self.assertEqual([row[0] for row in metric_rows[2:]], [row[0] for row in lines[2:]])
+        values = summary["samples"][0]["evaluation"]["values"]
+        self.assertEqual(metric_rows[2][1:], [
+            f"{values[key]:.4g}" if values[key] is not None else "未定义" for key in ("scrg", "bsf_local")
+        ])
+        self.assertEqual(metric_rows[3][1:], ["未评（缺标注）", "未评（缺标注）"])
+        for preview in previews:
+            path = self.root / preview
+            self.assertIn(path.relative_to(output).as_posix(), unquote(report))
+            pixels = ipi_run.read_input_image(path.read_bytes())
+            self.assertEqual(pixels.dtype, np.uint8)
 
-    def test_single_run_retains_legacy_paths_and_record_shape(self):
+    def test_single_run_groups_original_and_components_and_retains_record_shape(self):
         source = self.make_image("dataset A", (16, 17), seed=1)
         with patch("sys.argv", ["run.py", "--experiment-id", "EXP_0001", "--image", str(source)]):
             ipi_run.main()
         config = self.read_config("EXP_0001")
         output = self.root / config["output"]["directory"]
         self.assertEqual(self.root / config["inputs"]["images"], source)
-        self.assertTrue((output / "原始输入图像" / "spot_原始输入.png").is_file())
+        self.assertTrue((output / "样本_001" / "spot_原始输入.png").is_file())
         self.assertTrue((self.root / config["output"]["target_response"]).is_file())
         self.assertIn("input_shape", json.loads((output / "run.json").read_text(encoding="utf-8")))
-        report = (output / "EXPERIMENT_REPORT.md").read_text(encoding="utf-8")
-        self.assertIn(f"[{ipi_run.REPORT_TEMPLATE.name}]", report)
+        report_path = self.root / config["output"]["report"]
+        self.assertEqual(report_path, output / "EXP_0001_dataset A_1张.md")
+        report = report_path.read_text(encoding="utf-8")
+        self.assertIn("A_逐图速读.template.md", report)
+        self.assertIn(ipi_run.REPORT_TEMPLATE.name, config["previous_report_markdown"])
 
     def test_image_option_accepts_multiple_paths(self):
         first = self.make_image("dataset A", (16, 17), seed=1)
@@ -139,16 +182,108 @@ class ExperimentRunTest(unittest.TestCase):
             ipi_run.main()
         config = self.read_config("EXP_0001")
         self.assertEqual([self.root / item["image"] for item in config["inputs"]["samples"]], [first, second])
+        self.assertEqual(Path(config["output"]["report"]).name, "EXP_0001_混合数据集_2张.md")
 
-    def test_failure_on_later_input_leaves_experiment_id_available(self):
+    def test_ichoose_reads_local_images_and_synthetic_samples(self):
+        photo = self.make_image("SIRST", (16, 17, 3), seed=1, source_type="ichoose", stem="Misc_1")
+        colors = ipi_run.read_input_image(photo.read_bytes())
+        rgba = np.dstack((colors, np.full(colors.shape[:2], 255, dtype=np.uint8)))
+        ok, encoded = cv2.imencode(".png", rgba)
+        self.assertTrue(ok)
+        photo.write_bytes(encoded.tobytes())
+        np.testing.assert_array_equal(ipi_run.matlab_grayscale(rgba), ipi_run.matlab_grayscale(colors))
+
+        roi = photo.with_suffix(".weaklight.json")
+        roi.write_text(json.dumps({
+            "image_id": photo.stem, "image_width": 17, "image_height": 16,
+            "roi": {"x": 1, "y": 1, "w": 2, "h": 2},
+        }), encoding="utf-8")
+        synthetic = self.root / "输入图像" / "ichoose" / "SyntheticSpot" / "001"
+        synthetic.mkdir(parents=True)
+        mixed = synthetic / "D.tif"
+        values = np.linspace(0, 1, 16 * 17, dtype=np.float32).reshape(16, 17)
+        ok, encoded = cv2.imencode(".tif", values)
+        self.assertTrue(ok)
+        mixed.write_bytes(encoded.tobytes())
+        (synthetic / "metadata.json").write_text(json.dumps({
+            "dataset_name": "SyntheticSpot", "image_id": "001", "files": {"D": mixed.name},
+            "image": {"height": 16, "width": 17, "dtype": "float32", "channels": 1, "format": "TIFF"},
+        }), encoding="utf-8")
+
+        with patch("sys.argv", ["run.py", "--sample", str(photo), str(roi), "--sample", str(synthetic)]):
+            ipi_run.main()
+
+        config = self.read_config("EXP_0001")
+        records = config["inputs"]["samples"]
+        self.assertEqual([record["source_type"] for record in records], ["ichoose", "ichoose"])
+        self.assertEqual([self.root / record["image"] for record in records], [photo, mixed])
+        self.assertEqual([self.root / record["annotations"] for record in records], [roi, synthetic])
+        archived = self.root / config["output"]["samples"]["001"]["original"]
+        self.assertEqual(archived.read_bytes(), photo.read_bytes())
+        report = (self.root / config["output"]["report"]).read_text(encoding="utf-8")
+        self.assertEqual(report.count("001 · SIRST_Misc_1"), 2)
+        self.assertEqual(report.count("002 · SyntheticSpot_001"), 2)
+
+    def test_comparison_is_explicit_and_preserves_evidence(self):
+        first = self.make_image("SIRST", (14, 15), seed=1)
+        output = ipi_run.run("EXP_0001", image_file=first)
+        config_path = self.root / "实验管理" / "IPI_EXP_0001.yaml"
+        config = self.read_config("EXP_0001")
+        details = config["previous_report_markdown"]
+        config["reader_report"].update(guess="增大窗口可能改变边缘响应。")
+        seconds = json.loads((output / "run.json").read_text(encoding="utf-8"))["apg_seconds"]
+        config["evaluation"]["report_columns"] = [
+            {"title": "求解耗时（秒）", "reason": "观察本次 APG 的计算时长", "values": {"001": seconds}}
+        ]
+        config_path.write_text(json.dumps(config, ensure_ascii=False), encoding="utf-8")
+        templates = self.root / "输出与评价" / "报告模板"
+        shutil.copytree(ipi_run.REPORT_TEMPLATE.parent, templates, dirs_exist_ok=True)
+        report = self.root / config["output"]["report"]
+        original = report.read_bytes()
+        self.assertNotIn("求解耗时（秒）", original.decode("utf-8"))
+        with self.assertRaisesRegex(ValueError, "比较对象"):
+            compose(config_path, self.root, "B")
+        self.assertEqual(report.read_bytes(), original)
+        compose(config_path, self.root, "B", "相同 ROI 的原图与目标响应。")
+        compared = report.read_text(encoding="utf-8")
+        self.assertIn("B_方案对照.template.md", compared)
+        self.assertIn("相同 ROI", compared)
+        self.assertLess(compared.index("## 本次比较了什么"), compared.index("## 各方案逐图并排对照"))
+        self.assertLess(compared.index("## 各方案逐图并排对照"), compared.index("## 逐图评价"))
+        self.assertIn(f"| 求解耗时（秒） |", compared)
+        self.assertIn(f"| {seconds:.4g} |", compared)
+        self.assertIn("观察本次 APG 的计算时长", compared)
+        self.assertIn("猜测（未经验证）", compared)
+        compose(config_path, self.root)
+        self.assertNotIn("B_方案对照", report.read_text(encoding="utf-8"))
+        self.assertEqual(self.read_config("EXP_0001")["previous_report_markdown"], details)
+
+    def test_batch_reports_all_input_errors_before_any_solver_call(self):
         first = self.make_image("dataset A", (16, 17), seed=1)
         second = first.with_name("invalid.png")
         second.write_bytes(b"invalid image")
-        samples = [ipi_run.SampleInput(first), ipi_run.SampleInput(second)]
-        with self.assertRaisesRegex(ValueError, "样本 002"):
-            ipi_run.run("EXP_0001", samples=samples)
-        archive = self.root / "输出与评价" / "IPI"
-        self.assertEqual(list(archive.iterdir()), [])
+        third = self.make_image("dataset B", (16, 17), seed=2)
+        roi = third.with_suffix(".json")
+        roi.write_text(json.dumps({
+            "image_id": third.stem, "image_width": 17, "image_height": 16,
+            "rois": [{"x": 1, "y": 1, "w": 2, "h": 2}, {"x": 5, "y": 5, "w": 3, "h": 3}],
+        }), encoding="utf-8")
+        missing = first.with_name("missing.png")
+        stderr = io.StringIO()
+        argv = ["run.py", "--sample", str(first), "--sample", str(second),
+                "--sample", str(third), str(roi), "--sample", str(missing)]
+        with patch("sys.argv", argv), patch.object(ipi_run, "solve_apg") as solve, redirect_stderr(stderr):
+            with self.assertRaises(SystemExit) as failure:
+                ipi_run.main()
+            self.assertEqual(failure.exception.code, 1)
+            solve.assert_not_called()
+
+        message = stderr.getvalue()
+        for sample_id, name in (("002", second.name), ("003", roi.name), ("004", missing.name)):
+            self.assertIn(f"样本 {sample_id}（", message)
+            self.assertIn(name, message)
+        self.assertIn("roi_index", message)
+        self.assertFalse((self.root / "输出与评价" / "IPI").exists())
         self.assertEqual(list((self.root / "实验管理").iterdir()), [])
         output = ipi_run.run("EXP_0001", image_file=first)
         self.assertTrue(output.is_dir())

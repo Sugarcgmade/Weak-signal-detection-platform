@@ -1,0 +1,417 @@
+{
+  "input_shape": [
+    200,
+    250
+  ],
+  "input_dtype": "uint8",
+  "input_sha256": "d101d9fa7634e75ebfa3af62fecc9839dfa0f8a370e9b7943e3ceba1d1d69c11",
+  "patch_matrix_shape": [
+    2500,
+    336
+  ],
+  "covered_shape": [
+    200,
+    250
+  ],
+  "input_scale_transform": {
+    "offset": 47.0,
+    "scale": 163.0
+  },
+  "step_size": 0.5,
+  "mu_floor": 0.10899297290965239,
+  "apg_seconds": 3.5876434999954654,
+  "stop_reason": "rank_limit",
+  "apg_trace": [
+    {
+      "iteration": 1,
+      "mu": 43.0287079569323,
+      "rank": 1,
+      "cardinality": 0,
+      "stopping_criterion": 0.7071067811865476,
+      "relative_patch_residual": 0.5478137272681759
+    },
+    {
+      "iteration": 2,
+      "mu": 38.72583716123907,
+      "rank": 2,
+      "cardinality": 0,
+      "stopping_criterion": 0.23821472205404023,
+      "relative_patch_residual": 0.32500522410468785
+    },
+    {
+      "iteration": 3,
+      "mu": 34.853253445115165,
+      "rank": 2,
+      "cardinality": 0,
+      "stopping_criterion": 0.0729253497495552,
+      "relative_patch_residual": 0.19193561435538672
+    },
+    {
+      "iteration": 4,
+      "mu": 31.36792810060365,
+      "rank": 2,
+      "cardinality": 0,
+      "stopping_criterion": 0.010647193022190206,
+      "relative_patch_residual": 0.1382066874958394
+    },
+    {
+      "iteration": 5,
+      "mu": 28.231135290543286,
+      "rank": 2,
+      "cardinality": 0,
+      "stopping_criterion": 0.009015969216887042,
+      "relative_patch_residual": 0.1236032921024649
+    },
+    {
+      "iteration": 6,
+      "mu": 25.408021761488957,
+      "rank": 3,
+      "cardinality": 0,
+      "stopping_criterion": 0.009409982678273601,
+      "relative_patch_residual": 0.11964702602680102
+    },
+    {
+      "iteration": 7,
+      "mu": 22.867219585340063,
+      "rank": 3,
+      "cardinality": 0,
+      "stopping_criterion": 0.004794773959493596,
+      "relative_patch_residual": 0.11759320467488976
+    },
+    {
+      "iteration": 8,
+      "mu": 20.580497626806057,
+      "rank": 4,
+      "cardinality": 0,
+      "stopping_criterion": 0.001912682985061513,
+      "relative_patch_residual": 0.11509644377566655
+    },
+    {
+      "iteration": 9,
+      "mu": 18.522447864125454,
+      "rank": 5,
+      "cardinality": 0,
+      "stopping_criterion": 0.002559194535934529,
+      "relative_patch_residual": 0.11132730156589632
+    },
+    {
+      "iteration": 10,
+      "mu": 16.67020307771291,
+      "rank": 6,
+      "cardinality": 0,
+      "stopping_criterion": 0.0027183438519544348,
+      "relative_patch_residual": 0.1063133117194428
+    },
+    {
+      "iteration": 11,
+      "mu": 15.003182769941619,
+      "rank": 7,
+      "cardinality": 0,
+      "stopping_criterion": 0.002065572498804221,
+      "relative_patch_residual": 0.10088321124703349
+    },
+    {
+      "iteration": 12,
+      "mu": 13.502864492947458,
+      "rank": 7,
+      "cardinality": 0,
+      "stopping_criterion": 0.0014380524373164745,
+      "relative_patch_residual": 0.09576890652288582
+    },
+    {
+      "iteration": 13,
+      "mu": 12.152578043652712,
+      "rank": 8,
+      "cardinality": 0,
+      "stopping_criterion": 0.0011270955835289286,
+      "relative_patch_residual": 0.09118738163838017
+    },
+    {
+      "iteration": 14,
+      "mu": 10.937320239287441,
+      "rank": 11,
+      "cardinality": 0,
+      "stopping_criterion": 0.0013031257138243085,
+      "relative_patch_residual": 0.08676073472962188
+    },
+    {
+      "iteration": 15,
+      "mu": 9.843588215358697,
+      "rank": 13,
+      "cardinality": 0,
+      "stopping_criterion": 0.0014814400729479195,
+      "relative_patch_residual": 0.08216012143483638
+    },
+    {
+      "iteration": 16,
+      "mu": 8.859229393822828,
+      "rank": 13,
+      "cardinality": 0,
+      "stopping_criterion": 0.0012652848591313789,
+      "relative_patch_residual": 0.07757287796634563
+    },
+    {
+      "iteration": 17,
+      "mu": 7.973306454440545,
+      "rank": 15,
+      "cardinality": 0,
+      "stopping_criterion": 0.0008056365092113857,
+      "relative_patch_residual": 0.07329417349356841
+    },
+    {
+      "iteration": 18,
+      "mu": 7.1759758089964905,
+      "rank": 17,
+      "cardinality": 0,
+      "stopping_criterion": 0.0008771787592788705,
+      "relative_patch_residual": 0.06931358587608889
+    },
+    {
+      "iteration": 19,
+      "mu": 6.458378228096842,
+      "rank": 19,
+      "cardinality": 0,
+      "stopping_criterion": 0.0009725495778444465,
+      "relative_patch_residual": 0.06549533160223214
+    },
+    {
+      "iteration": 20,
+      "mu": 5.812540405287158,
+      "rank": 21,
+      "cardinality": 0,
+      "stopping_criterion": 0.0008920766759855311,
+      "relative_patch_residual": 0.061824063180575047
+    },
+    {
+      "iteration": 21,
+      "mu": 5.231286364758442,
+      "rank": 23,
+      "cardinality": 3,
+      "stopping_criterion": 0.0007561518445110897,
+      "relative_patch_residual": 0.05833947535471707
+    },
+    {
+      "iteration": 22,
+      "mu": 4.708157728282598,
+      "rank": 26,
+      "cardinality": 12,
+      "stopping_criterion": 0.0006867908598116403,
+      "relative_patch_residual": 0.05504435821874801
+    },
+    {
+      "iteration": 23,
+      "mu": 4.237341955454338,
+      "rank": 27,
+      "cardinality": 38,
+      "stopping_criterion": 0.0007017201375532498,
+      "relative_patch_residual": 0.05192782572437758
+    },
+    {
+      "iteration": 24,
+      "mu": 3.813607759908904,
+      "rank": 31,
+      "cardinality": 81,
+      "stopping_criterion": 0.0005876360992038386,
+      "relative_patch_residual": 0.04901812059388389
+    },
+    {
+      "iteration": 25,
+      "mu": 3.432246983918014,
+      "rank": 34,
+      "cardinality": 146,
+      "stopping_criterion": 0.0005820963577366291,
+      "relative_patch_residual": 0.04627385189718586
+    },
+    {
+      "iteration": 26,
+      "mu": 3.0890222855262124,
+      "rank": 37,
+      "cardinality": 224,
+      "stopping_criterion": 0.0005776446793131042,
+      "relative_patch_residual": 0.043669023695268226
+    },
+    {
+      "iteration": 27,
+      "mu": 2.7801200569735913,
+      "rank": 41,
+      "cardinality": 311,
+      "stopping_criterion": 0.0005326761614810697,
+      "relative_patch_residual": 0.0411905072936809
+    },
+    {
+      "iteration": 28,
+      "mu": 2.5021080512762324,
+      "rank": 46,
+      "cardinality": 420,
+      "stopping_criterion": 0.0004932460755742403,
+      "relative_patch_residual": 0.03883865303575003
+    },
+    {
+      "iteration": 29,
+      "mu": 2.251897246148609,
+      "rank": 49,
+      "cardinality": 548,
+      "stopping_criterion": 0.0004762308796521822,
+      "relative_patch_residual": 0.03660666446898703
+    },
+    {
+      "iteration": 30,
+      "mu": 2.0267075215337482,
+      "rank": 57,
+      "cardinality": 688,
+      "stopping_criterion": 0.0004636968643496793,
+      "relative_patch_residual": 0.03446811804275488
+    },
+    {
+      "iteration": 31,
+      "mu": 1.8240367693803734,
+      "rank": 64,
+      "cardinality": 864,
+      "stopping_criterion": 0.00045433610002994294,
+      "relative_patch_residual": 0.032405500819450796
+    },
+    {
+      "iteration": 32,
+      "mu": 1.6416330924423361,
+      "rank": 69,
+      "cardinality": 1050,
+      "stopping_criterion": 0.0004182563382081282,
+      "relative_patch_residual": 0.03042518440852462
+    },
+    {
+      "iteration": 33,
+      "mu": 1.4774697831981025,
+      "rank": 75,
+      "cardinality": 1231,
+      "stopping_criterion": 0.00037685348075157496,
+      "relative_patch_residual": 0.02854543360315613
+    },
+    {
+      "iteration": 34,
+      "mu": 1.3297228048782923,
+      "rank": 83,
+      "cardinality": 1435,
+      "stopping_criterion": 0.0003436624364158821,
+      "relative_patch_residual": 0.026780926856527183
+    },
+    {
+      "iteration": 35,
+      "mu": 1.196750524390463,
+      "rank": 90,
+      "cardinality": 1674,
+      "stopping_criterion": 0.0003204563519506026,
+      "relative_patch_residual": 0.02513255812570815
+    },
+    {
+      "iteration": 36,
+      "mu": 1.0770754719514168,
+      "rank": 100,
+      "cardinality": 1971,
+      "stopping_criterion": 0.0003052318544762785,
+      "relative_patch_residual": 0.02358521260270315
+    },
+    {
+      "iteration": 37,
+      "mu": 0.9693679247562752,
+      "rank": 111,
+      "cardinality": 2298,
+      "stopping_criterion": 0.000301037879998603,
+      "relative_patch_residual": 0.022113997353310585
+    }
+  ],
+  "components": {
+    "background": {
+      "min": 57.95931648719994,
+      "max": 189.92914302706384
+    },
+    "target": {
+      "min": -12.137476762226942,
+      "max": 25.638886578938536,
+      "nonzero": 131
+    }
+  },
+  "evaluation": {
+    "version": "scrg-bsf-v1.1",
+    "status": "missing_roi",
+    "values": null,
+    "detection": {
+      "display_k": 3,
+      "threshold": 0.9093098940150495,
+      "candidates": [
+        {
+          "label": 1,
+          "center": [
+            249.0,
+            26.0
+          ],
+          "box": [
+            248,
+            24,
+            2,
+            4
+          ],
+          "area": 8
+        },
+        {
+          "label": 2,
+          "center": [
+            161.5,
+            122.5
+          ],
+          "box": [
+            160,
+            122,
+            3,
+            1
+          ],
+          "area": 3
+        },
+        {
+          "label": 3,
+          "center": [
+            136.0,
+            151.5
+          ],
+          "box": [
+            133,
+            150,
+            6,
+            3
+          ],
+          "area": 14
+        }
+      ],
+      "file": "样本_001/最终检测定位图/3_检测_k3.png"
+    }
+  },
+  "numpy_version": "2.4.2",
+  "opencv_version": "4.13.0",
+  "matlab_reference": {
+    "version": "R2020a",
+    "entry": "winRPCA_median",
+    "revision": "92098285a7bcfac4b5848c16ae2d92ac86472f82",
+    "comparison_units": "original uint8 gray levels after undoing the solver's affine scaling",
+    "input_grayscale_max_abs_error": 0.0,
+    "background_max_abs_error": 5.8832938520936295e-12,
+    "target_max_abs_error": 5.924150059399835e-13
+  },
+  "preview": {
+    "scales": {
+      "input_and_background": [
+        0,
+        255
+      ],
+      "target": [
+        0,
+        20.0
+      ]
+    },
+    "files": [
+      "样本_001/3_原图灰度_预览.png",
+      "样本_001/3_背景分量_预览.png",
+      "样本_001/3_目标分量_预览.png",
+      "样本_001/最终目标响应图/3_最终目标响应_预览.png",
+      "样本_001/最终检测定位图/3_检测_k3.png"
+    ]
+  }
+}

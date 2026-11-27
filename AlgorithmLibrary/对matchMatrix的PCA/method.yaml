@@ -1,0 +1,12 @@
+{
+  "method_name": "对matchMatrix的PCA",
+  "method_version": "1.0",
+  "input_directory": "输入图像/ichoose",
+  "parameters": {
+    "patch_height": 50,
+    "patch_width": 50,
+    "y_step": 10,
+    "x_step": 10,
+    "n_components": 5
+  }
+}

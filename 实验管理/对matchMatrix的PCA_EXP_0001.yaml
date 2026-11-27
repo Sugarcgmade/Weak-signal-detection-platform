@@ -1,0 +1,324 @@
+{
+  "experiment_id": "EXP_0001",
+  "method": {
+    "directory": "AlgorithmLibrary/对matchMatrix的PCA",
+    "version": "1.0",
+    "parameters": {
+      "patch_height": 50,
+      "patch_width": 50,
+      "y_step": 10,
+      "x_step": 10,
+      "n_components": 5,
+      "centering": "per patch position across samples",
+      "reconstruction": "IPI overlap median",
+      "oc_preview_abs_quantile": 0.995
+    }
+  },
+  "inputs": {
+    "samples": [
+      {
+        "sample_id": "001",
+        "source_type": "ichoose",
+        "dataset": "输入图像/ichoose/IPI_作者示例",
+        "image": "输入图像/ichoose/IPI_作者示例/Images/1.jpg",
+        "annotations": null,
+        "settings": {
+          "sha256": "9eb4c81a0e3d34eb9fac2861b52c0775181459a323d130b60ca17a164681cbd4",
+          "grayscale": "as stored"
+        }
+      },
+      {
+        "sample_id": "002",
+        "source_type": "ichoose",
+        "dataset": "输入图像/ichoose/IPI_作者示例",
+        "image": "输入图像/ichoose/IPI_作者示例/Images/2.jpg",
+        "annotations": null,
+        "settings": {
+          "sha256": "d8fdb50bede175ca387c1996de434ecd4315e808c5354ca107fbc5518e5e7022",
+          "grayscale": "as stored"
+        }
+      },
+      {
+        "sample_id": "003",
+        "source_type": "ichoose",
+        "dataset": "输入图像/ichoose/IPI_作者示例",
+        "image": "输入图像/ichoose/IPI_作者示例/Images/3.jpg",
+        "annotations": null,
+        "settings": {
+          "sha256": "d101d9fa7634e75ebfa3af62fecc9839dfa0f8a370e9b7943e3ceba1d1d69c11",
+          "grayscale": "as stored"
+        }
+      },
+      {
+        "sample_id": "004",
+        "source_type": "ichoose",
+        "dataset": "输入图像/ichoose/IPI_作者示例",
+        "image": "输入图像/ichoose/IPI_作者示例/Images/4.jpg",
+        "annotations": null,
+        "settings": {
+          "sha256": "d941170ce21d65795c460b9c4cbdacb99b7671e40c76e85f8de528f673250d83",
+          "grayscale": "as stored"
+        }
+      },
+      {
+        "sample_id": "005",
+        "source_type": "ichoose",
+        "dataset": "输入图像/ichoose/IPI_作者示例",
+        "image": "输入图像/ichoose/IPI_作者示例/Images/5.jpg",
+        "annotations": null,
+        "settings": {
+          "sha256": "a77db070d209dc046b6cdb7c5be64eda695da45d7058b13a9b278de8cc63197a",
+          "grayscale": "as stored"
+        }
+      },
+      {
+        "sample_id": "006",
+        "source_type": "ichoose",
+        "dataset": "输入图像/ichoose/My_real",
+        "image": "输入图像/ichoose/My_real/representative_frame_pwm100.png",
+        "annotations": null,
+        "settings": {
+          "sha256": "e3de88a44c67a74a9e62824d4b879b4e7be0f1f6142a89a0596a32fdcb231f60",
+          "grayscale": "as stored"
+        }
+      },
+      {
+        "sample_id": "007",
+        "source_type": "ichoose",
+        "dataset": "输入图像/ichoose/SIRST",
+        "image": "输入图像/ichoose/SIRST/Misc_1.png",
+        "annotations": null,
+        "settings": {
+          "sha256": "f41bd1a78e3b53ec763036a341e1d82c4506f4203613818894a72424fe1b5649",
+          "grayscale": "as stored"
+        }
+      },
+      {
+        "sample_id": "008",
+        "source_type": "ichoose",
+        "dataset": "输入图像/ichoose/SIRST",
+        "image": "输入图像/ichoose/SIRST/Misc_2.png",
+        "annotations": null,
+        "settings": {
+          "sha256": "abedff477e2b780a3c4971a17d2d8abf0383818b81b861ec977a64f435867656",
+          "grayscale": "MATLAB rgb2gray"
+        }
+      },
+      {
+        "sample_id": "009",
+        "source_type": "ichoose",
+        "dataset": "输入图像/ichoose/SIRST",
+        "image": "输入图像/ichoose/SIRST/Misc_3.png",
+        "annotations": null,
+        "settings": {
+          "sha256": "d6e3e466b2e8d1e148b08d7a80c0308d0905cd822b20fb982b2b294f71bff1b6",
+          "grayscale": "MATLAB rgb2gray"
+        }
+      },
+      {
+        "sample_id": "010",
+        "source_type": "ichoose",
+        "dataset": "输入图像/ichoose/SIRST",
+        "image": "输入图像/ichoose/SIRST/Misc_4.png",
+        "annotations": null,
+        "settings": {
+          "sha256": "11355ddfb42f95518281cb84a0b9ae57fc8ac24a1346210a75b67273c780a3ac",
+          "grayscale": "MATLAB rgb2gray"
+        }
+      },
+      {
+        "sample_id": "011",
+        "source_type": "ichoose",
+        "dataset": "输入图像/ichoose/SIRST",
+        "image": "输入图像/ichoose/SIRST/Misc_5.png",
+        "annotations": null,
+        "settings": {
+          "sha256": "75cba9db7dd55debc6b114a2e7870b064b836a7a9e9913ee93e90cb4da883b37",
+          "grayscale": "MATLAB rgb2gray after removing fully opaque alpha"
+        }
+      },
+      {
+        "sample_id": "012",
+        "source_type": "ichoose",
+        "dataset": "输入图像/ichoose/单高斯光斑",
+        "image": "输入图像/ichoose/单高斯光斑/001/D_混合图像.tif",
+        "annotations": null,
+        "settings": {
+          "sha256": "1ed2fc0b4d330db4df69b4e175081f2e847269f3659db8e71f49bcd26b621bb6",
+          "grayscale": "as stored",
+          "metadata": "输入图像/ichoose/单高斯光斑/001/metadata.json"
+        }
+      },
+      {
+        "sample_id": "013",
+        "source_type": "ichoose",
+        "dataset": "输入图像/ichoose/单高斯光斑_泊松+高斯+暗电流噪声",
+        "image": "输入图像/ichoose/单高斯光斑_泊松+高斯+暗电流噪声/001/D_混合图像.tif",
+        "annotations": null,
+        "settings": {
+          "sha256": "fa7721084af1def782945f590b35d72c5685d33d08948063dabbbd9105edca4a",
+          "grayscale": "as stored",
+          "metadata": "输入图像/ichoose/单高斯光斑_泊松+高斯+暗电流噪声/001/metadata.json"
+        }
+      },
+      {
+        "sample_id": "014",
+        "source_type": "ichoose",
+        "dataset": "输入图像/ichoose/多弱光斑_复杂噪声_2448x2048_再提亮",
+        "image": "输入图像/ichoose/多弱光斑_复杂噪声_2448x2048_再提亮/001/D_混合图像.tif",
+        "annotations": null,
+        "settings": {
+          "sha256": "59e8df716cf1202846056d3f56d0f8f8e5e76af0eea84c1cf05d27dcaa416858",
+          "grayscale": "as stored",
+          "metadata": "输入图像/ichoose/多弱光斑_复杂噪声_2448x2048_再提亮/001/metadata.json"
+        }
+      },
+      {
+        "sample_id": "015",
+        "source_type": "ichoose",
+        "dataset": "输入图像/ichoose/多弱光斑_复杂噪声_2448x2048_提亮",
+        "image": "输入图像/ichoose/多弱光斑_复杂噪声_2448x2048_提亮/001/D_混合图像.tif",
+        "annotations": null,
+        "settings": {
+          "sha256": "0ee69396b4966ebfbf709fda8fe5987eec02097e42394fed3895dfcdd24a4073",
+          "grayscale": "as stored",
+          "metadata": "输入图像/ichoose/多弱光斑_复杂噪声_2448x2048_提亮/001/metadata.json"
+        }
+      }
+    ]
+  },
+  "output": {
+    "directory": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图",
+    "report": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/EXP_0001_ichoose_15张.md",
+    "samples": {
+      "001": {
+        "original": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_001/001_1.jpg",
+        "pc": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_001/001_PC.tif",
+        "oc": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_001/001_OC.tif"
+      },
+      "002": {
+        "original": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_002/002_2.jpg",
+        "pc": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_002/002_PC.tif",
+        "oc": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_002/002_OC.tif"
+      },
+      "003": {
+        "original": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_003/003_3.jpg",
+        "pc": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_003/003_PC.tif",
+        "oc": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_003/003_OC.tif"
+      },
+      "004": {
+        "original": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_004/004_4.jpg",
+        "pc": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_004/004_PC.tif",
+        "oc": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_004/004_OC.tif"
+      },
+      "005": {
+        "original": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_005/005_5.jpg",
+        "pc": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_005/005_PC.tif",
+        "oc": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_005/005_OC.tif"
+      },
+      "006": {
+        "original": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_006/006_representative_frame_pwm100.png",
+        "pc": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_006/006_PC.tif",
+        "oc": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_006/006_OC.tif"
+      },
+      "007": {
+        "original": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_007/007_Misc_1.png",
+        "pc": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_007/007_PC.tif",
+        "oc": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_007/007_OC.tif"
+      },
+      "008": {
+        "original": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_008/008_Misc_2.png",
+        "pc": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_008/008_PC.tif",
+        "oc": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_008/008_OC.tif"
+      },
+      "009": {
+        "original": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_009/009_Misc_3.png",
+        "pc": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_009/009_PC.tif",
+        "oc": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_009/009_OC.tif"
+      },
+      "010": {
+        "original": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_010/010_Misc_4.png",
+        "pc": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_010/010_PC.tif",
+        "oc": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_010/010_OC.tif"
+      },
+      "011": {
+        "original": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_011/011_Misc_5.png",
+        "pc": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_011/011_PC.tif",
+        "oc": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_011/011_OC.tif"
+      },
+      "012": {
+        "original": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_012/012_D_混合图像.tif",
+        "pc": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_012/012_PC.tif",
+        "oc": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_012/012_OC.tif"
+      },
+      "013": {
+        "original": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_013/013_D_混合图像.tif",
+        "pc": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_013/013_PC.tif",
+        "oc": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_013/013_OC.tif"
+      },
+      "014": {
+        "original": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_014/014_D_混合图像.tif",
+        "pc": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_014/014_PC.tif",
+        "oc": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_014/014_OC.tif"
+      },
+      "015": {
+        "original": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_015/015_D_混合图像.tif",
+        "pc": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_015/015_PC.tif",
+        "oc": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_015/015_OC.tif"
+      }
+    },
+    "intermediates": [],
+    "previews": [
+      "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_001/001_PC_预览.png",
+      "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_001/001_OC_预览.png",
+      "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_002/002_PC_预览.png",
+      "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_002/002_OC_预览.png",
+      "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_003/003_PC_预览.png",
+      "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_003/003_OC_预览.png",
+      "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_004/004_PC_预览.png",
+      "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_004/004_OC_预览.png",
+      "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_005/005_PC_预览.png",
+      "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_005/005_OC_预览.png",
+      "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_006/006_PC_预览.png",
+      "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_006/006_OC_预览.png",
+      "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_007/007_PC_预览.png",
+      "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_007/007_OC_预览.png",
+      "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_008/008_PC_预览.png",
+      "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_008/008_OC_预览.png",
+      "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_009/009_PC_预览.png",
+      "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_009/009_OC_预览.png",
+      "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_010/010_PC_预览.png",
+      "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_010/010_OC_预览.png",
+      "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_011/011_PC_预览.png",
+      "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_011/011_OC_预览.png",
+      "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_012/012_D_混合图像_预览.png",
+      "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_012/012_PC_预览.png",
+      "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_012/012_OC_预览.png",
+      "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_013/013_D_混合图像_预览.png",
+      "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_013/013_PC_预览.png",
+      "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_013/013_OC_预览.png",
+      "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_014/014_D_混合图像_预览.png",
+      "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_014/014_PC_预览.png",
+      "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_014/014_OC_预览.png",
+      "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_015/015_D_混合图像_预览.png",
+      "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_015/015_PC_预览.png",
+      "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_015/015_OC_预览.png"
+    ],
+    "numerical_record": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/run.json"
+  },
+  "evaluation": {
+    "version": null,
+    "metrics": [],
+    "settings": null
+  },
+  "purpose": "观察PCA分量",
+  "sample_short_name": "精选15图",
+  "reader_report": {
+    "style": "A",
+    "title": "EXP_0001 · 观察PCA分量 · 精选15图",
+    "summary": "15 张图分别进行 PCA 分解，前 5 个主方向的累计解释方差为 10.78% 至 99.33%。",
+    "confirmed": "这个比例描述 PC 保留了多少方差。本次记录的是分量分布；目标检出能力需另用标注与检测指标评价。",
+    "comparison": "同一输入的 PC 主成分和 OC 正交补。"
+  },
+  "previous_report_markdown": "# 对matchMatrix的PCA EXP_0001 实验报告\n\n**摘要**　本次实验用于观察PCA分量，共处理 15 个输入。\n\n**目录**　[逐样本图像总览](#section-1) · [方案与批次](#section-2) · [输入清单与逐图设置](#section-3) · [逐图结果与评价覆盖](#section-4) · [图像索引](#section-5)\n\n<a id=\"section-1\"></a>\n\n## 逐样本图像总览\n\n| 样本 | 输入 | 分量 | 最终响应 | 定位 |\n| --- | --- | --- | --- | --- |\n| 001 · 1 | <a href=\"%E6%A0%B7%E6%9C%AC_001/001_1.jpg\"><img src=\"%E6%A0%B7%E6%9C%AC_001/001_1.jpg\" width=\"115\" alt=\"001_1\" title=\"001_1\"></a> | <a href=\"%E6%A0%B7%E6%9C%AC_001/001_OC_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_001/001_OC_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"001_OC\" title=\"001_OC\"></a> <a href=\"%E6%A0%B7%E6%9C%AC_001/001_PC_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_001/001_PC_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"001_PC\" title=\"001_PC\"></a> | — | — |\n| 002 · 2 | <a href=\"%E6%A0%B7%E6%9C%AC_002/002_2.jpg\"><img src=\"%E6%A0%B7%E6%9C%AC_002/002_2.jpg\" width=\"115\" alt=\"002_2\" title=\"002_2\"></a> | <a href=\"%E6%A0%B7%E6%9C%AC_002/002_OC_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_002/002_OC_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"002_OC\" title=\"002_OC\"></a> <a href=\"%E6%A0%B7%E6%9C%AC_002/002_PC_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_002/002_PC_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"002_PC\" title=\"002_PC\"></a> | — | — |\n| 003 · 3 | <a href=\"%E6%A0%B7%E6%9C%AC_003/003_3.jpg\"><img src=\"%E6%A0%B7%E6%9C%AC_003/003_3.jpg\" width=\"115\" alt=\"003_3\" title=\"003_3\"></a> | <a href=\"%E6%A0%B7%E6%9C%AC_003/003_OC_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_003/003_OC_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"003_OC\" title=\"003_OC\"></a> <a href=\"%E6%A0%B7%E6%9C%AC_003/003_PC_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_003/003_PC_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"003_PC\" title=\"003_PC\"></a> | — | — |\n| 004 · 4 | <a href=\"%E6%A0%B7%E6%9C%AC_004/004_4.jpg\"><img src=\"%E6%A0%B7%E6%9C%AC_004/004_4.jpg\" width=\"115\" alt=\"004_4\" title=\"004_4\"></a> | <a href=\"%E6%A0%B7%E6%9C%AC_004/004_OC_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_004/004_OC_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"004_OC\" title=\"004_OC\"></a> <a href=\"%E6%A0%B7%E6%9C%AC_004/004_PC_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_004/004_PC_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"004_PC\" title=\"004_PC\"></a> | — | — |\n| 005 · 5 | <a href=\"%E6%A0%B7%E6%9C%AC_005/005_5.jpg\"><img src=\"%E6%A0%B7%E6%9C%AC_005/005_5.jpg\" width=\"115\" alt=\"005_5\" title=\"005_5\"></a> | <a href=\"%E6%A0%B7%E6%9C%AC_005/005_OC_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_005/005_OC_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"005_OC\" title=\"005_OC\"></a> <a href=\"%E6%A0%B7%E6%9C%AC_005/005_PC_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_005/005_PC_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"005_PC\" title=\"005_PC\"></a> | — | — |\n| 006 · representative_frame_pwm100 | <a href=\"%E6%A0%B7%E6%9C%AC_006/006_representative_frame_pwm100.png\"><img src=\"%E6%A0%B7%E6%9C%AC_006/006_representative_frame_pwm100.png\" width=\"115\" alt=\"006_representative_frame_pwm100\" title=\"006_representative_frame_pwm100\"></a> | <a href=\"%E6%A0%B7%E6%9C%AC_006/006_OC_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_006/006_OC_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"006_OC\" title=\"006_OC\"></a> <a href=\"%E6%A0%B7%E6%9C%AC_006/006_PC_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_006/006_PC_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"006_PC\" title=\"006_PC\"></a> | — | — |\n| 007 · Misc_1 | <a href=\"%E6%A0%B7%E6%9C%AC_007/007_Misc_1.png\"><img src=\"%E6%A0%B7%E6%9C%AC_007/007_Misc_1.png\" width=\"115\" alt=\"007_Misc_1\" title=\"007_Misc_1\"></a> | <a href=\"%E6%A0%B7%E6%9C%AC_007/007_OC_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_007/007_OC_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"007_OC\" title=\"007_OC\"></a> <a href=\"%E6%A0%B7%E6%9C%AC_007/007_PC_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_007/007_PC_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"007_PC\" title=\"007_PC\"></a> | — | — |\n| 008 · Misc_2 | <a href=\"%E6%A0%B7%E6%9C%AC_008/008_Misc_2.png\"><img src=\"%E6%A0%B7%E6%9C%AC_008/008_Misc_2.png\" width=\"115\" alt=\"008_Misc_2\" title=\"008_Misc_2\"></a> | <a href=\"%E6%A0%B7%E6%9C%AC_008/008_OC_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_008/008_OC_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"008_OC\" title=\"008_OC\"></a> <a href=\"%E6%A0%B7%E6%9C%AC_008/008_PC_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_008/008_PC_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"008_PC\" title=\"008_PC\"></a> | — | — |\n| 009 · Misc_3 | <a href=\"%E6%A0%B7%E6%9C%AC_009/009_Misc_3.png\"><img src=\"%E6%A0%B7%E6%9C%AC_009/009_Misc_3.png\" width=\"115\" alt=\"009_Misc_3\" title=\"009_Misc_3\"></a> | <a href=\"%E6%A0%B7%E6%9C%AC_009/009_OC_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_009/009_OC_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"009_OC\" title=\"009_OC\"></a> <a href=\"%E6%A0%B7%E6%9C%AC_009/009_PC_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_009/009_PC_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"009_PC\" title=\"009_PC\"></a> | — | — |\n| 010 · Misc_4 | <a href=\"%E6%A0%B7%E6%9C%AC_010/010_Misc_4.png\"><img src=\"%E6%A0%B7%E6%9C%AC_010/010_Misc_4.png\" width=\"115\" alt=\"010_Misc_4\" title=\"010_Misc_4\"></a> | <a href=\"%E6%A0%B7%E6%9C%AC_010/010_OC_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_010/010_OC_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"010_OC\" title=\"010_OC\"></a> <a href=\"%E6%A0%B7%E6%9C%AC_010/010_PC_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_010/010_PC_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"010_PC\" title=\"010_PC\"></a> | — | — |\n| 011 · Misc_5 | <a href=\"%E6%A0%B7%E6%9C%AC_011/011_Misc_5.png\"><img src=\"%E6%A0%B7%E6%9C%AC_011/011_Misc_5.png\" width=\"115\" alt=\"011_Misc_5\" title=\"011_Misc_5\"></a> | <a href=\"%E6%A0%B7%E6%9C%AC_011/011_OC_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_011/011_OC_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"011_OC\" title=\"011_OC\"></a> <a href=\"%E6%A0%B7%E6%9C%AC_011/011_PC_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_011/011_PC_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"011_PC\" title=\"011_PC\"></a> | — | — |\n| 012 · D_混合图像 | <a href=\"%E6%A0%B7%E6%9C%AC_012/012_D_%E6%B7%B7%E5%90%88%E5%9B%BE%E5%83%8F_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_012/012_D_%E6%B7%B7%E5%90%88%E5%9B%BE%E5%83%8F_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"012_D_混合图像\" title=\"012_D_混合图像\"></a> | <a href=\"%E6%A0%B7%E6%9C%AC_012/012_OC_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_012/012_OC_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"012_OC\" title=\"012_OC\"></a> <a href=\"%E6%A0%B7%E6%9C%AC_012/012_PC_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_012/012_PC_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"012_PC\" title=\"012_PC\"></a> | — | — |\n| 013 · D_混合图像 | <a href=\"%E6%A0%B7%E6%9C%AC_013/013_D_%E6%B7%B7%E5%90%88%E5%9B%BE%E5%83%8F_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_013/013_D_%E6%B7%B7%E5%90%88%E5%9B%BE%E5%83%8F_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"013_D_混合图像\" title=\"013_D_混合图像\"></a> | <a href=\"%E6%A0%B7%E6%9C%AC_013/013_OC_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_013/013_OC_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"013_OC\" title=\"013_OC\"></a> <a href=\"%E6%A0%B7%E6%9C%AC_013/013_PC_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_013/013_PC_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"013_PC\" title=\"013_PC\"></a> | — | — |\n| 014 · D_混合图像 | <a href=\"%E6%A0%B7%E6%9C%AC_014/014_D_%E6%B7%B7%E5%90%88%E5%9B%BE%E5%83%8F_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_014/014_D_%E6%B7%B7%E5%90%88%E5%9B%BE%E5%83%8F_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"014_D_混合图像\" title=\"014_D_混合图像\"></a> | <a href=\"%E6%A0%B7%E6%9C%AC_014/014_OC_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_014/014_OC_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"014_OC\" title=\"014_OC\"></a> <a href=\"%E6%A0%B7%E6%9C%AC_014/014_PC_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_014/014_PC_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"014_PC\" title=\"014_PC\"></a> | — | — |\n| 015 · D_混合图像 | <a href=\"%E6%A0%B7%E6%9C%AC_015/015_D_%E6%B7%B7%E5%90%88%E5%9B%BE%E5%83%8F_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_015/015_D_%E6%B7%B7%E5%90%88%E5%9B%BE%E5%83%8F_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"015_D_混合图像\" title=\"015_D_混合图像\"></a> | <a href=\"%E6%A0%B7%E6%9C%AC_015/015_OC_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_015/015_OC_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"015_OC\" title=\"015_OC\"></a> <a href=\"%E6%A0%B7%E6%9C%AC_015/015_PC_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_015/015_PC_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"015_PC\" title=\"015_PC\"></a> | — | — |\n\n<a id=\"section-2\"></a>\n\n## 方案与批次\n\n- 对matchMatrix的PCA v1.0 对 15 张图各自拟合 PCA。窗口 50×50，纵向步长 10，横向步长 10，固定 `k=5`。 [实验配置](<../../../实验管理/对matchMatrix的PCA_EXP_0001.yaml>) · [逐图数值记录](run.json)\n- 按 IPI 规则提取滑窗，每列是一块。每个块内像素位置跨块减均值。PC 用前 k 个主方向投影并加回均值，OC 保留正交补的有符号残差。重叠区取中位数。\n- 本次按设定跳过评价体系中的指标，累计解释方差用于描述 PCA 保留的方差比例。\n\n<a id=\"section-3\"></a>\n\n## 输入清单与逐图设置\n\n| 样本编号与短名 | 输入路径 | 灰度尺寸与类型 |\n| --- | --- | --- |\n| 001 · IPI_作者示例/1 | [1.jpg](<../../../输入图像/ichoose/IPI_作者示例/Images/1.jpg>) | 200×150 · uint8 |\n| 002 · IPI_作者示例/2 | [2.jpg](<../../../输入图像/ichoose/IPI_作者示例/Images/2.jpg>) | 280×228 · uint8 |\n| 003 · IPI_作者示例/3 | [3.jpg](<../../../输入图像/ichoose/IPI_作者示例/Images/3.jpg>) | 250×200 · uint8 |\n| 004 · IPI_作者示例/4 | [4.jpg](<../../../输入图像/ichoose/IPI_作者示例/Images/4.jpg>) | 281×240 · uint8 |\n| 005 · IPI_作者示例/5 | [5.jpg](<../../../输入图像/ichoose/IPI_作者示例/Images/5.jpg>) | 220×140 · uint8 |\n| 006 · My_real/representative_frame_pwm100 | [representative_frame_pwm100.png](<../../../输入图像/ichoose/My_real/representative_frame_pwm100.png>) | 2448×2048 · uint8 |\n| 007 · SIRST/Misc_1 | [Misc_1.png](<../../../输入图像/ichoose/SIRST/Misc_1.png>) | 320×240 · uint8 |\n| 008 · SIRST/Misc_2 | [Misc_2.png](<../../../输入图像/ichoose/SIRST/Misc_2.png>) | 348×270 · uint8 |\n| 009 · SIRST/Misc_3 | [Misc_3.png](<../../../输入图像/ichoose/SIRST/Misc_3.png>) | 323×324 · uint8 |\n| 010 · SIRST/Misc_4 | [Misc_4.png](<../../../输入图像/ichoose/SIRST/Misc_4.png>) | 348×278 · uint8 |\n| 011 · SIRST/Misc_5 | [Misc_5.png](<../../../输入图像/ichoose/SIRST/Misc_5.png>) | 320×240 · uint8 |\n| 012 · 单高斯光斑/001 | [D_混合图像.tif](<../../../输入图像/ichoose/单高斯光斑/001/D_混合图像.tif>) | 128×128 · float32 |\n| 013 · 单高斯光斑_泊松+高斯+暗电流噪声/001 | [D_混合图像.tif](<../../../输入图像/ichoose/单高斯光斑_泊松+高斯+暗电流噪声/001/D_混合图像.tif>) | 128×128 · float32 |\n| 014 · 多弱光斑_复杂噪声_2448x2048_再提亮/001 | [D_混合图像.tif](<../../../输入图像/ichoose/多弱光斑_复杂噪声_2448x2048_再提亮/001/D_混合图像.tif>) | 2448×2048 · float32 |\n| 015 · 多弱光斑_复杂噪声_2448x2048_提亮/001 | [D_混合图像.tif](<../../../输入图像/ichoose/多弱光斑_复杂噪声_2448x2048_提亮/001/D_混合图像.tif>) | 2448×2048 · float32 |\n\n<a id=\"section-4\"></a>\n\n## 逐图结果与评价覆盖\n\nOC 预览以零为中灰。`±a` 表示残差 `−a` 对应黑色，`+a` 对应白色。阈值 `a` 取覆盖区残差绝对值的 99.5 百分位，为零时取最大绝对值。\n\n| 样本编号与短名 | Patch Matrix（行 × 列） | 未覆盖（右 / 下） | 累计解释方差 | PC 灰度范围 | OC 预览显示范围 |\n| --- | --- | --- | --- | --- | --- |\n| 001 · IPI_作者示例/1 | 2500 × 176 | 0 / 0 px | 94.33% | [0, 255] | ±17.459 |\n| 002 · IPI_作者示例/2 | 2500 × 432 | 0 / 8 px | 99.33% | [0, 255] | ±5.922 |\n| 003 · IPI_作者示例/3 | 2500 × 336 | 0 / 0 px | 77.95% | [0, 255] | ±29.044 |\n| 004 · IPI_作者示例/4 | 2500 × 480 | 1 / 0 px | 88.50% | [0, 255] | ±30.083 |\n| 005 · IPI_作者示例/5 | 2500 × 180 | 0 / 0 px | 69.54% | [0, 255] | ±13.379 |\n| 006 · My_real/representative_frame_pwm100 | 2500 × 48000 | 8 / 8 px | 97.74% | [0, 255] | ±12.056 |\n| 007 · SIRST/Misc_1 | 2500 × 560 | 0 / 0 px | 98.86% | [0, 255] | ±32.265 |\n| 008 · SIRST/Misc_2 | 2500 × 690 | 8 / 0 px | 99.22% | [0, 255] | ±16.834 |\n| 009 · SIRST/Misc_3 | 2500 × 784 | 3 / 4 px | 97.63% | [0, 255] | ±17.339 |\n| 010 · SIRST/Misc_4 | 2500 × 690 | 8 / 8 px | 98.43% | [0, 255] | ±16.045 |\n| 011 · SIRST/Misc_5 | 2500 × 560 | 0 / 0 px | 98.13% | [0, 255] | ±10.339 |\n| 012 · 单高斯光斑/001 | 2500 × 64 | 8 / 8 px | 20.40% | [0, 0.05] | ±0.0057854 |\n| 013 · 单高斯光斑_泊松+高斯+暗电流噪声/001 | 2500 × 64 | 8 / 8 px | 10.78% | [-0.02462, 0.060786] | ±0.019361 |\n| 014 · 多弱光斑_复杂噪声_2448x2048_再提亮/001 | 2500 × 48000 | 8 / 8 px | 42.49% | [-0.002721, 0.081027] | ±0.0085149 |\n| 015 · 多弱光斑_复杂噪声_2448x2048_提亮/001 | 2500 × 48000 | 8 / 8 px | 42.51% | [-0.002721, 0.070021] | ±0.0085041 |\n\n<a id=\"section-5\"></a>\n\n## 图像索引\n\nPC 预览沿用输入灰度范围，8 位图用 `[0, 255]`，合成浮点图和其他位深按各自原图极值显示。未覆盖的右侧和底部像素置零，预览留黑。分量 TIFF 保留显示裁剪之前的有符号 `float64` 数值。\n\n| 样本编号与短名 | 原始输入 | PC | OC |\n| --- | --- | --- | --- |\n| 001 · IPI_作者示例/1 | [原图](<样本_001/001_1.jpg>) | [![PC](<样本_001/001_PC_预览.png>)](<样本_001/001_PC_预览.png>)<br>[TIFF](<样本_001/001_PC.tif>) | [![OC](<样本_001/001_OC_预览.png>)](<样本_001/001_OC_预览.png>)<br>[TIFF](<样本_001/001_OC.tif>) |\n| 002 · IPI_作者示例/2 | [原图](<样本_002/002_2.jpg>) | [![PC](<样本_002/002_PC_预览.png>)](<样本_002/002_PC_预览.png>)<br>[TIFF](<样本_002/002_PC.tif>) | [![OC](<样本_002/002_OC_预览.png>)](<样本_002/002_OC_预览.png>)<br>[TIFF](<样本_002/002_OC.tif>) |\n| 003 · IPI_作者示例/3 | [原图](<样本_003/003_3.jpg>) | [![PC](<样本_003/003_PC_预览.png>)](<样本_003/003_PC_预览.png>)<br>[TIFF](<样本_003/003_PC.tif>) | [![OC](<样本_003/003_OC_预览.png>)](<样本_003/003_OC_预览.png>)<br>[TIFF](<样本_003/003_OC.tif>) |\n| 004 · IPI_作者示例/4 | [原图](<样本_004/004_4.jpg>) | [![PC](<样本_004/004_PC_预览.png>)](<样本_004/004_PC_预览.png>)<br>[TIFF](<样本_004/004_PC.tif>) | [![OC](<样本_004/004_OC_预览.png>)](<样本_004/004_OC_预览.png>)<br>[TIFF](<样本_004/004_OC.tif>) |\n| 005 · IPI_作者示例/5 | [原图](<样本_005/005_5.jpg>) | [![PC](<样本_005/005_PC_预览.png>)](<样本_005/005_PC_预览.png>)<br>[TIFF](<样本_005/005_PC.tif>) | [![OC](<样本_005/005_OC_预览.png>)](<样本_005/005_OC_预览.png>)<br>[TIFF](<样本_005/005_OC.tif>) |\n| 006 · My_real/representative_frame_pwm100 | [原图](<样本_006/006_representative_frame_pwm100.png>) | [![PC](<样本_006/006_PC_预览.png>)](<样本_006/006_PC_预览.png>)<br>[TIFF](<样本_006/006_PC.tif>) | [![OC](<样本_006/006_OC_预览.png>)](<样本_006/006_OC_预览.png>)<br>[TIFF](<样本_006/006_OC.tif>) |\n| 007 · SIRST/Misc_1 | [原图](<样本_007/007_Misc_1.png>) | [![PC](<样本_007/007_PC_预览.png>)](<样本_007/007_PC_预览.png>)<br>[TIFF](<样本_007/007_PC.tif>) | [![OC](<样本_007/007_OC_预览.png>)](<样本_007/007_OC_预览.png>)<br>[TIFF](<样本_007/007_OC.tif>) |\n| 008 · SIRST/Misc_2 | [原图](<样本_008/008_Misc_2.png>) | [![PC](<样本_008/008_PC_预览.png>)](<样本_008/008_PC_预览.png>)<br>[TIFF](<样本_008/008_PC.tif>) | [![OC](<样本_008/008_OC_预览.png>)](<样本_008/008_OC_预览.png>)<br>[TIFF](<样本_008/008_OC.tif>) |\n| 009 · SIRST/Misc_3 | [原图](<样本_009/009_Misc_3.png>) | [![PC](<样本_009/009_PC_预览.png>)](<样本_009/009_PC_预览.png>)<br>[TIFF](<样本_009/009_PC.tif>) | [![OC](<样本_009/009_OC_预览.png>)](<样本_009/009_OC_预览.png>)<br>[TIFF](<样本_009/009_OC.tif>) |\n| 010 · SIRST/Misc_4 | [原图](<样本_010/010_Misc_4.png>) | [![PC](<样本_010/010_PC_预览.png>)](<样本_010/010_PC_预览.png>)<br>[TIFF](<样本_010/010_PC.tif>) | [![OC](<样本_010/010_OC_预览.png>)](<样本_010/010_OC_预览.png>)<br>[TIFF](<样本_010/010_OC.tif>) |\n| 011 · SIRST/Misc_5 | [原图](<样本_011/011_Misc_5.png>) | [![PC](<样本_011/011_PC_预览.png>)](<样本_011/011_PC_预览.png>)<br>[TIFF](<样本_011/011_PC.tif>) | [![OC](<样本_011/011_OC_预览.png>)](<样本_011/011_OC_预览.png>)<br>[TIFF](<样本_011/011_OC.tif>) |\n| 012 · 单高斯光斑/001 | [原图](<样本_012/012_D_混合图像.tif>) · [PNG](<样本_012/012_D_混合图像_预览.png>) | [![PC](<样本_012/012_PC_预览.png>)](<样本_012/012_PC_预览.png>)<br>[TIFF](<样本_012/012_PC.tif>) | [![OC](<样本_012/012_OC_预览.png>)](<样本_012/012_OC_预览.png>)<br>[TIFF](<样本_012/012_OC.tif>) |\n| 013 · 单高斯光斑_泊松+高斯+暗电流噪声/001 | [原图](<样本_013/013_D_混合图像.tif>) · [PNG](<样本_013/013_D_混合图像_预览.png>) | [![PC](<样本_013/013_PC_预览.png>)](<样本_013/013_PC_预览.png>)<br>[TIFF](<样本_013/013_PC.tif>) | [![OC](<样本_013/013_OC_预览.png>)](<样本_013/013_OC_预览.png>)<br>[TIFF](<样本_013/013_OC.tif>) |\n| 014 · 多弱光斑_复杂噪声_2448x2048_再提亮/001 | [原图](<样本_014/014_D_混合图像.tif>) · [PNG](<样本_014/014_D_混合图像_预览.png>) | [![PC](<样本_014/014_PC_预览.png>)](<样本_014/014_PC_预览.png>)<br>[TIFF](<样本_014/014_PC.tif>) | [![OC](<样本_014/014_OC_预览.png>)](<样本_014/014_OC_预览.png>)<br>[TIFF](<样本_014/014_OC.tif>) |\n| 015 · 多弱光斑_复杂噪声_2448x2048_提亮/001 | [原图](<样本_015/015_D_混合图像.tif>) · [PNG](<样本_015/015_D_混合图像_预览.png>) | [![PC](<样本_015/015_PC_预览.png>)](<样本_015/015_PC_预览.png>)<br>[TIFF](<样本_015/015_PC.tif>) | [![OC](<样本_015/015_OC_预览.png>)](<样本_015/015_OC_预览.png>)<br>[TIFF](<样本_015/015_OC.tif>) |\n\n采用模板 [BATCH_EXPERIMENT_REPORT.template.md](../../报告模板/BATCH_EXPERIMENT_REPORT.template.md)。\n"
+}

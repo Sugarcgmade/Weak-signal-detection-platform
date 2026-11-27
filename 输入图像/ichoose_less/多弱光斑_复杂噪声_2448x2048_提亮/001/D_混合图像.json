@@ -1,0 +1,100 @@
+{
+  "version": "7.11.0",
+  "flags": {},
+  "shapes": [
+    {
+      "label": "spot",
+      "points": [
+        [
+          1811.0931356196925,
+          497.3710022633708
+        ],
+        [
+          1827.8201768511854,
+          514.0980434948638
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "spot",
+      "points": [
+        [
+          1148.6174339583595,
+          1005.9682564736219
+        ],
+        [
+          1167.3757786372998,
+          1020.0370149828271
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "spot",
+      "points": [
+        [
+          1990.472322969216,
+          1568.082416211139
+        ],
+        [
+          2012.893675391135,
+          1583.0299844924184
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "spot",
+      "points": [
+        [
+          628.4494083770733,
+          1537.7615394123995
+        ],
+        [
+          647.8709262920012,
+          1552.9197972972213
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "spot",
+      "points": [
+        [
+          399.9233522671867,
+          371.24602794873607
+        ],
+        [
+          414.15146993978595,
+          385.04815407425156
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    }
+  ],
+  "imagePath": "D_混合图像.tif",
+  "imageData": null,
+  "imageHeight": 2048,
+  "imageWidth": 2448
+}

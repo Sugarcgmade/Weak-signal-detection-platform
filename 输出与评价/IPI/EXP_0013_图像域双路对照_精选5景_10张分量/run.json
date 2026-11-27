@@ -1,0 +1,4247 @@
+{
+  "scene_count": 5,
+  "sample_count": 10,
+  "samples": [
+    {
+      "sample_id": "001",
+      "name": "IPI 作者示例图 1 · OC",
+      "branch": "OC",
+      "pca_sample_id": "001",
+      "input_image": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_001/001_OC.tif",
+      "input_sha256": "8f1af32d4dd977607f8496c608d7be4c56ed142bc0361f9a228997df36ae3dd3",
+      "input_shape": [
+        150,
+        200
+      ],
+      "covered_shape": [
+        150,
+        200
+      ],
+      "original_scene": "输入图像/ichoose_less/IPI_作者示例/Images/1.jpg",
+      "annotation": "输入图像/ichoose_less/IPI_作者示例/Images/1.json",
+      "parameters": {
+        "continuation_decay": 0.9,
+        "mu_floor_factor": 0.005,
+        "tolerance": 1e-06,
+        "max_iterations": 80,
+        "rank_stability_iterations": 10,
+        "cardinality_tolerance": 20,
+        "rank_limit_fraction": 0.3,
+        "lambda_weight": 0.07071067811865475
+      },
+      "display_range": [
+        -184.28961977289626,
+        184.28961977289626
+      ],
+      "output": {
+        "original": "样本_001/001_OC_PCA输入.tif",
+        "low_rank": "样本_001/001_OC_低秩L.tif",
+        "sparse": "样本_001/001_OC_稀疏S.tif",
+        "target_response": "样本_001/最终目标响应图/001_OC_稀疏S.tif"
+      },
+      "roi_results": [
+        {
+          "scr_in": 2.4642543309056335,
+          "scr_out": 6.9916834065978435,
+          "scrg": 2.837240993720134,
+          "bsf_local": 3.7263473447022513,
+          "bsf_global": 3.391846527217043,
+          "bounds_xyxy": [
+            104,
+            75,
+            111,
+            82
+          ],
+          "sparse_min": -31.031482875234712,
+          "sparse_max": 93.50735702517844,
+          "sparse_nonzero": 32
+        }
+      ],
+      "apg_seconds": 0.14186739999786369,
+      "apg_trace": [
+        {
+          "iteration": 1,
+          "mu": 244.5984445402572,
+          "rank": 2,
+          "cardinality": 158,
+          "stopping_criterion": 0.6335663955390599,
+          "relative_image_residual": 0.9770144284097391
+        },
+        {
+          "iteration": 2,
+          "mu": 220.13860008623146,
+          "rank": 3,
+          "cardinality": 297,
+          "stopping_criterion": 0.2737796538138081,
+          "relative_image_residual": 0.9630730682753931
+        },
+        {
+          "iteration": 3,
+          "mu": 198.12474007760832,
+          "rank": 5,
+          "cardinality": 490,
+          "stopping_criterion": 0.139804157860767,
+          "relative_image_residual": 0.9427535870591666
+        },
+        {
+          "iteration": 4,
+          "mu": 178.31226606984748,
+          "rank": 8,
+          "cardinality": 798,
+          "stopping_criterion": 0.09872279952351655,
+          "relative_image_residual": 0.9136120944120634
+        },
+        {
+          "iteration": 5,
+          "mu": 160.48103946286273,
+          "rank": 10,
+          "cardinality": 1167,
+          "stopping_criterion": 0.08057386441088592,
+          "relative_image_residual": 0.8765413765203434
+        },
+        {
+          "iteration": 6,
+          "mu": 144.43293551657646,
+          "rank": 13,
+          "cardinality": 1575,
+          "stopping_criterion": 0.06396211239350268,
+          "relative_image_residual": 0.8340016911950326
+        },
+        {
+          "iteration": 7,
+          "mu": 129.98964196491883,
+          "rank": 17,
+          "cardinality": 1998,
+          "stopping_criterion": 0.050310936415082295,
+          "relative_image_residual": 0.7876728949716625
+        },
+        {
+          "iteration": 8,
+          "mu": 116.99067776842695,
+          "rank": 21,
+          "cardinality": 2462,
+          "stopping_criterion": 0.03982290001905146,
+          "relative_image_residual": 0.7393700033745986
+        },
+        {
+          "iteration": 9,
+          "mu": 105.29160999158425,
+          "rank": 24,
+          "cardinality": 2943,
+          "stopping_criterion": 0.03230189386593875,
+          "relative_image_residual": 0.6903487983614237
+        },
+        {
+          "iteration": 10,
+          "mu": 94.76244899242583,
+          "rank": 28,
+          "cardinality": 3397,
+          "stopping_criterion": 0.02618344167609029,
+          "relative_image_residual": 0.6423241082235087
+        },
+        {
+          "iteration": 11,
+          "mu": 85.28620409318324,
+          "rank": 31,
+          "cardinality": 3921,
+          "stopping_criterion": 0.022002202997971246,
+          "relative_image_residual": 0.5954858224183287
+        },
+        {
+          "iteration": 12,
+          "mu": 76.75758368386492,
+          "rank": 33,
+          "cardinality": 4369,
+          "stopping_criterion": 0.0185416692647263,
+          "relative_image_residual": 0.5506774079612141
+        },
+        {
+          "iteration": 13,
+          "mu": 69.08182531547843,
+          "rank": 35,
+          "cardinality": 4812,
+          "stopping_criterion": 0.01532037269907815,
+          "relative_image_residual": 0.5082717006163093
+        },
+        {
+          "iteration": 14,
+          "mu": 62.17364278393058,
+          "rank": 38,
+          "cardinality": 5302,
+          "stopping_criterion": 0.01281332119731516,
+          "relative_image_residual": 0.468277118619287
+        },
+        {
+          "iteration": 15,
+          "mu": 55.956278505537526,
+          "rank": 40,
+          "cardinality": 5786,
+          "stopping_criterion": 0.011082219836499593,
+          "relative_image_residual": 0.43070999459231196
+        },
+        {
+          "iteration": 16,
+          "mu": 50.36065065498377,
+          "rank": 43,
+          "cardinality": 6284,
+          "stopping_criterion": 0.00970148300412188,
+          "relative_image_residual": 0.39535609835280605
+        },
+        {
+          "iteration": 17,
+          "mu": 45.324585589485395,
+          "rank": 47,
+          "cardinality": 6786,
+          "stopping_criterion": 0.008714294324373161,
+          "relative_image_residual": 0.3620954510702281
+        }
+      ],
+      "stop_reason": "rank_limit",
+      "mu_floor": 1.0653450388641963,
+      "sparse_min": -31.031482875234712,
+      "sparse_max": 93.50735702517844
+    },
+    {
+      "sample_id": "002",
+      "name": "IPI 作者示例图 1 · PC",
+      "branch": "PC",
+      "pca_sample_id": "001",
+      "input_image": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_001/001_PC.tif",
+      "input_sha256": "f3e77827f8cb0021c2fd795a450b4cc2ba2c57f617b64dc81aa70b19570ee9d5",
+      "input_shape": [
+        150,
+        200
+      ],
+      "covered_shape": [
+        150,
+        200
+      ],
+      "original_scene": "输入图像/ichoose_less/IPI_作者示例/Images/1.jpg",
+      "annotation": "输入图像/ichoose_less/IPI_作者示例/Images/1.json",
+      "parameters": {
+        "continuation_decay": 0.9,
+        "mu_floor_factor": 0.005,
+        "tolerance": 1e-06,
+        "max_iterations": 80,
+        "rank_stability_iterations": 10,
+        "cardinality_tolerance": 20,
+        "rank_limit_fraction": 0.3,
+        "lambda_weight": 0.07071067811865475
+      },
+      "display_range": [
+        -184.28961977289626,
+        184.28961977289626
+      ],
+      "output": {
+        "original": "样本_002/002_PC_PCA输入.tif",
+        "low_rank": "样本_002/002_PC_低秩L.tif",
+        "sparse": "样本_002/002_PC_稀疏S.tif",
+        "target_response": "样本_002/最终目标响应图/002_PC_稀疏S.tif"
+      },
+      "roi_results": [
+        {
+          "scr_in": 0.1765141759655063,
+          "scr_out": 0.15408897820560608,
+          "scrg": 0.8729552590479618,
+          "bsf_local": 59.02668282446598,
+          "bsf_global": 212.4585516258861,
+          "bounds_xyxy": [
+            104,
+            75,
+            111,
+            82
+          ],
+          "sparse_min": -0.6786775568544245,
+          "sparse_max": 0.6878385524078754,
+          "sparse_nonzero": 30
+        }
+      ],
+      "apg_seconds": 0.4868266000012227,
+      "apg_trace": [
+        {
+          "iteration": 1,
+          "mu": 873.6970779604437,
+          "rank": 2,
+          "cardinality": 26333,
+          "stopping_criterion": 0.3535470826403444,
+          "relative_image_residual": 0.3120945759430373
+        },
+        {
+          "iteration": 2,
+          "mu": 786.3273701643993,
+          "rank": 1,
+          "cardinality": 19101,
+          "stopping_criterion": 0.2409117257051051,
+          "relative_image_residual": 0.2595021016706015
+        },
+        {
+          "iteration": 3,
+          "mu": 707.6946331479594,
+          "rank": 2,
+          "cardinality": 11180,
+          "stopping_criterion": 0.14656098009362648,
+          "relative_image_residual": 0.19956242122032225
+        },
+        {
+          "iteration": 4,
+          "mu": 636.9251698331635,
+          "rank": 2,
+          "cardinality": 4398,
+          "stopping_criterion": 0.07499905644207852,
+          "relative_image_residual": 0.1301226787976766
+        },
+        {
+          "iteration": 5,
+          "mu": 573.2326528498472,
+          "rank": 3,
+          "cardinality": 513,
+          "stopping_criterion": 0.036805093515577716,
+          "relative_image_residual": 0.07789972321858432
+        },
+        {
+          "iteration": 6,
+          "mu": 515.9093875648625,
+          "rank": 3,
+          "cardinality": 0,
+          "stopping_criterion": 0.01670342236380562,
+          "relative_image_residual": 0.04384577271394293
+        },
+        {
+          "iteration": 7,
+          "mu": 464.3184488083763,
+          "rank": 3,
+          "cardinality": 12,
+          "stopping_criterion": 0.018624948087307882,
+          "relative_image_residual": 0.04128219402507479
+        },
+        {
+          "iteration": 8,
+          "mu": 417.88660392753866,
+          "rank": 3,
+          "cardinality": 14,
+          "stopping_criterion": 0.011209840697090625,
+          "relative_image_residual": 0.03975189182348811
+        },
+        {
+          "iteration": 9,
+          "mu": 376.0979435347848,
+          "rank": 3,
+          "cardinality": 0,
+          "stopping_criterion": 0.003610617481913245,
+          "relative_image_residual": 0.039450254477448043
+        },
+        {
+          "iteration": 10,
+          "mu": 338.4881491813063,
+          "rank": 3,
+          "cardinality": 0,
+          "stopping_criterion": 0.0024112386446803248,
+          "relative_image_residual": 0.03848324583633311
+        },
+        {
+          "iteration": 11,
+          "mu": 304.63933426317567,
+          "rank": 3,
+          "cardinality": 0,
+          "stopping_criterion": 0.0028351371585783663,
+          "relative_image_residual": 0.03577578548849453
+        },
+        {
+          "iteration": 12,
+          "mu": 274.1754008368581,
+          "rank": 3,
+          "cardinality": 0,
+          "stopping_criterion": 0.0018149009665071744,
+          "relative_image_residual": 0.03234112477708314
+        },
+        {
+          "iteration": 13,
+          "mu": 246.7578607531723,
+          "rank": 3,
+          "cardinality": 0,
+          "stopping_criterion": 0.0006291410637499178,
+          "relative_image_residual": 0.029310792885610976
+        },
+        {
+          "iteration": 14,
+          "mu": 222.08207467785508,
+          "rank": 4,
+          "cardinality": 0,
+          "stopping_criterion": 0.0003391640105394121,
+          "relative_image_residual": 0.026899667306814465
+        },
+        {
+          "iteration": 15,
+          "mu": 199.87386721006956,
+          "rank": 4,
+          "cardinality": 0,
+          "stopping_criterion": 0.0005836525497699868,
+          "relative_image_residual": 0.02481182941026111
+        },
+        {
+          "iteration": 16,
+          "mu": 179.88648048906262,
+          "rank": 4,
+          "cardinality": 0,
+          "stopping_criterion": 0.00042978344708734007,
+          "relative_image_residual": 0.02291801261647518
+        },
+        {
+          "iteration": 17,
+          "mu": 161.89783244015635,
+          "rank": 5,
+          "cardinality": 0,
+          "stopping_criterion": 0.00023706015012374504,
+          "relative_image_residual": 0.02112743156036676
+        },
+        {
+          "iteration": 18,
+          "mu": 145.7080491961407,
+          "rank": 5,
+          "cardinality": 0,
+          "stopping_criterion": 0.00034218368805526736,
+          "relative_image_residual": 0.01933866177621433
+        },
+        {
+          "iteration": 19,
+          "mu": 131.13724427652664,
+          "rank": 5,
+          "cardinality": 0,
+          "stopping_criterion": 0.0002791124254918223,
+          "relative_image_residual": 0.01761092008683318
+        },
+        {
+          "iteration": 20,
+          "mu": 118.02351984887399,
+          "rank": 5,
+          "cardinality": 0,
+          "stopping_criterion": 0.00013373518771042227,
+          "relative_image_residual": 0.016042089184949922
+        },
+        {
+          "iteration": 21,
+          "mu": 106.2211678639866,
+          "rank": 5,
+          "cardinality": 0,
+          "stopping_criterion": 3.487668600491309e-05,
+          "relative_image_residual": 0.014682409434106421
+        },
+        {
+          "iteration": 22,
+          "mu": 95.59905107758793,
+          "rank": 5,
+          "cardinality": 0,
+          "stopping_criterion": 4.8610115956545876e-05,
+          "relative_image_residual": 0.013525511858866355
+        },
+        {
+          "iteration": 23,
+          "mu": 86.03914596982914,
+          "rank": 5,
+          "cardinality": 0,
+          "stopping_criterion": 4.3315310638010745e-05,
+          "relative_image_residual": 0.012537785016808573
+        },
+        {
+          "iteration": 24,
+          "mu": 77.43523137284622,
+          "rank": 5,
+          "cardinality": 2,
+          "stopping_criterion": 2.1706139636585906e-05,
+          "relative_image_residual": 0.011684563601784506
+        },
+        {
+          "iteration": 25,
+          "mu": 69.69170823556159,
+          "rank": 5,
+          "cardinality": 4,
+          "stopping_criterion": 1.3613842776425346e-05,
+          "relative_image_residual": 0.0109410133432584
+        },
+        {
+          "iteration": 26,
+          "mu": 62.72253741200544,
+          "rank": 5,
+          "cardinality": 7,
+          "stopping_criterion": 1.7762497313590618e-05,
+          "relative_image_residual": 0.010292980361977098
+        },
+        {
+          "iteration": 27,
+          "mu": 56.45028367080489,
+          "rank": 5,
+          "cardinality": 14,
+          "stopping_criterion": 1.6640725709494315e-05,
+          "relative_image_residual": 0.009732146582920436
+        },
+        {
+          "iteration": 28,
+          "mu": 50.80525530372441,
+          "rank": 6,
+          "cardinality": 27,
+          "stopping_criterion": 9.083681636367057e-05,
+          "relative_image_residual": 0.00921063459697133
+        },
+        {
+          "iteration": 29,
+          "mu": 45.72472977335197,
+          "rank": 6,
+          "cardinality": 48,
+          "stopping_criterion": 0.00010342620149386509,
+          "relative_image_residual": 0.008717346005047599
+        },
+        {
+          "iteration": 30,
+          "mu": 41.15225679601677,
+          "rank": 7,
+          "cardinality": 75,
+          "stopping_criterion": 7.621516807841622e-05,
+          "relative_image_residual": 0.008252081176886698
+        },
+        {
+          "iteration": 31,
+          "mu": 37.03703111641509,
+          "rank": 7,
+          "cardinality": 110,
+          "stopping_criterion": 8.48038648651899e-05,
+          "relative_image_residual": 0.007818347158742606
+        },
+        {
+          "iteration": 32,
+          "mu": 33.333328004773584,
+          "rank": 9,
+          "cardinality": 163,
+          "stopping_criterion": 0.00010028961813241395,
+          "relative_image_residual": 0.007391519506707753
+        },
+        {
+          "iteration": 33,
+          "mu": 29.999995204296226,
+          "rank": 9,
+          "cardinality": 230,
+          "stopping_criterion": 0.00010055978637426528,
+          "relative_image_residual": 0.0069762415712280625
+        },
+        {
+          "iteration": 34,
+          "mu": 26.999995683866604,
+          "rank": 12,
+          "cardinality": 318,
+          "stopping_criterion": 8.575308171700621e-05,
+          "relative_image_residual": 0.006570148703558148
+        },
+        {
+          "iteration": 35,
+          "mu": 24.299996115479946,
+          "rank": 13,
+          "cardinality": 416,
+          "stopping_criterion": 9.982767763239223e-05,
+          "relative_image_residual": 0.006158533835768157
+        },
+        {
+          "iteration": 36,
+          "mu": 21.86999650393195,
+          "rank": 15,
+          "cardinality": 532,
+          "stopping_criterion": 9.248934658233162e-05,
+          "relative_image_residual": 0.005750937550046961
+        },
+        {
+          "iteration": 37,
+          "mu": 19.682996853538757,
+          "rank": 15,
+          "cardinality": 671,
+          "stopping_criterion": 7.958224040923532e-05,
+          "relative_image_residual": 0.005360670661688323
+        },
+        {
+          "iteration": 38,
+          "mu": 17.71469716818488,
+          "rank": 17,
+          "cardinality": 814,
+          "stopping_criterion": 6.196530654361178e-05,
+          "relative_image_residual": 0.005000271325666635
+        },
+        {
+          "iteration": 39,
+          "mu": 15.943227451366393,
+          "rank": 18,
+          "cardinality": 996,
+          "stopping_criterion": 6.467413645012122e-05,
+          "relative_image_residual": 0.004663213308616006
+        },
+        {
+          "iteration": 40,
+          "mu": 14.348904706229755,
+          "rank": 19,
+          "cardinality": 1203,
+          "stopping_criterion": 6.0567859458141474e-05,
+          "relative_image_residual": 0.004348242484035838
+        },
+        {
+          "iteration": 41,
+          "mu": 12.91401423560678,
+          "rank": 21,
+          "cardinality": 1451,
+          "stopping_criterion": 5.4361813009975135e-05,
+          "relative_image_residual": 0.004053500852923222
+        },
+        {
+          "iteration": 42,
+          "mu": 11.622612812046102,
+          "rank": 21,
+          "cardinality": 1716,
+          "stopping_criterion": 5.1249128148163925e-05,
+          "relative_image_residual": 0.0037797478920190983
+        },
+        {
+          "iteration": 43,
+          "mu": 10.460351530841491,
+          "rank": 23,
+          "cardinality": 2041,
+          "stopping_criterion": 4.623127928836974e-05,
+          "relative_image_residual": 0.003526213915648501
+        },
+        {
+          "iteration": 44,
+          "mu": 9.414316377757341,
+          "rank": 25,
+          "cardinality": 2436,
+          "stopping_criterion": 4.710753952114346e-05,
+          "relative_image_residual": 0.0032867592530321276
+        },
+        {
+          "iteration": 45,
+          "mu": 8.472884739981607,
+          "rank": 26,
+          "cardinality": 2862,
+          "stopping_criterion": 4.588972277630307e-05,
+          "relative_image_residual": 0.003060544797548893
+        },
+        {
+          "iteration": 46,
+          "mu": 7.625596265983447,
+          "rank": 28,
+          "cardinality": 3353,
+          "stopping_criterion": 4.240625042163803e-05,
+          "relative_image_residual": 0.0028473927884678104
+        },
+        {
+          "iteration": 47,
+          "mu": 6.863036639385102,
+          "rank": 30,
+          "cardinality": 3818,
+          "stopping_criterion": 4.011668901949858e-05,
+          "relative_image_residual": 0.002646960716500382
+        },
+        {
+          "iteration": 48,
+          "mu": 6.176732975446592,
+          "rank": 32,
+          "cardinality": 4378,
+          "stopping_criterion": 3.845416210429398e-05,
+          "relative_image_residual": 0.0024573181569901435
+        },
+        {
+          "iteration": 49,
+          "mu": 5.559059677901933,
+          "rank": 34,
+          "cardinality": 4962,
+          "stopping_criterion": 3.686344661379369e-05,
+          "relative_image_residual": 0.002277881408927065
+        },
+        {
+          "iteration": 50,
+          "mu": 5.00315371011174,
+          "rank": 36,
+          "cardinality": 5614,
+          "stopping_criterion": 3.4753552167917466e-05,
+          "relative_image_residual": 0.00210889658203458
+        },
+        {
+          "iteration": 51,
+          "mu": 4.502838339100566,
+          "rank": 38,
+          "cardinality": 6268,
+          "stopping_criterion": 3.282385655570552e-05,
+          "relative_image_residual": 0.0019496978104884429
+        },
+        {
+          "iteration": 52,
+          "mu": 4.05255450519051,
+          "rank": 40,
+          "cardinality": 6955,
+          "stopping_criterion": 3.1089250082504584e-05,
+          "relative_image_residual": 0.0017996158131550319
+        },
+        {
+          "iteration": 53,
+          "mu": 3.6472990546714588,
+          "rank": 44,
+          "cardinality": 7660,
+          "stopping_criterion": 2.9526352126968864e-05,
+          "relative_image_residual": 0.0016578437614171268
+        },
+        {
+          "iteration": 54,
+          "mu": 3.282569149204313,
+          "rank": 46,
+          "cardinality": 8344,
+          "stopping_criterion": 2.7952435870477233e-05,
+          "relative_image_residual": 0.0015240769475075233
+        }
+      ],
+      "stop_reason": "rank_limit",
+      "mu_floor": 1.1669692613765041,
+      "sparse_min": -1.7769550308464128,
+      "sparse_max": 2.5079954212836886
+    },
+    {
+      "sample_id": "003",
+      "name": "SIRST Misc_1 · OC",
+      "branch": "OC",
+      "pca_sample_id": "007",
+      "input_image": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_007/007_OC.tif",
+      "input_sha256": "bbfa1374cf25ad5d101d0469eddcbbf9a6cf2f88d6f633fafcdc9189dafb1491",
+      "input_shape": [
+        240,
+        320
+      ],
+      "covered_shape": [
+        240,
+        320
+      ],
+      "original_scene": "输入图像/ichoose_less/SIRST/Misc_1.png",
+      "annotation": "输入图像/ichoose_less/SIRST/Misc_1.weaklight.json",
+      "parameters": {
+        "continuation_decay": 0.9,
+        "mu_floor_factor": 0.005,
+        "tolerance": 1e-06,
+        "max_iterations": 80,
+        "rank_stability_iterations": 10,
+        "cardinality_tolerance": 20,
+        "rank_limit_fraction": 0.3,
+        "lambda_weight": 0.05590169943749474
+      },
+      "display_range": [
+        -242.41971650054188,
+        242.41971650054188
+      ],
+      "output": {
+        "original": "样本_003/003_OC_PCA输入.tif",
+        "low_rank": "样本_003/003_OC_低秩L.tif",
+        "sparse": "样本_003/003_OC_稀疏S.tif",
+        "target_response": "样本_003/最终目标响应图/003_OC_稀疏S.tif"
+      },
+      "roi_results": [
+        {
+          "scr_in": 26.294696778054217,
+          "scr_out": 28.06908557211557,
+          "scrg": 1.0674808615987643,
+          "bsf_local": 1.0667598700021337,
+          "bsf_global": 2.831159047533099,
+          "bounds_xyxy": [
+            70,
+            74,
+            72,
+            76
+          ],
+          "sparse_min": 188.25291294296048,
+          "sparse_max": 203.23916155728097,
+          "sparse_nonzero": 4
+        },
+        {
+          "scr_in": 13.353217478330084,
+          "scr_out": 13.603002053872311,
+          "scrg": 1.0187059467838058,
+          "bsf_local": 1.0338159660388113,
+          "bsf_global": 2.540266298936605,
+          "bounds_xyxy": [
+            219,
+            132,
+            222,
+            135
+          ],
+          "sparse_min": -5.99032944520797,
+          "sparse_max": 112.85657191340447,
+          "sparse_nonzero": 8
+        }
+      ],
+      "apg_seconds": 0.9558986999982153,
+      "apg_trace": [
+        {
+          "iteration": 1,
+          "mu": 714.3579420654063,
+          "rank": 1,
+          "cardinality": 151,
+          "stopping_criterion": 0.687566742342049,
+          "relative_image_residual": 0.9354664601728762
+        },
+        {
+          "iteration": 2,
+          "mu": 642.9221478588656,
+          "rank": 2,
+          "cardinality": 171,
+          "stopping_criterion": 0.2666353423297726,
+          "relative_image_residual": 0.893624276267033
+        },
+        {
+          "iteration": 3,
+          "mu": 578.629933072979,
+          "rank": 2,
+          "cardinality": 205,
+          "stopping_criterion": 0.121911723829501,
+          "relative_image_residual": 0.8569557061447156
+        },
+        {
+          "iteration": 4,
+          "mu": 520.7669397656812,
+          "rank": 4,
+          "cardinality": 250,
+          "stopping_criterion": 0.07264934672213609,
+          "relative_image_residual": 0.8192807572834591
+        },
+        {
+          "iteration": 5,
+          "mu": 468.6902457891131,
+          "rank": 4,
+          "cardinality": 344,
+          "stopping_criterion": 0.057878680688942516,
+          "relative_image_residual": 0.7790915654090763
+        },
+        {
+          "iteration": 6,
+          "mu": 421.82122121020177,
+          "rank": 6,
+          "cardinality": 441,
+          "stopping_criterion": 0.043762899808296264,
+          "relative_image_residual": 0.7377739279820782
+        },
+        {
+          "iteration": 7,
+          "mu": 379.6390990891816,
+          "rank": 6,
+          "cardinality": 560,
+          "stopping_criterion": 0.03682581272382561,
+          "relative_image_residual": 0.6940282866989708
+        },
+        {
+          "iteration": 8,
+          "mu": 341.6751891802635,
+          "rank": 8,
+          "cardinality": 662,
+          "stopping_criterion": 0.02836500635578462,
+          "relative_image_residual": 0.650094180695195
+        },
+        {
+          "iteration": 9,
+          "mu": 307.5076702622371,
+          "rank": 8,
+          "cardinality": 805,
+          "stopping_criterion": 0.02457004745658617,
+          "relative_image_residual": 0.6055568299618087
+        },
+        {
+          "iteration": 10,
+          "mu": 276.75690323601344,
+          "rank": 9,
+          "cardinality": 948,
+          "stopping_criterion": 0.01983645117791592,
+          "relative_image_residual": 0.5614147566722326
+        },
+        {
+          "iteration": 11,
+          "mu": 249.0812129124121,
+          "rank": 10,
+          "cardinality": 1126,
+          "stopping_criterion": 0.01509271741809862,
+          "relative_image_residual": 0.5187674318595962
+        },
+        {
+          "iteration": 12,
+          "mu": 224.1730916211709,
+          "rank": 10,
+          "cardinality": 1313,
+          "stopping_criterion": 0.011249906972970588,
+          "relative_image_residual": 0.47934249816048546
+        },
+        {
+          "iteration": 13,
+          "mu": 201.75578245905382,
+          "rank": 11,
+          "cardinality": 1521,
+          "stopping_criterion": 0.008268288725086817,
+          "relative_image_residual": 0.44401181778483817
+        },
+        {
+          "iteration": 14,
+          "mu": 181.58020421314845,
+          "rank": 11,
+          "cardinality": 1731,
+          "stopping_criterion": 0.007179828105159391,
+          "relative_image_residual": 0.41183275941167113
+        },
+        {
+          "iteration": 15,
+          "mu": 163.42218379183362,
+          "rank": 12,
+          "cardinality": 1955,
+          "stopping_criterion": 0.0062418627026847836,
+          "relative_image_residual": 0.3826473697085846
+        },
+        {
+          "iteration": 16,
+          "mu": 147.07996541265027,
+          "rank": 13,
+          "cardinality": 2226,
+          "stopping_criterion": 0.0061245948884167,
+          "relative_image_residual": 0.35568265731574644
+        },
+        {
+          "iteration": 17,
+          "mu": 132.37196887138523,
+          "rank": 14,
+          "cardinality": 2509,
+          "stopping_criterion": 0.0059579890272037205,
+          "relative_image_residual": 0.3302162826609911
+        },
+        {
+          "iteration": 18,
+          "mu": 119.13477198424671,
+          "rank": 14,
+          "cardinality": 2770,
+          "stopping_criterion": 0.005295123065179845,
+          "relative_image_residual": 0.30621637617200925
+        },
+        {
+          "iteration": 19,
+          "mu": 107.22129478582204,
+          "rank": 16,
+          "cardinality": 3036,
+          "stopping_criterion": 0.00434202580833919,
+          "relative_image_residual": 0.28406392732204805
+        },
+        {
+          "iteration": 20,
+          "mu": 96.49916530723983,
+          "rank": 17,
+          "cardinality": 3338,
+          "stopping_criterion": 0.004198518806327761,
+          "relative_image_residual": 0.26344390810345086
+        },
+        {
+          "iteration": 21,
+          "mu": 86.84924877651585,
+          "rank": 18,
+          "cardinality": 3647,
+          "stopping_criterion": 0.004104113912322803,
+          "relative_image_residual": 0.24405956207853538
+        },
+        {
+          "iteration": 22,
+          "mu": 78.16432389886427,
+          "rank": 19,
+          "cardinality": 3967,
+          "stopping_criterion": 0.0037485623800602133,
+          "relative_image_residual": 0.225990283797468
+        },
+        {
+          "iteration": 23,
+          "mu": 70.34789150897784,
+          "rank": 20,
+          "cardinality": 4303,
+          "stopping_criterion": 0.0033136686464488078,
+          "relative_image_residual": 0.20928934447290867
+        },
+        {
+          "iteration": 24,
+          "mu": 63.31310235808006,
+          "rank": 21,
+          "cardinality": 4642,
+          "stopping_criterion": 0.003001754307471339,
+          "relative_image_residual": 0.19393061126915306
+        },
+        {
+          "iteration": 25,
+          "mu": 56.981792122272054,
+          "rank": 22,
+          "cardinality": 5033,
+          "stopping_criterion": 0.0028690392886298955,
+          "relative_image_residual": 0.17965589501060747
+        },
+        {
+          "iteration": 26,
+          "mu": 51.28361291004485,
+          "rank": 23,
+          "cardinality": 5375,
+          "stopping_criterion": 0.0026540010453691403,
+          "relative_image_residual": 0.16644134342751396
+        },
+        {
+          "iteration": 27,
+          "mu": 46.15525161904037,
+          "rank": 25,
+          "cardinality": 5778,
+          "stopping_criterion": 0.0024427490845794157,
+          "relative_image_residual": 0.15418390393196277
+        },
+        {
+          "iteration": 28,
+          "mu": 41.53972645713633,
+          "rank": 26,
+          "cardinality": 6188,
+          "stopping_criterion": 0.0022420661317154697,
+          "relative_image_residual": 0.14286328038147192
+        },
+        {
+          "iteration": 29,
+          "mu": 37.3857538114227,
+          "rank": 27,
+          "cardinality": 6614,
+          "stopping_criterion": 0.0020447618608725143,
+          "relative_image_residual": 0.13247374844430043
+        },
+        {
+          "iteration": 30,
+          "mu": 33.647178430280434,
+          "rank": 29,
+          "cardinality": 7066,
+          "stopping_criterion": 0.0019249841096741756,
+          "relative_image_residual": 0.12288456762128414
+        },
+        {
+          "iteration": 31,
+          "mu": 30.28246058725239,
+          "rank": 31,
+          "cardinality": 7574,
+          "stopping_criterion": 0.0018424659901632259,
+          "relative_image_residual": 0.11395072807238868
+        },
+        {
+          "iteration": 32,
+          "mu": 27.254214528527154,
+          "rank": 34,
+          "cardinality": 8137,
+          "stopping_criterion": 0.0017231869958697276,
+          "relative_image_residual": 0.10561792521360264
+        },
+        {
+          "iteration": 33,
+          "mu": 24.52879307567444,
+          "rank": 36,
+          "cardinality": 8660,
+          "stopping_criterion": 0.0016400967172134518,
+          "relative_image_residual": 0.0978143781288541
+        },
+        {
+          "iteration": 34,
+          "mu": 22.075913768106997,
+          "rank": 38,
+          "cardinality": 9222,
+          "stopping_criterion": 0.0015399266163437571,
+          "relative_image_residual": 0.09053668084630294
+        },
+        {
+          "iteration": 35,
+          "mu": 19.868322391296296,
+          "rank": 41,
+          "cardinality": 9856,
+          "stopping_criterion": 0.001414495561173855,
+          "relative_image_residual": 0.08375868010281418
+        },
+        {
+          "iteration": 36,
+          "mu": 17.881490152166666,
+          "rank": 43,
+          "cardinality": 10559,
+          "stopping_criterion": 0.0013486395548682614,
+          "relative_image_residual": 0.07741001939245039
+        },
+        {
+          "iteration": 37,
+          "mu": 16.09334113695,
+          "rank": 46,
+          "cardinality": 11268,
+          "stopping_criterion": 0.0012635348239600872,
+          "relative_image_residual": 0.07149881445506692
+        },
+        {
+          "iteration": 38,
+          "mu": 14.484007023255,
+          "rank": 49,
+          "cardinality": 12048,
+          "stopping_criterion": 0.0011850013200722974,
+          "relative_image_residual": 0.06598214374079193
+        },
+        {
+          "iteration": 39,
+          "mu": 13.0356063209295,
+          "rank": 52,
+          "cardinality": 12926,
+          "stopping_criterion": 0.0011002536951156966,
+          "relative_image_residual": 0.060839283230496144
+        },
+        {
+          "iteration": 40,
+          "mu": 11.73204568883655,
+          "rank": 54,
+          "cardinality": 13861,
+          "stopping_criterion": 0.0010192241194970208,
+          "relative_image_residual": 0.05606430874708605
+        },
+        {
+          "iteration": 41,
+          "mu": 10.558841119952895,
+          "rank": 57,
+          "cardinality": 14887,
+          "stopping_criterion": 0.0009474448042807974,
+          "relative_image_residual": 0.05164031766612076
+        },
+        {
+          "iteration": 42,
+          "mu": 9.502957007957606,
+          "rank": 59,
+          "cardinality": 15932,
+          "stopping_criterion": 0.0008871309102533254,
+          "relative_image_residual": 0.04754431619211321
+        },
+        {
+          "iteration": 43,
+          "mu": 8.552661307161847,
+          "rank": 61,
+          "cardinality": 17119,
+          "stopping_criterion": 0.0008289770672370598,
+          "relative_image_residual": 0.04375013109789321
+        },
+        {
+          "iteration": 44,
+          "mu": 7.697395176445662,
+          "rank": 64,
+          "cardinality": 18374,
+          "stopping_criterion": 0.0007729436120498818,
+          "relative_image_residual": 0.04022218068471246
+        },
+        {
+          "iteration": 45,
+          "mu": 6.927655658801096,
+          "rank": 67,
+          "cardinality": 19564,
+          "stopping_criterion": 0.0007242800936493367,
+          "relative_image_residual": 0.036932338241054755
+        },
+        {
+          "iteration": 46,
+          "mu": 6.2348900929209865,
+          "rank": 71,
+          "cardinality": 20894,
+          "stopping_criterion": 0.0006737221058156881,
+          "relative_image_residual": 0.03386143368626289
+        },
+        {
+          "iteration": 47,
+          "mu": 5.611401083628888,
+          "rank": 75,
+          "cardinality": 22194,
+          "stopping_criterion": 0.0006260928445123805,
+          "relative_image_residual": 0.030999502640072882
+        }
+      ],
+      "stop_reason": "rank_limit",
+      "mu_floor": 2.7269109215105756,
+      "sparse_min": -195.29986783566756,
+      "sparse_max": 203.23916155728097
+    },
+    {
+      "sample_id": "004",
+      "name": "SIRST Misc_1 · PC",
+      "branch": "PC",
+      "pca_sample_id": "007",
+      "input_image": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_007/007_PC.tif",
+      "input_sha256": "0cb595e90b1a25c52bca17fd87b28fcf2e8719cb7bdd0fdefc5f65b45a56eccb",
+      "input_shape": [
+        240,
+        320
+      ],
+      "covered_shape": [
+        240,
+        320
+      ],
+      "original_scene": "输入图像/ichoose_less/SIRST/Misc_1.png",
+      "annotation": "输入图像/ichoose_less/SIRST/Misc_1.weaklight.json",
+      "parameters": {
+        "continuation_decay": 0.9,
+        "mu_floor_factor": 0.005,
+        "tolerance": 1e-06,
+        "max_iterations": 80,
+        "rank_stability_iterations": 10,
+        "cardinality_tolerance": 20,
+        "rank_limit_fraction": 0.3,
+        "lambda_weight": 0.05590169943749474
+      },
+      "display_range": [
+        -242.41971650054188,
+        242.41971650054188
+      ],
+      "output": {
+        "original": "样本_004/004_PC_PCA输入.tif",
+        "low_rank": "样本_004/004_PC_低秩L.tif",
+        "sparse": "样本_004/004_PC_稀疏S.tif",
+        "target_response": "样本_004/最终目标响应图/004_PC_稀疏S.tif"
+      },
+      "roi_results": [
+        {
+          "scr_in": 1.0076313272976147,
+          "scr_out": null,
+          "scrg": null,
+          "bsf_local": null,
+          "bsf_global": 208.90381162774105,
+          "bounds_xyxy": [
+            70,
+            74,
+            72,
+            76
+          ],
+          "sparse_min": 0.0,
+          "sparse_max": 0.0,
+          "sparse_nonzero": 0
+        },
+        {
+          "scr_in": 0.025312679600989808,
+          "scr_out": null,
+          "scrg": null,
+          "bsf_local": null,
+          "bsf_global": 208.90845056980203,
+          "bounds_xyxy": [
+            219,
+            132,
+            222,
+            135
+          ],
+          "sparse_min": 0.0,
+          "sparse_max": 0.0,
+          "sparse_nonzero": 0
+        }
+      ],
+      "apg_seconds": 0.26649879999968107,
+      "apg_trace": [
+        {
+          "iteration": 1,
+          "mu": 4722.5897749593005,
+          "rank": 1,
+          "cardinality": 37,
+          "stopping_criterion": 0.7069993147549625,
+          "relative_image_residual": 0.5789263409482689
+        },
+        {
+          "iteration": 2,
+          "mu": 4250.330797463371,
+          "rank": 2,
+          "cardinality": 0,
+          "stopping_criterion": 0.24074050146131326,
+          "relative_image_residual": 0.3660040209101863
+        },
+        {
+          "iteration": 3,
+          "mu": 3825.2977177170337,
+          "rank": 2,
+          "cardinality": 0,
+          "stopping_criterion": 0.07612581821650159,
+          "relative_image_residual": 0.22886042878869903
+        },
+        {
+          "iteration": 4,
+          "mu": 3442.76794594533,
+          "rank": 2,
+          "cardinality": 0,
+          "stopping_criterion": 0.014282778098758454,
+          "relative_image_residual": 0.1582445405311394
+        },
+        {
+          "iteration": 5,
+          "mu": 3098.4911513507973,
+          "rank": 2,
+          "cardinality": 0,
+          "stopping_criterion": 0.007722462812093679,
+          "relative_image_residual": 0.1267820809355686
+        },
+        {
+          "iteration": 6,
+          "mu": 2788.642036215718,
+          "rank": 2,
+          "cardinality": 0,
+          "stopping_criterion": 0.008151336235257208,
+          "relative_image_residual": 0.11240056723936116
+        },
+        {
+          "iteration": 7,
+          "mu": 2509.7778325941463,
+          "rank": 2,
+          "cardinality": 0,
+          "stopping_criterion": 0.003823196304907574,
+          "relative_image_residual": 0.1042560513909119
+        },
+        {
+          "iteration": 8,
+          "mu": 2258.8000493347317,
+          "rank": 2,
+          "cardinality": 2,
+          "stopping_criterion": 0.0012567671450542035,
+          "relative_image_residual": 0.0973809410931141
+        },
+        {
+          "iteration": 9,
+          "mu": 2032.9200444012586,
+          "rank": 2,
+          "cardinality": 2,
+          "stopping_criterion": 0.0022364906516313078,
+          "relative_image_residual": 0.08997459779940409
+        },
+        {
+          "iteration": 10,
+          "mu": 1829.6280399611328,
+          "rank": 2,
+          "cardinality": 2,
+          "stopping_criterion": 0.0021271968919967348,
+          "relative_image_residual": 0.08214898573232196
+        },
+        {
+          "iteration": 11,
+          "mu": 1646.6652359650195,
+          "rank": 2,
+          "cardinality": 2,
+          "stopping_criterion": 0.001401240356598828,
+          "relative_image_residual": 0.07463323250225616
+        },
+        {
+          "iteration": 12,
+          "mu": 1481.9987123685175,
+          "rank": 2,
+          "cardinality": 2,
+          "stopping_criterion": 0.0007477596768660276,
+          "relative_image_residual": 0.06796357489647323
+        },
+        {
+          "iteration": 13,
+          "mu": 1333.7988411316658,
+          "rank": 2,
+          "cardinality": 2,
+          "stopping_criterion": 0.00041669649785651175,
+          "relative_image_residual": 0.06229118823299699
+        }
+      ],
+      "stop_reason": "rank_stability",
+      "mu_floor": 2.8394054574810066,
+      "sparse_min": -0.0,
+      "sparse_max": 61.24819254774657
+    },
+    {
+      "sample_id": "005",
+      "name": "SIRST Misc_5 · OC",
+      "branch": "OC",
+      "pca_sample_id": "011",
+      "input_image": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_011/011_OC.tif",
+      "input_sha256": "69a0d2f9c9aff9bf5a1bc404f6c2460ff24ee000803d605688cde8099a9edb9a",
+      "input_shape": [
+        240,
+        320
+      ],
+      "covered_shape": [
+        240,
+        320
+      ],
+      "original_scene": "输入图像/ichoose_less/SIRST/Misc_5.png",
+      "annotation": "输入图像/ichoose_less/SIRST/Misc_5.weaklight.json",
+      "parameters": {
+        "continuation_decay": 0.9,
+        "mu_floor_factor": 0.005,
+        "tolerance": 1e-06,
+        "max_iterations": 80,
+        "rank_stability_iterations": 10,
+        "cardinality_tolerance": 20,
+        "rank_limit_fraction": 0.3,
+        "lambda_weight": 0.05590169943749474
+      },
+      "display_range": [
+        -179.01657836137767,
+        179.01657836137767
+      ],
+      "output": {
+        "original": "样本_005/005_OC_PCA输入.tif",
+        "low_rank": "样本_005/005_OC_低秩L.tif",
+        "sparse": "样本_005/005_OC_稀疏S.tif",
+        "target_response": "样本_005/最终目标响应图/005_OC_稀疏S.tif"
+      },
+      "roi_results": [
+        {
+          "scr_in": 12.386757494786071,
+          "scr_out": 34.45270504657756,
+          "scrg": 2.7814143500492086,
+          "bsf_local": 3.4942736830320675,
+          "bsf_global": 4.786015399545981,
+          "bounds_xyxy": [
+            117,
+            111,
+            124,
+            120
+          ],
+          "sparse_min": -5.681861854088535,
+          "sparse_max": 84.85584224714157,
+          "sparse_nonzero": 61
+        }
+      ],
+      "apg_seconds": 0.6608258000014757,
+      "apg_trace": [
+        {
+          "iteration": 1,
+          "mu": 315.2894799092691,
+          "rank": 1,
+          "cardinality": 64,
+          "stopping_criterion": 0.4840124853304608,
+          "relative_image_residual": 0.914886597744566
+        },
+        {
+          "iteration": 2,
+          "mu": 283.7605319183422,
+          "rank": 2,
+          "cardinality": 64,
+          "stopping_criterion": 0.24845650569737218,
+          "relative_image_residual": 0.8954120365709478
+        },
+        {
+          "iteration": 3,
+          "mu": 255.384478726508,
+          "rank": 2,
+          "cardinality": 74,
+          "stopping_criterion": 0.13627677638047367,
+          "relative_image_residual": 0.8767897709576449
+        },
+        {
+          "iteration": 4,
+          "mu": 229.8460308538572,
+          "rank": 3,
+          "cardinality": 85,
+          "stopping_criterion": 0.06893271121062884,
+          "relative_image_residual": 0.8577359530690252
+        },
+        {
+          "iteration": 5,
+          "mu": 206.8614277684715,
+          "rank": 3,
+          "cardinality": 101,
+          "stopping_criterion": 0.04219469581169322,
+          "relative_image_residual": 0.8364293355281416
+        },
+        {
+          "iteration": 6,
+          "mu": 186.17528499162435,
+          "rank": 5,
+          "cardinality": 147,
+          "stopping_criterion": 0.036391238959106904,
+          "relative_image_residual": 0.8127735832107732
+        },
+        {
+          "iteration": 7,
+          "mu": 167.55775649246192,
+          "rank": 7,
+          "cardinality": 216,
+          "stopping_criterion": 0.038257770100534445,
+          "relative_image_residual": 0.7836234727805268
+        },
+        {
+          "iteration": 8,
+          "mu": 150.80198084321574,
+          "rank": 8,
+          "cardinality": 296,
+          "stopping_criterion": 0.036445745383533866,
+          "relative_image_residual": 0.7496250606403171
+        },
+        {
+          "iteration": 9,
+          "mu": 135.72178275889416,
+          "rank": 10,
+          "cardinality": 396,
+          "stopping_criterion": 0.0301049728571462,
+          "relative_image_residual": 0.7122669108643219
+        },
+        {
+          "iteration": 10,
+          "mu": 122.14960448300475,
+          "rank": 12,
+          "cardinality": 509,
+          "stopping_criterion": 0.026643401123898576,
+          "relative_image_residual": 0.6727478653503026
+        },
+        {
+          "iteration": 11,
+          "mu": 109.93464403470428,
+          "rank": 14,
+          "cardinality": 649,
+          "stopping_criterion": 0.021774668062125933,
+          "relative_image_residual": 0.6328419415688421
+        },
+        {
+          "iteration": 12,
+          "mu": 98.94117963123385,
+          "rank": 15,
+          "cardinality": 790,
+          "stopping_criterion": 0.01776628119107787,
+          "relative_image_residual": 0.5940499485191738
+        },
+        {
+          "iteration": 13,
+          "mu": 89.04706166811047,
+          "rank": 17,
+          "cardinality": 1034,
+          "stopping_criterion": 0.013991930037229941,
+          "relative_image_residual": 0.5572605537000193
+        },
+        {
+          "iteration": 14,
+          "mu": 80.14235550129943,
+          "rank": 18,
+          "cardinality": 1296,
+          "stopping_criterion": 0.012590716018908753,
+          "relative_image_residual": 0.52221471350972
+        },
+        {
+          "iteration": 15,
+          "mu": 72.1281199511695,
+          "rank": 20,
+          "cardinality": 1583,
+          "stopping_criterion": 0.010578883842832572,
+          "relative_image_residual": 0.489128105584522
+        },
+        {
+          "iteration": 16,
+          "mu": 64.91530795605254,
+          "rank": 22,
+          "cardinality": 1989,
+          "stopping_criterion": 0.009519348010059705,
+          "relative_image_residual": 0.45767895672718606
+        },
+        {
+          "iteration": 17,
+          "mu": 58.423777160447294,
+          "rank": 25,
+          "cardinality": 2411,
+          "stopping_criterion": 0.008722571172847422,
+          "relative_image_residual": 0.42758698336718265
+        },
+        {
+          "iteration": 18,
+          "mu": 52.581399444402564,
+          "rank": 28,
+          "cardinality": 2924,
+          "stopping_criterion": 0.007971152057680054,
+          "relative_image_residual": 0.398791306168047
+        },
+        {
+          "iteration": 19,
+          "mu": 47.32325949996231,
+          "rank": 31,
+          "cardinality": 3460,
+          "stopping_criterion": 0.007545966939830659,
+          "relative_image_residual": 0.37086770045784123
+        },
+        {
+          "iteration": 20,
+          "mu": 42.59093354996608,
+          "rank": 32,
+          "cardinality": 4017,
+          "stopping_criterion": 0.006848017584499581,
+          "relative_image_residual": 0.34401644839253737
+        },
+        {
+          "iteration": 21,
+          "mu": 38.33184019496947,
+          "rank": 36,
+          "cardinality": 4609,
+          "stopping_criterion": 0.005794863538988778,
+          "relative_image_residual": 0.3186061164758537
+        },
+        {
+          "iteration": 22,
+          "mu": 34.498656175472526,
+          "rank": 37,
+          "cardinality": 5237,
+          "stopping_criterion": 0.005235056978902841,
+          "relative_image_residual": 0.29482671183364123
+        },
+        {
+          "iteration": 23,
+          "mu": 31.048790557925273,
+          "rank": 39,
+          "cardinality": 5976,
+          "stopping_criterion": 0.004681060908846937,
+          "relative_image_residual": 0.27274150400767383
+        },
+        {
+          "iteration": 24,
+          "mu": 27.943911502132746,
+          "rank": 41,
+          "cardinality": 6713,
+          "stopping_criterion": 0.004169320091124963,
+          "relative_image_residual": 0.2523652193782495
+        },
+        {
+          "iteration": 25,
+          "mu": 25.14952035191947,
+          "rank": 42,
+          "cardinality": 7541,
+          "stopping_criterion": 0.003740156568349036,
+          "relative_image_residual": 0.23361593992362084
+        },
+        {
+          "iteration": 26,
+          "mu": 22.634568316727524,
+          "rank": 46,
+          "cardinality": 8500,
+          "stopping_criterion": 0.0034633753540690084,
+          "relative_image_residual": 0.21623765789515498
+        },
+        {
+          "iteration": 27,
+          "mu": 20.371111485054772,
+          "rank": 47,
+          "cardinality": 9561,
+          "stopping_criterion": 0.003307827431731698,
+          "relative_image_residual": 0.20005311229568856
+        },
+        {
+          "iteration": 28,
+          "mu": 18.334000336549295,
+          "rank": 49,
+          "cardinality": 10624,
+          "stopping_criterion": 0.0030467083631476695,
+          "relative_image_residual": 0.18503477382078212
+        },
+        {
+          "iteration": 29,
+          "mu": 16.500600302894366,
+          "rank": 51,
+          "cardinality": 11775,
+          "stopping_criterion": 0.0028071758829154806,
+          "relative_image_residual": 0.17113186846812362
+        },
+        {
+          "iteration": 30,
+          "mu": 14.85054027260493,
+          "rank": 55,
+          "cardinality": 13068,
+          "stopping_criterion": 0.002633118440514878,
+          "relative_image_residual": 0.15819651952535618
+        },
+        {
+          "iteration": 31,
+          "mu": 13.365486245344437,
+          "rank": 59,
+          "cardinality": 14429,
+          "stopping_criterion": 0.002501253523643421,
+          "relative_image_residual": 0.1460935920494055
+        },
+        {
+          "iteration": 32,
+          "mu": 12.028937620809993,
+          "rank": 60,
+          "cardinality": 15839,
+          "stopping_criterion": 0.0023761520476541097,
+          "relative_image_residual": 0.1347985083218071
+        },
+        {
+          "iteration": 33,
+          "mu": 10.826043858728994,
+          "rank": 63,
+          "cardinality": 17298,
+          "stopping_criterion": 0.0022463042032899224,
+          "relative_image_residual": 0.12428956893007966
+        },
+        {
+          "iteration": 34,
+          "mu": 9.743439472856094,
+          "rank": 65,
+          "cardinality": 18847,
+          "stopping_criterion": 0.002127451510312087,
+          "relative_image_residual": 0.11452544808454258
+        },
+        {
+          "iteration": 35,
+          "mu": 8.769095525570485,
+          "rank": 67,
+          "cardinality": 20483,
+          "stopping_criterion": 0.002010281980061156,
+          "relative_image_residual": 0.10543148053965248
+        },
+        {
+          "iteration": 36,
+          "mu": 7.8921859730134365,
+          "rank": 71,
+          "cardinality": 22096,
+          "stopping_criterion": 0.0018946643183702018,
+          "relative_image_residual": 0.09692670148046456
+        },
+        {
+          "iteration": 37,
+          "mu": 7.102967375712093,
+          "rank": 75,
+          "cardinality": 23744,
+          "stopping_criterion": 0.0017770508389158785,
+          "relative_image_residual": 0.08895678306374893
+        }
+      ],
+      "stop_reason": "rank_limit",
+      "mu_floor": 1.0197757271872718,
+      "sparse_min": -10.709179784218897,
+      "sparse_max": 84.85584224714157
+    },
+    {
+      "sample_id": "006",
+      "name": "SIRST Misc_5 · PC",
+      "branch": "PC",
+      "pca_sample_id": "011",
+      "input_image": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_011/011_PC.tif",
+      "input_sha256": "0440ed99b604bdd40ed78213c44590f71b4725a18d5522381c5815f9536d6269",
+      "input_shape": [
+        240,
+        320
+      ],
+      "covered_shape": [
+        240,
+        320
+      ],
+      "original_scene": "输入图像/ichoose_less/SIRST/Misc_5.png",
+      "annotation": "输入图像/ichoose_less/SIRST/Misc_5.weaklight.json",
+      "parameters": {
+        "continuation_decay": 0.9,
+        "mu_floor_factor": 0.005,
+        "tolerance": 1e-06,
+        "max_iterations": 80,
+        "rank_stability_iterations": 10,
+        "cardinality_tolerance": 20,
+        "rank_limit_fraction": 0.3,
+        "lambda_weight": 0.05590169943749474
+      },
+      "display_range": [
+        -179.01657836137767,
+        179.01657836137767
+      ],
+      "output": {
+        "original": "样本_006/006_PC_PCA输入.tif",
+        "low_rank": "样本_006/006_PC_低秩L.tif",
+        "sparse": "样本_006/006_PC_稀疏S.tif",
+        "target_response": "样本_006/最终目标响应图/006_PC_稀疏S.tif"
+      },
+      "roi_results": [
+        {
+          "scr_in": 0.40187507850573756,
+          "scr_out": 1.5275729217571798,
+          "scrg": 3.8011138372576907,
+          "bsf_local": 61.41474183622206,
+          "bsf_global": 416.7239441640098,
+          "bounds_xyxy": [
+            117,
+            111,
+            124,
+            120
+          ],
+          "sparse_min": -0.36663472586262924,
+          "sparse_max": 1.1093030734102645,
+          "sparse_nonzero": 49
+        }
+      ],
+      "apg_seconds": 1.3860437000003003,
+      "apg_trace": [
+        {
+          "iteration": 1,
+          "mu": 1616.507333471671,
+          "rank": 2,
+          "cardinality": 71282,
+          "stopping_criterion": 0.4315571998505291,
+          "relative_image_residual": 0.35547319322731363
+        },
+        {
+          "iteration": 2,
+          "mu": 1454.856600124504,
+          "rank": 1,
+          "cardinality": 45570,
+          "stopping_criterion": 0.27703023602841165,
+          "relative_image_residual": 0.2914974522028249
+        },
+        {
+          "iteration": 3,
+          "mu": 1309.3709401120536,
+          "rank": 1,
+          "cardinality": 15695,
+          "stopping_criterion": 0.14912334491001422,
+          "relative_image_residual": 0.20606095800713514
+        },
+        {
+          "iteration": 4,
+          "mu": 1178.4338461008483,
+          "rank": 2,
+          "cardinality": 0,
+          "stopping_criterion": 0.03592047682798569,
+          "relative_image_residual": 0.0875148358490649
+        },
+        {
+          "iteration": 5,
+          "mu": 1060.5904614907636,
+          "rank": 2,
+          "cardinality": 0,
+          "stopping_criterion": 0.011713773748693805,
+          "relative_image_residual": 0.04325036223400889
+        },
+        {
+          "iteration": 6,
+          "mu": 954.5314153416872,
+          "rank": 2,
+          "cardinality": 0,
+          "stopping_criterion": 0.01752345916997252,
+          "relative_image_residual": 0.03922496970614995
+        },
+        {
+          "iteration": 7,
+          "mu": 859.0782738075185,
+          "rank": 2,
+          "cardinality": 0,
+          "stopping_criterion": 0.010846562056898533,
+          "relative_image_residual": 0.03849253599368363
+        },
+        {
+          "iteration": 8,
+          "mu": 773.1704464267666,
+          "rank": 2,
+          "cardinality": 0,
+          "stopping_criterion": 0.0030403794641621655,
+          "relative_image_residual": 0.039886807698795775
+        },
+        {
+          "iteration": 9,
+          "mu": 695.85340178409,
+          "rank": 3,
+          "cardinality": 0,
+          "stopping_criterion": 0.0017659636759943022,
+          "relative_image_residual": 0.04033063278413811
+        },
+        {
+          "iteration": 10,
+          "mu": 626.268061605681,
+          "rank": 3,
+          "cardinality": 0,
+          "stopping_criterion": 0.0026959887233721372,
+          "relative_image_residual": 0.03840844547333664
+        },
+        {
+          "iteration": 11,
+          "mu": 563.641255445113,
+          "rank": 3,
+          "cardinality": 0,
+          "stopping_criterion": 0.0018465919173195843,
+          "relative_image_residual": 0.03529646680549986
+        },
+        {
+          "iteration": 12,
+          "mu": 507.27712990060166,
+          "rank": 4,
+          "cardinality": 0,
+          "stopping_criterion": 0.0008588217455784575,
+          "relative_image_residual": 0.03202776120572045
+        },
+        {
+          "iteration": 13,
+          "mu": 456.5494169105415,
+          "rank": 5,
+          "cardinality": 0,
+          "stopping_criterion": 0.0005630315324535566,
+          "relative_image_residual": 0.029111971164913424
+        },
+        {
+          "iteration": 14,
+          "mu": 410.89447521948733,
+          "rank": 5,
+          "cardinality": 0,
+          "stopping_criterion": 0.0006229677935361475,
+          "relative_image_residual": 0.02646167545333578
+        },
+        {
+          "iteration": 15,
+          "mu": 369.8050276975386,
+          "rank": 5,
+          "cardinality": 0,
+          "stopping_criterion": 0.0004700416856453458,
+          "relative_image_residual": 0.024062327774111925
+        },
+        {
+          "iteration": 16,
+          "mu": 332.82452492778475,
+          "rank": 5,
+          "cardinality": 0,
+          "stopping_criterion": 0.00022932523298026505,
+          "relative_image_residual": 0.02193839568054931
+        },
+        {
+          "iteration": 17,
+          "mu": 299.5420724350063,
+          "rank": 5,
+          "cardinality": 0,
+          "stopping_criterion": 0.00011260109491622263,
+          "relative_image_residual": 0.020085796040300734
+        },
+        {
+          "iteration": 18,
+          "mu": 269.58786519150567,
+          "rank": 5,
+          "cardinality": 0,
+          "stopping_criterion": 0.00011532676857993158,
+          "relative_image_residual": 0.018473441043519542
+        },
+        {
+          "iteration": 19,
+          "mu": 242.62907867235512,
+          "rank": 5,
+          "cardinality": 0,
+          "stopping_criterion": 9.120295056790054e-05,
+          "relative_image_residual": 0.017067117035677048
+        },
+        {
+          "iteration": 20,
+          "mu": 218.36617080511962,
+          "rank": 6,
+          "cardinality": 0,
+          "stopping_criterion": 8.586063872002738e-05,
+          "relative_image_residual": 0.015803995267261114
+        },
+        {
+          "iteration": 21,
+          "mu": 196.52955372460767,
+          "rank": 6,
+          "cardinality": 0,
+          "stopping_criterion": 0.00021476451141109752,
+          "relative_image_residual": 0.014583334875411368
+        },
+        {
+          "iteration": 22,
+          "mu": 176.8765983521469,
+          "rank": 6,
+          "cardinality": 0,
+          "stopping_criterion": 0.0001769938141534358,
+          "relative_image_residual": 0.013418700869626352
+        },
+        {
+          "iteration": 23,
+          "mu": 159.18893851693224,
+          "rank": 6,
+          "cardinality": 0,
+          "stopping_criterion": 7.763097881448248e-05,
+          "relative_image_residual": 0.012363443656952284
+        },
+        {
+          "iteration": 24,
+          "mu": 143.27004466523903,
+          "rank": 7,
+          "cardinality": 0,
+          "stopping_criterion": 0.00011301317881100512,
+          "relative_image_residual": 0.011393346593139937
+        },
+        {
+          "iteration": 25,
+          "mu": 128.94304019871512,
+          "rank": 8,
+          "cardinality": 0,
+          "stopping_criterion": 0.00015493748569147208,
+          "relative_image_residual": 0.01046842339044634
+        },
+        {
+          "iteration": 26,
+          "mu": 116.04873617884361,
+          "rank": 8,
+          "cardinality": 0,
+          "stopping_criterion": 0.0001543912238759914,
+          "relative_image_residual": 0.009566800172033077
+        },
+        {
+          "iteration": 27,
+          "mu": 104.44386256095925,
+          "rank": 8,
+          "cardinality": 0,
+          "stopping_criterion": 9.879896840714753e-05,
+          "relative_image_residual": 0.008721700065993298
+        },
+        {
+          "iteration": 28,
+          "mu": 93.99947630486332,
+          "rank": 8,
+          "cardinality": 0,
+          "stopping_criterion": 4.149730732099767e-05,
+          "relative_image_residual": 0.007968839599193128
+        },
+        {
+          "iteration": 29,
+          "mu": 84.599528674377,
+          "rank": 9,
+          "cardinality": 0,
+          "stopping_criterion": 7.341087925966698e-05,
+          "relative_image_residual": 0.007289446901766088
+        },
+        {
+          "iteration": 30,
+          "mu": 76.1395758069393,
+          "rank": 9,
+          "cardinality": 0,
+          "stopping_criterion": 8.940109477117288e-05,
+          "relative_image_residual": 0.006665616949849008
+        },
+        {
+          "iteration": 31,
+          "mu": 68.52561822624537,
+          "rank": 9,
+          "cardinality": 0,
+          "stopping_criterion": 5.337439547825628e-05,
+          "relative_image_residual": 0.006099889589834054
+        },
+        {
+          "iteration": 32,
+          "mu": 61.67305640362083,
+          "rank": 10,
+          "cardinality": 0,
+          "stopping_criterion": 2.462846287868497e-05,
+          "relative_image_residual": 0.005589729670258608
+        },
+        {
+          "iteration": 33,
+          "mu": 55.50575076325875,
+          "rank": 10,
+          "cardinality": 0,
+          "stopping_criterion": 6.172941642975653e-05,
+          "relative_image_residual": 0.0051171973171209905
+        },
+        {
+          "iteration": 34,
+          "mu": 49.955175686932876,
+          "rank": 10,
+          "cardinality": 1,
+          "stopping_criterion": 5.0692573408219e-05,
+          "relative_image_residual": 0.004682935374591534
+        },
+        {
+          "iteration": 35,
+          "mu": 44.95965811823959,
+          "rank": 10,
+          "cardinality": 1,
+          "stopping_criterion": 2.132762483804752e-05,
+          "relative_image_residual": 0.004294777774977578
+        },
+        {
+          "iteration": 36,
+          "mu": 40.46369230641563,
+          "rank": 10,
+          "cardinality": 3,
+          "stopping_criterion": 1.0036072766947292e-05,
+          "relative_image_residual": 0.003956163118051984
+        },
+        {
+          "iteration": 37,
+          "mu": 36.41732307577407,
+          "rank": 11,
+          "cardinality": 12,
+          "stopping_criterion": 1.6786294679118565e-05,
+          "relative_image_residual": 0.003662959713761797
+        },
+        {
+          "iteration": 38,
+          "mu": 32.775590768196665,
+          "rank": 11,
+          "cardinality": 27,
+          "stopping_criterion": 3.7511873763478495e-05,
+          "relative_image_residual": 0.0033961183476538225
+        },
+        {
+          "iteration": 39,
+          "mu": 29.498031691376998,
+          "rank": 12,
+          "cardinality": 40,
+          "stopping_criterion": 3.432830045358513e-05,
+          "relative_image_residual": 0.0031471980105690525
+        },
+        {
+          "iteration": 40,
+          "mu": 26.5482285222393,
+          "rank": 12,
+          "cardinality": 70,
+          "stopping_criterion": 3.1993366307337887e-05,
+          "relative_image_residual": 0.002913030717604368
+        },
+        {
+          "iteration": 41,
+          "mu": 23.89340567001537,
+          "rank": 12,
+          "cardinality": 103,
+          "stopping_criterion": 2.306574819804332e-05,
+          "relative_image_residual": 0.0026996633267572082
+        },
+        {
+          "iteration": 42,
+          "mu": 21.504065103013833,
+          "rank": 13,
+          "cardinality": 150,
+          "stopping_criterion": 2.243040884094004e-05,
+          "relative_image_residual": 0.0025068953715765303
+        },
+        {
+          "iteration": 43,
+          "mu": 19.35365859271245,
+          "rank": 13,
+          "cardinality": 217,
+          "stopping_criterion": 2.4290142161311653e-05,
+          "relative_image_residual": 0.0023345223195802823
+        },
+        {
+          "iteration": 44,
+          "mu": 17.418292733441206,
+          "rank": 13,
+          "cardinality": 306,
+          "stopping_criterion": 1.760544304120689e-05,
+          "relative_image_residual": 0.00218336854605495
+        },
+        {
+          "iteration": 45,
+          "mu": 15.676463460097086,
+          "rank": 13,
+          "cardinality": 427,
+          "stopping_criterion": 1.3088802935070123e-05,
+          "relative_image_residual": 0.002052608156797903
+        },
+        {
+          "iteration": 46,
+          "mu": 14.108817114087378,
+          "rank": 15,
+          "cardinality": 607,
+          "stopping_criterion": 1.8860882952147058e-05,
+          "relative_image_residual": 0.0019347753653141788
+        },
+        {
+          "iteration": 47,
+          "mu": 12.69793540267864,
+          "rank": 16,
+          "cardinality": 861,
+          "stopping_criterion": 2.2482396440605816e-05,
+          "relative_image_residual": 0.0018240478291032052
+        },
+        {
+          "iteration": 48,
+          "mu": 11.428141862410776,
+          "rank": 17,
+          "cardinality": 1185,
+          "stopping_criterion": 2.1062668147042392e-05,
+          "relative_image_residual": 0.0017181379056002092
+        },
+        {
+          "iteration": 49,
+          "mu": 10.285327676169699,
+          "rank": 19,
+          "cardinality": 1546,
+          "stopping_criterion": 2.075087764246645e-05,
+          "relative_image_residual": 0.0016155062807896264
+        },
+        {
+          "iteration": 50,
+          "mu": 9.25679490855273,
+          "rank": 20,
+          "cardinality": 1996,
+          "stopping_criterion": 2.088845384730333e-05,
+          "relative_image_residual": 0.0015164414757792735
+        },
+        {
+          "iteration": 51,
+          "mu": 8.331115417697456,
+          "rank": 23,
+          "cardinality": 2496,
+          "stopping_criterion": 1.8910315101489704e-05,
+          "relative_image_residual": 0.0014226449995144753
+        },
+        {
+          "iteration": 52,
+          "mu": 7.498003875927711,
+          "rank": 25,
+          "cardinality": 3089,
+          "stopping_criterion": 1.9512634047459754e-05,
+          "relative_image_residual": 0.0013328926396734089
+        },
+        {
+          "iteration": 53,
+          "mu": 6.74820348833494,
+          "rank": 27,
+          "cardinality": 3663,
+          "stopping_criterion": 1.8825554705408326e-05,
+          "relative_image_residual": 0.0012473849284006572
+        },
+        {
+          "iteration": 54,
+          "mu": 6.073383139501446,
+          "rank": 29,
+          "cardinality": 4424,
+          "stopping_criterion": 1.793991413722327e-05,
+          "relative_image_residual": 0.0011654459073867807
+        },
+        {
+          "iteration": 55,
+          "mu": 5.466044825551301,
+          "rank": 33,
+          "cardinality": 5224,
+          "stopping_criterion": 1.656590602434708e-05,
+          "relative_image_residual": 0.0010870587552754276
+        },
+        {
+          "iteration": 56,
+          "mu": 4.919440342996171,
+          "rank": 34,
+          "cardinality": 6110,
+          "stopping_criterion": 1.544098665595825e-05,
+          "relative_image_residual": 0.0010127841958116018
+        },
+        {
+          "iteration": 57,
+          "mu": 4.427496308696554,
+          "rank": 37,
+          "cardinality": 7022,
+          "stopping_criterion": 1.4231405770501987e-05,
+          "relative_image_residual": 0.0009430441194633684
+        },
+        {
+          "iteration": 58,
+          "mu": 3.984746677826899,
+          "rank": 40,
+          "cardinality": 8026,
+          "stopping_criterion": 1.3753164626830169e-05,
+          "relative_image_residual": 0.0008772653156763476
+        },
+        {
+          "iteration": 59,
+          "mu": 3.586272010044209,
+          "rank": 43,
+          "cardinality": 9160,
+          "stopping_criterion": 1.2931456252263372e-05,
+          "relative_image_residual": 0.0008152389082704046
+        },
+        {
+          "iteration": 60,
+          "mu": 3.2276448090397882,
+          "rank": 46,
+          "cardinality": 10269,
+          "stopping_criterion": 1.2179991170057011e-05,
+          "relative_image_residual": 0.0007566788513114233
+        },
+        {
+          "iteration": 61,
+          "mu": 2.9048803281358095,
+          "rank": 51,
+          "cardinality": 11561,
+          "stopping_criterion": 1.150628845280903e-05,
+          "relative_image_residual": 0.0007012496559094606
+        },
+        {
+          "iteration": 62,
+          "mu": 2.7954779217450754,
+          "rank": 51,
+          "cardinality": 11494,
+          "stopping_criterion": 1.4264964520609165e-05,
+          "relative_image_residual": 0.0006723070171652725
+        },
+        {
+          "iteration": 63,
+          "mu": 2.7954779217450754,
+          "rank": 50,
+          "cardinality": 11230,
+          "stopping_criterion": 1.5988530957051228e-05,
+          "relative_image_residual": 0.0006673752159183948
+        },
+        {
+          "iteration": 64,
+          "mu": 2.7954779217450754,
+          "rank": 50,
+          "cardinality": 11214,
+          "stopping_criterion": 1.1687462327457024e-05,
+          "relative_image_residual": 0.0006704007820525018
+        },
+        {
+          "iteration": 65,
+          "mu": 2.7954779217450754,
+          "rank": 50,
+          "cardinality": 11435,
+          "stopping_criterion": 8.512481168474236e-06,
+          "relative_image_residual": 0.0006741499552258817
+        },
+        {
+          "iteration": 66,
+          "mu": 2.7954779217450754,
+          "rank": 50,
+          "cardinality": 11635,
+          "stopping_criterion": 7.0543644969940056e-06,
+          "relative_image_residual": 0.000676487753545403
+        },
+        {
+          "iteration": 67,
+          "mu": 2.7954779217450754,
+          "rank": 51,
+          "cardinality": 11745,
+          "stopping_criterion": 6.005231833156222e-06,
+          "relative_image_residual": 0.0006774976163762824
+        },
+        {
+          "iteration": 68,
+          "mu": 2.7954779217450754,
+          "rank": 51,
+          "cardinality": 11785,
+          "stopping_criterion": 5.103876713028944e-06,
+          "relative_image_residual": 0.0006778178388901965
+        },
+        {
+          "iteration": 69,
+          "mu": 2.7954779217450754,
+          "rank": 51,
+          "cardinality": 11820,
+          "stopping_criterion": 4.46061479679129e-06,
+          "relative_image_residual": 0.0006779444406292463
+        },
+        {
+          "iteration": 70,
+          "mu": 2.7954779217450754,
+          "rank": 51,
+          "cardinality": 11840,
+          "stopping_criterion": 3.994733673367153e-06,
+          "relative_image_residual": 0.0006780772716634008
+        },
+        {
+          "iteration": 71,
+          "mu": 2.7954779217450754,
+          "rank": 51,
+          "cardinality": 11861,
+          "stopping_criterion": 3.599101319607945e-06,
+          "relative_image_residual": 0.0006782433639220908
+        },
+        {
+          "iteration": 72,
+          "mu": 2.7954779217450754,
+          "rank": 51,
+          "cardinality": 11883,
+          "stopping_criterion": 3.2693901883178e-06,
+          "relative_image_residual": 0.0006783883423167449
+        },
+        {
+          "iteration": 73,
+          "mu": 2.7954779217450754,
+          "rank": 51,
+          "cardinality": 11886,
+          "stopping_criterion": 2.9921923296859615e-06,
+          "relative_image_residual": 0.0006784759507325856
+        },
+        {
+          "iteration": 74,
+          "mu": 2.7954779217450754,
+          "rank": 51,
+          "cardinality": 11902,
+          "stopping_criterion": 2.754925645630372e-06,
+          "relative_image_residual": 0.0006785015307947856
+        },
+        {
+          "iteration": 75,
+          "mu": 2.7954779217450754,
+          "rank": 51,
+          "cardinality": 11895,
+          "stopping_criterion": 2.526337646822291e-06,
+          "relative_image_residual": 0.0006784902858186238
+        },
+        {
+          "iteration": 76,
+          "mu": 2.7954779217450754,
+          "rank": 51,
+          "cardinality": 11892,
+          "stopping_criterion": 2.3260920539143762e-06,
+          "relative_image_residual": 0.000678459153391753
+        },
+        {
+          "iteration": 77,
+          "mu": 2.7954779217450754,
+          "rank": 51,
+          "cardinality": 11873,
+          "stopping_criterion": 2.1399580840055085e-06,
+          "relative_image_residual": 0.0006784275019937696
+        },
+        {
+          "iteration": 78,
+          "mu": 2.7954779217450754,
+          "rank": 51,
+          "cardinality": 11868,
+          "stopping_criterion": 1.9789654747729543e-06,
+          "relative_image_residual": 0.0006784020049276163
+        },
+        {
+          "iteration": 79,
+          "mu": 2.7954779217450754,
+          "rank": 51,
+          "cardinality": 11876,
+          "stopping_criterion": 1.8383440599295103e-06,
+          "relative_image_residual": 0.0006783824287931286
+        },
+        {
+          "iteration": 80,
+          "mu": 2.7954779217450754,
+          "rank": 51,
+          "cardinality": 11880,
+          "stopping_criterion": 1.714818630916382e-06,
+          "relative_image_residual": 0.0006783642686047025
+        }
+      ],
+      "stop_reason": "max_iterations",
+      "mu_floor": 2.7954779217450754,
+      "sparse_min": -1.1059719510735395,
+      "sparse_max": 1.6316335824977461
+    },
+    {
+      "sample_id": "007",
+      "name": "多弱光斑 · 提亮 · OC",
+      "branch": "OC",
+      "pca_sample_id": "015",
+      "input_image": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_015/015_OC.tif",
+      "input_sha256": "97490509b9c7cd2780371287ea509a93f41b2d1c61849b33b4f1afd45a810279",
+      "input_shape": [
+        2048,
+        2448
+      ],
+      "covered_shape": [
+        2040,
+        2440
+      ],
+      "original_scene": "输入图像/ichoose_less/多弱光斑_复杂噪声_2448x2048_提亮/001/D_混合图像.tif",
+      "annotation": "输入图像/ichoose_less/多弱光斑_复杂噪声_2448x2048_提亮/001/D_混合图像.json",
+      "parameters": {
+        "continuation_decay": 0.9,
+        "mu_floor_factor": 0.005,
+        "tolerance": 1e-06,
+        "max_iterations": 80,
+        "rank_stability_iterations": 10,
+        "cardinality_tolerance": 20,
+        "rank_limit_fraction": 0.3,
+        "lambda_weight": 0.0202444082544729
+      },
+      "display_range": [
+        -0.018561310806029043,
+        0.018561310806029043
+      ],
+      "output": {
+        "original": "样本_007/007_OC_PCA输入.tif",
+        "low_rank": "样本_007/007_OC_低秩L.tif",
+        "sparse": "样本_007/007_OC_稀疏S.tif",
+        "target_response": "样本_007/最终目标响应图/007_OC_稀疏S.tif"
+      },
+      "roi_results": [
+        {
+          "scr_in": 0.46407487454487995,
+          "scr_out": 0.3978146844618694,
+          "scrg": 0.857220906113497,
+          "bsf_local": 1.7296247025081786,
+          "bsf_global": 1.8388878037348733,
+          "bounds_xyxy": [
+            1811,
+            497,
+            1828,
+            515
+          ],
+          "sparse_min": -0.0032564517289767484,
+          "sparse_max": 0.011520195354847634,
+          "sparse_nonzero": 129
+        },
+        {
+          "scr_in": 0.9440297950446697,
+          "scr_out": 1.1518966384271705,
+          "scrg": 1.2201909775238238,
+          "bsf_local": 1.9742135266783127,
+          "bsf_global": 1.8390134982177864,
+          "bounds_xyxy": [
+            1148,
+            1005,
+            1168,
+            1021
+          ],
+          "sparse_min": -0.0048618986554483335,
+          "sparse_max": 0.03537409916718661,
+          "sparse_nonzero": 177
+        },
+        {
+          "scr_in": 1.4690781407396751,
+          "scr_out": 1.7632852116566708,
+          "scrg": 1.200266454695775,
+          "bsf_local": 1.694120638264813,
+          "bsf_global": 1.8394438515178688,
+          "bounds_xyxy": [
+            1990,
+            1568,
+            2013,
+            1584
+          ],
+          "sparse_min": -0.004849945471775611,
+          "sparse_max": 0.024970035677846166,
+          "sparse_nonzero": 248
+        },
+        {
+          "scr_in": 0.7017691197788095,
+          "scr_out": 0.9727705939074472,
+          "scrg": 1.386168992750856,
+          "bsf_local": 1.9331696795759663,
+          "bsf_global": 1.8390447038783972,
+          "bounds_xyxy": [
+            628,
+            1537,
+            648,
+            1553
+          ],
+          "sparse_min": -0.005845555483519454,
+          "sparse_max": 0.019726664250049587,
+          "sparse_nonzero": 147
+        },
+        {
+          "scr_in": 0.3347256129717738,
+          "scr_out": 0.23494264281694469,
+          "scrg": 0.7018962210004425,
+          "bsf_local": 1.7852417601171364,
+          "bsf_global": 1.8388753315266513,
+          "bounds_xyxy": [
+            399,
+            371,
+            415,
+            386
+          ],
+          "sparse_min": -0.0034512307551112283,
+          "sparse_max": 0.009106183621505929,
+          "sparse_nonzero": 98
+        }
+      ],
+      "apg_seconds": 31.53163140000106,
+      "apg_trace": [
+        {
+          "iteration": 1,
+          "mu": 0.3023112657194554,
+          "rank": 2,
+          "cardinality": 181201,
+          "stopping_criterion": 0.7070913474960501,
+          "relative_image_residual": 0.9286451306127076
+        },
+        {
+          "iteration": 2,
+          "mu": 0.27208013914750984,
+          "rank": 13,
+          "cardinality": 291702,
+          "stopping_criterion": 0.25104341778524936,
+          "relative_image_residual": 0.8935498579059232
+        },
+        {
+          "iteration": 3,
+          "mu": 0.24487212523275886,
+          "rank": 60,
+          "cardinality": 436130,
+          "stopping_criterion": 0.09982150484134596,
+          "relative_image_residual": 0.8619094854598655
+        },
+        {
+          "iteration": 4,
+          "mu": 0.220384912709483,
+          "rank": 133,
+          "cardinality": 608945,
+          "stopping_criterion": 0.056018211642842174,
+          "relative_image_residual": 0.8268007734028409
+        },
+        {
+          "iteration": 5,
+          "mu": 0.1983464214385347,
+          "rank": 218,
+          "cardinality": 798492,
+          "stopping_criterion": 0.04441382546251025,
+          "relative_image_residual": 0.785678925659954
+        },
+        {
+          "iteration": 6,
+          "mu": 0.17851177929468123,
+          "rank": 300,
+          "cardinality": 990678,
+          "stopping_criterion": 0.03610260805738332,
+          "relative_image_residual": 0.7398979960779086
+        },
+        {
+          "iteration": 7,
+          "mu": 0.16066060136521312,
+          "rank": 375,
+          "cardinality": 1179169,
+          "stopping_criterion": 0.029151424061229773,
+          "relative_image_residual": 0.6917612267938228
+        },
+        {
+          "iteration": 8,
+          "mu": 0.1445945412286918,
+          "rank": 450,
+          "cardinality": 1359437,
+          "stopping_criterion": 0.023998927640953474,
+          "relative_image_residual": 0.6430651729594401
+        },
+        {
+          "iteration": 9,
+          "mu": 0.13013508710582264,
+          "rank": 519,
+          "cardinality": 1529871,
+          "stopping_criterion": 0.020101041520181686,
+          "relative_image_residual": 0.5950017494770001
+        },
+        {
+          "iteration": 10,
+          "mu": 0.11712157839524037,
+          "rank": 584,
+          "cardinality": 1688695,
+          "stopping_criterion": 0.0169812707987063,
+          "relative_image_residual": 0.5483679131308328
+        },
+        {
+          "iteration": 11,
+          "mu": 0.10540942055571634,
+          "rank": 642,
+          "cardinality": 1834398,
+          "stopping_criterion": 0.014436318378509682,
+          "relative_image_residual": 0.5037295192099375
+        }
+      ],
+      "stop_reason": "rank_limit",
+      "mu_floor": 0.0014983048216378498,
+      "sparse_min": -0.011915161594519686,
+      "sparse_max": 0.04952887561345561
+    },
+    {
+      "sample_id": "008",
+      "name": "多弱光斑 · 提亮 · PC",
+      "branch": "PC",
+      "pca_sample_id": "015",
+      "input_image": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_015/015_PC.tif",
+      "input_sha256": "bcd33210c471ee647d6cb485c06446d5d59c3f5fc434f404257a91e66b40bc9a",
+      "input_shape": [
+        2048,
+        2448
+      ],
+      "covered_shape": [
+        2040,
+        2440
+      ],
+      "original_scene": "输入图像/ichoose_less/多弱光斑_复杂噪声_2448x2048_提亮/001/D_混合图像.tif",
+      "annotation": "输入图像/ichoose_less/多弱光斑_复杂噪声_2448x2048_提亮/001/D_混合图像.json",
+      "parameters": {
+        "continuation_decay": 0.9,
+        "mu_floor_factor": 0.005,
+        "tolerance": 1e-06,
+        "max_iterations": 80,
+        "rank_stability_iterations": 10,
+        "cardinality_tolerance": 20,
+        "rank_limit_fraction": 0.3,
+        "lambda_weight": 0.0202444082544729
+      },
+      "display_range": [
+        -0.018561310806029043,
+        0.018561310806029043
+      ],
+      "output": {
+        "original": "样本_008/008_PC_PCA输入.tif",
+        "low_rank": "样本_008/008_PC_低秩L.tif",
+        "sparse": "样本_008/008_PC_稀疏S.tif",
+        "target_response": "样本_008/最终目标响应图/008_PC_稀疏S.tif"
+      },
+      "roi_results": [
+        {
+          "scr_in": 2.2072093434544513,
+          "scr_out": null,
+          "scrg": null,
+          "bsf_local": null,
+          "bsf_global": null,
+          "bounds_xyxy": [
+            1811,
+            497,
+            1828,
+            515
+          ],
+          "sparse_min": 0.0,
+          "sparse_max": 0.0,
+          "sparse_nonzero": 0
+        },
+        {
+          "scr_in": 3.7471569394322,
+          "scr_out": null,
+          "scrg": null,
+          "bsf_local": null,
+          "bsf_global": null,
+          "bounds_xyxy": [
+            1148,
+            1005,
+            1168,
+            1021
+          ],
+          "sparse_min": 0.0,
+          "sparse_max": 0.0,
+          "sparse_nonzero": 0
+        },
+        {
+          "scr_in": 4.597620685874677,
+          "scr_out": null,
+          "scrg": null,
+          "bsf_local": null,
+          "bsf_global": null,
+          "bounds_xyxy": [
+            1990,
+            1568,
+            2013,
+            1584
+          ],
+          "sparse_min": 0.0,
+          "sparse_max": 0.0,
+          "sparse_nonzero": 0
+        },
+        {
+          "scr_in": 2.6663080714944396,
+          "scr_out": null,
+          "scrg": null,
+          "bsf_local": null,
+          "bsf_global": null,
+          "bounds_xyxy": [
+            628,
+            1537,
+            648,
+            1553
+          ],
+          "sparse_min": 0.0,
+          "sparse_max": 0.0,
+          "sparse_nonzero": 0
+        },
+        {
+          "scr_in": 0.8216019224869415,
+          "scr_out": null,
+          "scrg": null,
+          "bsf_local": null,
+          "bsf_global": null,
+          "bounds_xyxy": [
+            399,
+            371,
+            415,
+            386
+          ],
+          "sparse_min": 0.0,
+          "sparse_max": 0.0,
+          "sparse_nonzero": 0
+        }
+      ],
+      "apg_seconds": 34.62173790000088,
+      "apg_trace": [
+        {
+          "iteration": 1,
+          "mu": 1.6205383551278394,
+          "rank": 2,
+          "cardinality": 0,
+          "stopping_criterion": 0.7071067811865476,
+          "relative_image_residual": 0.5271455691624715
+        },
+        {
+          "iteration": 2,
+          "mu": 1.4584845196150555,
+          "rank": 2,
+          "cardinality": 0,
+          "stopping_criterion": 0.23738301984903348,
+          "relative_image_residual": 0.28927414127338896
+        },
+        {
+          "iteration": 3,
+          "mu": 1.31263606765355,
+          "rank": 2,
+          "cardinality": 0,
+          "stopping_criterion": 0.0718635449883642,
+          "relative_image_residual": 0.13702778334498894
+        },
+        {
+          "iteration": 4,
+          "mu": 1.181372460888195,
+          "rank": 2,
+          "cardinality": 0,
+          "stopping_criterion": 0.009456161049611729,
+          "relative_image_residual": 0.06420569037245852
+        },
+        {
+          "iteration": 5,
+          "mu": 1.0632352147993755,
+          "rank": 2,
+          "cardinality": 0,
+          "stopping_criterion": 0.009657002962163593,
+          "relative_image_residual": 0.04201973594126563
+        },
+        {
+          "iteration": 6,
+          "mu": 0.956911693319438,
+          "rank": 2,
+          "cardinality": 0,
+          "stopping_criterion": 0.009915676743168799,
+          "relative_image_residual": 0.036902919291513396
+        },
+        {
+          "iteration": 7,
+          "mu": 0.8612205239874943,
+          "rank": 2,
+          "cardinality": 0,
+          "stopping_criterion": 0.004812715506511071,
+          "relative_image_residual": 0.0361586183880966
+        },
+        {
+          "iteration": 8,
+          "mu": 0.7750984715887449,
+          "rank": 2,
+          "cardinality": 0,
+          "stopping_criterion": 0.0005772268642708646,
+          "relative_image_residual": 0.03605225212296843
+        },
+        {
+          "iteration": 9,
+          "mu": 0.6975886244298705,
+          "rank": 2,
+          "cardinality": 0,
+          "stopping_criterion": 0.0015915038550545198,
+          "relative_image_residual": 0.03452990541697714
+        },
+        {
+          "iteration": 10,
+          "mu": 0.6278297619868835,
+          "rank": 2,
+          "cardinality": 0,
+          "stopping_criterion": 0.0016587897075940414,
+          "relative_image_residual": 0.03166833565652392
+        },
+        {
+          "iteration": 11,
+          "mu": 0.5650467857881951,
+          "rank": 2,
+          "cardinality": 0,
+          "stopping_criterion": 0.000977523162057088,
+          "relative_image_residual": 0.02843026923599465
+        },
+        {
+          "iteration": 12,
+          "mu": 0.5085421072093756,
+          "rank": 2,
+          "cardinality": 0,
+          "stopping_criterion": 0.00033958565453906005,
+          "relative_image_residual": 0.025540039837305774
+        }
+      ],
+      "stop_reason": "rank_stability",
+      "mu_floor": 0.0003202040342676039,
+      "sparse_min": 0.0,
+      "sparse_max": 0.0
+    },
+    {
+      "sample_id": "009",
+      "name": "多弱光斑 · 再提亮 · OC",
+      "branch": "OC",
+      "pca_sample_id": "014",
+      "input_image": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_014/014_OC.tif",
+      "input_sha256": "9c654354d6b6d2c3cb2919ed2b7ba2373b0238d49c2a74e39f7bc2ec451c66a0",
+      "input_shape": [
+        2048,
+        2448
+      ],
+      "covered_shape": [
+        2040,
+        2440
+      ],
+      "original_scene": "输入图像/ichoose_less/多弱光斑_复杂噪声_2448x2048_再提亮/001/D_混合图像.tif",
+      "annotation": "输入图像/ichoose_less/多弱光斑_复杂噪声_2448x2048_再提亮/001/D_混合图像.json",
+      "parameters": {
+        "continuation_decay": 0.9,
+        "mu_floor_factor": 0.005,
+        "tolerance": 1e-06,
+        "max_iterations": 80,
+        "rank_stability_iterations": 10,
+        "cardinality_tolerance": 20,
+        "rank_limit_fraction": 0.3,
+        "lambda_weight": 0.0202444082544729
+      },
+      "display_range": [
+        -0.018582443019671907,
+        0.018582443019671907
+      ],
+      "output": {
+        "original": "样本_009/009_OC_PCA输入.tif",
+        "low_rank": "样本_009/009_OC_低秩L.tif",
+        "sparse": "样本_009/009_OC_稀疏S.tif",
+        "target_response": "样本_009/最终目标响应图/009_OC_稀疏S.tif"
+      },
+      "roi_results": [
+        {
+          "scr_in": 2.43108157874795,
+          "scr_out": 4.065804511857961,
+          "scrg": 1.6724261939214409,
+          "bsf_local": 2.269827360813109,
+          "bsf_global": 1.8406842292979964,
+          "bounds_xyxy": [
+            1151,
+            1008,
+            1167,
+            1021
+          ],
+          "sparse_min": -0.0038758585692893173,
+          "sparse_max": 0.03408256390770194,
+          "sparse_nonzero": 154
+        },
+        {
+          "scr_in": 1.773489388908272,
+          "scr_out": 2.666122089036886,
+          "scrg": 1.5033200117865395,
+          "bsf_local": 1.8507276413363936,
+          "bsf_global": 1.840952872355392,
+          "bounds_xyxy": [
+            633,
+            1540,
+            647,
+            1555
+          ],
+          "sparse_min": -0.006400772761977606,
+          "sparse_max": 0.035527940073457186,
+          "sparse_nonzero": 132
+        },
+        {
+          "scr_in": 2.0240092948559756,
+          "scr_out": 2.9205375798245563,
+          "scrg": 1.4429467232423832,
+          "bsf_local": 1.714296810140994,
+          "bsf_global": 1.8422653096970028,
+          "bounds_xyxy": [
+            1991,
+            1568,
+            2012,
+            1586
+          ],
+          "sparse_min": -0.009559617471920825,
+          "sparse_max": 0.05026323146232916,
+          "sparse_nonzero": 276
+        },
+        {
+          "scr_in": 1.0986277676601286,
+          "scr_out": 1.3639136090293815,
+          "scrg": 1.241470176868242,
+          "bsf_local": 1.7939641961738548,
+          "bsf_global": 1.8403299460702307,
+          "bounds_xyxy": [
+            1812,
+            500,
+            1828,
+            512
+          ],
+          "sparse_min": -0.0032986556787442346,
+          "sparse_max": 0.015839503993986252,
+          "sparse_nonzero": 107
+        },
+        {
+          "scr_in": 0.5916193686765262,
+          "scr_out": 0.715444767017504,
+          "scrg": 1.2092990948183115,
+          "bsf_local": 1.8352384185980914,
+          "bsf_global": 1.8403143107431383,
+          "bounds_xyxy": [
+            399,
+            371,
+            413,
+            390
+          ],
+          "sparse_min": -0.004164781779269384,
+          "sparse_max": 0.03691402763352126,
+          "sparse_nonzero": 137
+        }
+      ],
+      "apg_seconds": 30.232840699998633,
+      "apg_trace": [
+        {
+          "iteration": 1,
+          "mu": 0.304276248109364,
+          "rank": 2,
+          "cardinality": 176121,
+          "stopping_criterion": 0.7062311902539138,
+          "relative_image_residual": 0.9286819484715935
+        },
+        {
+          "iteration": 2,
+          "mu": 0.2738486232984276,
+          "rank": 11,
+          "cardinality": 284655,
+          "stopping_criterion": 0.2510057608650273,
+          "relative_image_residual": 0.893956172340594
+        },
+        {
+          "iteration": 3,
+          "mu": 0.24646376096858483,
+          "rank": 56,
+          "cardinality": 427284,
+          "stopping_criterion": 0.09980672891685702,
+          "relative_image_residual": 0.8628207072930191
+        },
+        {
+          "iteration": 4,
+          "mu": 0.22181738487172634,
+          "rank": 129,
+          "cardinality": 599251,
+          "stopping_criterion": 0.05601634590349173,
+          "relative_image_residual": 0.828241492698024
+        },
+        {
+          "iteration": 5,
+          "mu": 0.1996356463845537,
+          "rank": 213,
+          "cardinality": 788249,
+          "stopping_criterion": 0.04455962153048869,
+          "relative_image_residual": 0.7875275695893997
+        },
+        {
+          "iteration": 6,
+          "mu": 0.17967208174609833,
+          "rank": 295,
+          "cardinality": 979926,
+          "stopping_criterion": 0.036286500352132364,
+          "relative_image_residual": 0.7419879139166453
+        },
+        {
+          "iteration": 7,
+          "mu": 0.1617048735714885,
+          "rank": 371,
+          "cardinality": 1168958,
+          "stopping_criterion": 0.02930343659857719,
+          "relative_image_residual": 0.6939587577680734
+        },
+        {
+          "iteration": 8,
+          "mu": 0.14553438621433964,
+          "rank": 445,
+          "cardinality": 1349748,
+          "stopping_criterion": 0.024138700087577666,
+          "relative_image_residual": 0.6453087779752235
+        },
+        {
+          "iteration": 9,
+          "mu": 0.13098094759290568,
+          "rank": 515,
+          "cardinality": 1520720,
+          "stopping_criterion": 0.02023225613881693,
+          "relative_image_residual": 0.59722170750295
+        },
+        {
+          "iteration": 10,
+          "mu": 0.11788285283361512,
+          "rank": 579,
+          "cardinality": 1680026,
+          "stopping_criterion": 0.01709386510631803,
+          "relative_image_residual": 0.5505362215723576
+        },
+        {
+          "iteration": 11,
+          "mu": 0.10609456755025361,
+          "rank": 638,
+          "cardinality": 1826770,
+          "stopping_criterion": 0.014530202469858774,
+          "relative_image_residual": 0.5058100061313252
+        }
+      ],
+      "stop_reason": "rank_limit",
+      "mu_floor": 0.0015035765183639103,
+      "sparse_min": -0.011759541041801259,
+      "sparse_max": 0.05026323146232916
+    },
+    {
+      "sample_id": "010",
+      "name": "多弱光斑 · 再提亮 · PC",
+      "branch": "PC",
+      "pca_sample_id": "014",
+      "input_image": "输出与评价/对matchMatrix的PCA/EXP_0001_观察PCA分量_精选15图/样本_014/014_PC.tif",
+      "input_sha256": "3814a96bf595068e577413bc3af9374422a8a2cf5a9a3d95de3c67c6e10a0627",
+      "input_shape": [
+        2048,
+        2448
+      ],
+      "covered_shape": [
+        2040,
+        2440
+      ],
+      "original_scene": "输入图像/ichoose_less/多弱光斑_复杂噪声_2448x2048_再提亮/001/D_混合图像.tif",
+      "annotation": "输入图像/ichoose_less/多弱光斑_复杂噪声_2448x2048_再提亮/001/D_混合图像.json",
+      "parameters": {
+        "continuation_decay": 0.9,
+        "mu_floor_factor": 0.005,
+        "tolerance": 1e-06,
+        "max_iterations": 80,
+        "rank_stability_iterations": 10,
+        "cardinality_tolerance": 20,
+        "rank_limit_fraction": 0.3,
+        "lambda_weight": 0.0202444082544729
+      },
+      "display_range": [
+        -0.018582443019671907,
+        0.018582443019671907
+      ],
+      "output": {
+        "original": "样本_010/010_PC_PCA输入.tif",
+        "low_rank": "样本_010/010_PC_低秩L.tif",
+        "sparse": "样本_010/010_PC_稀疏S.tif",
+        "target_response": "样本_010/最终目标响应图/010_PC_稀疏S.tif"
+      },
+      "roi_results": [
+        {
+          "scr_in": 4.603809405704499,
+          "scr_out": 5.198000579269859,
+          "scrg": 1.1290651113465098,
+          "bsf_local": 1.4976751948964149,
+          "bsf_global": 36.273955083516334,
+          "bounds_xyxy": [
+            1151,
+            1008,
+            1167,
+            1021
+          ],
+          "sparse_min": 0.0008248409577486226,
+          "sparse_max": 0.004121945864967826,
+          "sparse_nonzero": 208
+        },
+        {
+          "scr_in": 4.579703634070308,
+          "scr_out": 5.198933007480367,
+          "scrg": 1.1352116693323464,
+          "bsf_local": 1.6281236268421517,
+          "bsf_global": 36.00738967256811,
+          "bounds_xyxy": [
+            633,
+            1540,
+            647,
+            1555
+          ],
+          "sparse_min": 0.0003331745733561802,
+          "sparse_max": 0.003472999717724617,
+          "sparse_nonzero": 210
+        },
+        {
+          "scr_in": 8.846858311791603,
+          "scr_out": 10.169831821723664,
+          "scrg": 1.1495416184261396,
+          "bsf_local": 1.3381151386186627,
+          "bsf_global": 51.47162021510751,
+          "bounds_xyxy": [
+            1991,
+            1568,
+            2012,
+            1586
+          ],
+          "sparse_min": 0.002671656977998239,
+          "sparse_max": 0.012344663873407874,
+          "sparse_nonzero": 378
+        },
+        {
+          "scr_in": 3.862671365858717,
+          "scr_out": 4.536637887169034,
+          "scrg": 1.1744819730892344,
+          "bsf_local": 2.7497618296552893,
+          "bsf_global": 35.60114237178813,
+          "bounds_xyxy": [
+            1812,
+            500,
+            1828,
+            512
+          ],
+          "sparse_min": -0.0,
+          "sparse_max": 0.0013890649154076865,
+          "sparse_nonzero": 190
+        },
+        {
+          "scr_in": 2.406734565227999,
+          "scr_out": 3.1430697862192316,
+          "scrg": 1.3059478314017887,
+          "bsf_local": 5.949650336814552,
+          "bsf_global": 35.55835749069338,
+          "bounds_xyxy": [
+            399,
+            371,
+            413,
+            390
+          ],
+          "sparse_min": -1.5546804047735964e-05,
+          "sparse_max": 0.0006385240069770884,
+          "sparse_nonzero": 247
+        }
+      ],
+      "apg_seconds": 222.00987820000228,
+      "apg_trace": [
+        {
+          "iteration": 1,
+          "mu": 1.6223129117480282,
+          "rank": 1,
+          "cardinality": 0,
+          "stopping_criterion": 0.7071067811865476,
+          "relative_image_residual": 0.5272158631546132
+        },
+        {
+          "iteration": 2,
+          "mu": 1.4600816205732254,
+          "rank": 2,
+          "cardinality": 0,
+          "stopping_criterion": 0.23738469744569538,
+          "relative_image_residual": 0.2894138609001798
+        },
+        {
+          "iteration": 3,
+          "mu": 1.3140734585159028,
+          "rank": 2,
+          "cardinality": 0,
+          "stopping_criterion": 0.07186567811809953,
+          "relative_image_residual": 0.13730192483452683
+        },
+        {
+          "iteration": 4,
+          "mu": 1.1826661126643125,
+          "rank": 2,
+          "cardinality": 0,
+          "stopping_criterion": 0.009458524849294261,
+          "relative_image_residual": 0.0647444173369775
+        },
+        {
+          "iteration": 5,
+          "mu": 1.0643995013978813,
+          "rank": 2,
+          "cardinality": 0,
+          "stopping_criterion": 0.009655621459819453,
+          "relative_image_residual": 0.04280631531418813
+        },
+        {
+          "iteration": 6,
+          "mu": 0.9579595512580932,
+          "rank": 2,
+          "cardinality": 0,
+          "stopping_criterion": 0.009914608590340965,
+          "relative_image_residual": 0.037784787463121014
+        },
+        {
+          "iteration": 7,
+          "mu": 0.8621635961322839,
+          "rank": 2,
+          "cardinality": 0,
+          "stopping_criterion": 0.004812063322992709,
+          "relative_image_residual": 0.037054401456838464
+        },
+        {
+          "iteration": 8,
+          "mu": 0.7759472365190555,
+          "rank": 2,
+          "cardinality": 0,
+          "stopping_criterion": 0.0005772347520794645,
+          "relative_image_residual": 0.036947061985027875
+        },
+        {
+          "iteration": 9,
+          "mu": 0.6983525128671499,
+          "rank": 2,
+          "cardinality": 0,
+          "stopping_criterion": 0.001591824806448455,
+          "relative_image_residual": 0.03545848874015137
+        },
+        {
+          "iteration": 10,
+          "mu": 0.628517261580435,
+          "rank": 2,
+          "cardinality": 2,
+          "stopping_criterion": 0.0016590635789347967,
+          "relative_image_residual": 0.03267280019212061
+        },
+        {
+          "iteration": 11,
+          "mu": 0.5656655354223915,
+          "rank": 2,
+          "cardinality": 11,
+          "stopping_criterion": 0.0009781066229577389,
+          "relative_image_residual": 0.029538154949021532
+        },
+        {
+          "iteration": 12,
+          "mu": 0.5090989818801523,
+          "rank": 2,
+          "cardinality": 35,
+          "stopping_criterion": 0.00034305293186884445,
+          "relative_image_residual": 0.0267573899069935
+        },
+        {
+          "iteration": 13,
+          "mu": 0.4581890836921371,
+          "rank": 2,
+          "cardinality": 66,
+          "stopping_criterion": 0.00015989928135142533,
+          "relative_image_residual": 0.0245405533492715
+        },
+        {
+          "iteration": 14,
+          "mu": 0.4123701753229234,
+          "rank": 2,
+          "cardinality": 121,
+          "stopping_criterion": 0.0001776833381095232,
+          "relative_image_residual": 0.022799889511701463
+        },
+        {
+          "iteration": 15,
+          "mu": 0.3711331577906311,
+          "rank": 2,
+          "cardinality": 180,
+          "stopping_criterion": 0.00013205432110936885,
+          "relative_image_residual": 0.021374788541873493
+        },
+        {
+          "iteration": 16,
+          "mu": 0.334019842011568,
+          "rank": 2,
+          "cardinality": 238,
+          "stopping_criterion": 0.00011937219928940653,
+          "relative_image_residual": 0.020143148300458366
+        },
+        {
+          "iteration": 17,
+          "mu": 0.30061785781041117,
+          "rank": 3,
+          "cardinality": 316,
+          "stopping_criterion": 0.00016454515079415583,
+          "relative_image_residual": 0.018972281848976622
+        },
+        {
+          "iteration": 18,
+          "mu": 0.27055607202937004,
+          "rank": 3,
+          "cardinality": 421,
+          "stopping_criterion": 0.0003618255583017517,
+          "relative_image_residual": 0.017677231627759794
+        },
+        {
+          "iteration": 19,
+          "mu": 0.24350046482643303,
+          "rank": 3,
+          "cardinality": 509,
+          "stopping_criterion": 0.0003045837518300296,
+          "relative_image_residual": 0.016327209639077682
+        },
+        {
+          "iteration": 20,
+          "mu": 0.21915041834378973,
+          "rank": 3,
+          "cardinality": 620,
+          "stopping_criterion": 0.000157198008495823,
+          "relative_image_residual": 0.015062819199820821
+        },
+        {
+          "iteration": 21,
+          "mu": 0.19723537650941075,
+          "rank": 3,
+          "cardinality": 732,
+          "stopping_criterion": 8.019851989939482e-05,
+          "relative_image_residual": 0.013967876984060483
+        },
+        {
+          "iteration": 22,
+          "mu": 0.1775118388584697,
+          "rank": 3,
+          "cardinality": 836,
+          "stopping_criterion": 8.708128893483842e-05,
+          "relative_image_residual": 0.013051257533544315
+        },
+        {
+          "iteration": 23,
+          "mu": 0.15976065497262273,
+          "rank": 3,
+          "cardinality": 968,
+          "stopping_criterion": 7.79970729318666e-05,
+          "relative_image_residual": 0.012282057183478056
+        },
+        {
+          "iteration": 24,
+          "mu": 0.14378458947536046,
+          "rank": 3,
+          "cardinality": 1134,
+          "stopping_criterion": 6.459454479473508e-05,
+          "relative_image_residual": 0.011622495412882433
+        },
+        {
+          "iteration": 25,
+          "mu": 0.12940613052782443,
+          "rank": 3,
+          "cardinality": 1303,
+          "stopping_criterion": 6.274384447134308e-05,
+          "relative_image_residual": 0.011045042377454
+        },
+        {
+          "iteration": 26,
+          "mu": 0.116465517475042,
+          "rank": 3,
+          "cardinality": 1483,
+          "stopping_criterion": 6.0364536529315415e-05,
+          "relative_image_residual": 0.01053612616065083
+        },
+        {
+          "iteration": 27,
+          "mu": 0.1048189657275378,
+          "rank": 3,
+          "cardinality": 1689,
+          "stopping_criterion": 5.545003152681297e-05,
+          "relative_image_residual": 0.010090065344962894
+        },
+        {
+          "iteration": 28,
+          "mu": 0.09433706915478401,
+          "rank": 3,
+          "cardinality": 1885,
+          "stopping_criterion": 5.120140652073785e-05,
+          "relative_image_residual": 0.009703251515980645
+        },
+        {
+          "iteration": 29,
+          "mu": 0.08490336223930561,
+          "rank": 3,
+          "cardinality": 2098,
+          "stopping_criterion": 4.7150266467009076e-05,
+          "relative_image_residual": 0.009371159449094156
+        },
+        {
+          "iteration": 30,
+          "mu": 0.07641302601537506,
+          "rank": 3,
+          "cardinality": 2340,
+          "stopping_criterion": 4.3848555583430754e-05,
+          "relative_image_residual": 0.009087715034516625
+        },
+        {
+          "iteration": 31,
+          "mu": 0.06877172341383755,
+          "rank": 3,
+          "cardinality": 2604,
+          "stopping_criterion": 4.192447187877224e-05,
+          "relative_image_residual": 0.008845984722035287
+        },
+        {
+          "iteration": 32,
+          "mu": 0.0618945510724538,
+          "rank": 3,
+          "cardinality": 2837,
+          "stopping_criterion": 3.934036544010743e-05,
+          "relative_image_residual": 0.00863990530342696
+        },
+        {
+          "iteration": 33,
+          "mu": 0.05570509596520842,
+          "rank": 4,
+          "cardinality": 3076,
+          "stopping_criterion": 3.730324978362137e-05,
+          "relative_image_residual": 0.008460766146330644
+        },
+        {
+          "iteration": 34,
+          "mu": 0.05013458636868758,
+          "rank": 5,
+          "cardinality": 3321,
+          "stopping_criterion": 5.1618477888693407e-05,
+          "relative_image_residual": 0.008296775342579568
+        },
+        {
+          "iteration": 35,
+          "mu": 0.045121127731818825,
+          "rank": 8,
+          "cardinality": 3614,
+          "stopping_criterion": 7.852462182464945e-05,
+          "relative_image_residual": 0.008127622128993775
+        },
+        {
+          "iteration": 36,
+          "mu": 0.040609014958636946,
+          "rank": 12,
+          "cardinality": 3843,
+          "stopping_criterion": 0.00011676365183499091,
+          "relative_image_residual": 0.007919181915955037
+        },
+        {
+          "iteration": 37,
+          "mu": 0.03654811346277325,
+          "rank": 17,
+          "cardinality": 4044,
+          "stopping_criterion": 0.0001328904858917479,
+          "relative_image_residual": 0.00765122900525411
+        },
+        {
+          "iteration": 38,
+          "mu": 0.03289330211649592,
+          "rank": 22,
+          "cardinality": 4204,
+          "stopping_criterion": 0.0001319963691703086,
+          "relative_image_residual": 0.007324566370023983
+        },
+        {
+          "iteration": 39,
+          "mu": 0.029603971904846333,
+          "rank": 27,
+          "cardinality": 4345,
+          "stopping_criterion": 0.00012377567261293357,
+          "relative_image_residual": 0.006956595976036512
+        },
+        {
+          "iteration": 40,
+          "mu": 0.0266435747143617,
+          "rank": 32,
+          "cardinality": 4477,
+          "stopping_criterion": 0.00010921354128467963,
+          "relative_image_residual": 0.006575547906004477
+        },
+        {
+          "iteration": 41,
+          "mu": 0.02397921724292553,
+          "rank": 38,
+          "cardinality": 4599,
+          "stopping_criterion": 0.00010170935522491188,
+          "relative_image_residual": 0.006197103754436641
+        },
+        {
+          "iteration": 42,
+          "mu": 0.021581295518632977,
+          "rank": 44,
+          "cardinality": 4745,
+          "stopping_criterion": 9.694667008063475e-05,
+          "relative_image_residual": 0.005826687833056477
+        },
+        {
+          "iteration": 43,
+          "mu": 0.01942316596676968,
+          "rank": 50,
+          "cardinality": 4959,
+          "stopping_criterion": 9.090308989278551e-05,
+          "relative_image_residual": 0.005463432727810944
+        },
+        {
+          "iteration": 44,
+          "mu": 0.017480849370092713,
+          "rank": 54,
+          "cardinality": 5228,
+          "stopping_criterion": 7.852896981891318e-05,
+          "relative_image_residual": 0.005114942798424021
+        },
+        {
+          "iteration": 45,
+          "mu": 0.015732764433083444,
+          "rank": 59,
+          "cardinality": 5669,
+          "stopping_criterion": 6.762384789445949e-05,
+          "relative_image_residual": 0.004785877197725543
+        },
+        {
+          "iteration": 46,
+          "mu": 0.0141594879897751,
+          "rank": 63,
+          "cardinality": 6235,
+          "stopping_criterion": 6.387063650129259e-05,
+          "relative_image_residual": 0.0044767988183242995
+        },
+        {
+          "iteration": 47,
+          "mu": 0.012743539190797591,
+          "rank": 68,
+          "cardinality": 7134,
+          "stopping_criterion": 5.700680899791493e-05,
+          "relative_image_residual": 0.004189371633718197
+        },
+        {
+          "iteration": 48,
+          "mu": 0.011469185271717832,
+          "rank": 73,
+          "cardinality": 8340,
+          "stopping_criterion": 5.111151085973167e-05,
+          "relative_image_residual": 0.003922557289462092
+        },
+        {
+          "iteration": 49,
+          "mu": 0.01032226674454605,
+          "rank": 78,
+          "cardinality": 10106,
+          "stopping_criterion": 4.56261352510579e-05,
+          "relative_image_residual": 0.0036766024419802824
+        },
+        {
+          "iteration": 50,
+          "mu": 0.009290040070091446,
+          "rank": 82,
+          "cardinality": 12542,
+          "stopping_criterion": 4.1393772944613345e-05,
+          "relative_image_residual": 0.0034507644342479733
+        },
+        {
+          "iteration": 51,
+          "mu": 0.008361036063082302,
+          "rank": 86,
+          "cardinality": 16067,
+          "stopping_criterion": 3.74790818843317e-05,
+          "relative_image_residual": 0.003244376911183274
+        },
+        {
+          "iteration": 52,
+          "mu": 0.007524932456774072,
+          "rank": 90,
+          "cardinality": 20880,
+          "stopping_criterion": 3.2572611907375626e-05,
+          "relative_image_residual": 0.003057896773921302
+        },
+        {
+          "iteration": 53,
+          "mu": 0.006772439211096665,
+          "rank": 95,
+          "cardinality": 27893,
+          "stopping_criterion": 2.931982380418348e-05,
+          "relative_image_residual": 0.002890164373710111
+        },
+        {
+          "iteration": 54,
+          "mu": 0.006095195289986999,
+          "rank": 98,
+          "cardinality": 37691,
+          "stopping_criterion": 2.8704810603545314e-05,
+          "relative_image_residual": 0.0027388315726260973
+        },
+        {
+          "iteration": 55,
+          "mu": 0.005485675760988299,
+          "rank": 103,
+          "cardinality": 51073,
+          "stopping_criterion": 2.7462226064764e-05,
+          "relative_image_residual": 0.002601349397967433
+        },
+        {
+          "iteration": 56,
+          "mu": 0.004937108184889469,
+          "rank": 109,
+          "cardinality": 69656,
+          "stopping_criterion": 2.6012196902581294e-05,
+          "relative_image_residual": 0.0024757158777236176
+        },
+        {
+          "iteration": 57,
+          "mu": 0.004443397366400523,
+          "rank": 116,
+          "cardinality": 94948,
+          "stopping_criterion": 2.6068319588082996e-05,
+          "relative_image_residual": 0.002359403060516684
+        },
+        {
+          "iteration": 58,
+          "mu": 0.003999057629760471,
+          "rank": 127,
+          "cardinality": 127942,
+          "stopping_criterion": 2.6702421609709e-05,
+          "relative_image_residual": 0.0022497353055078396
+        },
+        {
+          "iteration": 59,
+          "mu": 0.003599151866784424,
+          "rank": 142,
+          "cardinality": 170338,
+          "stopping_criterion": 2.7322403324225038e-05,
+          "relative_image_residual": 0.0021439399111774023
+        },
+        {
+          "iteration": 60,
+          "mu": 0.0032392366801059815,
+          "rank": 164,
+          "cardinality": 223171,
+          "stopping_criterion": 2.8327814753489747e-05,
+          "relative_image_residual": 0.00203902023129309
+        },
+        {
+          "iteration": 61,
+          "mu": 0.0029153130120953834,
+          "rank": 192,
+          "cardinality": 285706,
+          "stopping_criterion": 2.8531328253310738e-05,
+          "relative_image_residual": 0.001933509949169224
+        },
+        {
+          "iteration": 62,
+          "mu": 0.002623781710885845,
+          "rank": 223,
+          "cardinality": 357234,
+          "stopping_criterion": 2.8184520892603017e-05,
+          "relative_image_residual": 0.0018271398590861984
+        },
+        {
+          "iteration": 63,
+          "mu": 0.0023614035397972605,
+          "rank": 255,
+          "cardinality": 436933,
+          "stopping_criterion": 2.749605968491689e-05,
+          "relative_image_residual": 0.0017206440555829852
+        },
+        {
+          "iteration": 64,
+          "mu": 0.0021252631858175346,
+          "rank": 290,
+          "cardinality": 523955,
+          "stopping_criterion": 2.646343665827933e-05,
+          "relative_image_residual": 0.0016149959116469443
+        },
+        {
+          "iteration": 65,
+          "mu": 0.0019127368672357812,
+          "rank": 328,
+          "cardinality": 617864,
+          "stopping_criterion": 2.5230279016271165e-05,
+          "relative_image_residual": 0.0015111013891013613
+        },
+        {
+          "iteration": 66,
+          "mu": 0.0017214631805122032,
+          "rank": 367,
+          "cardinality": 716555,
+          "stopping_criterion": 2.3858303262473345e-05,
+          "relative_image_residual": 0.0014098238078444072
+        },
+        {
+          "iteration": 67,
+          "mu": 0.0015493168624609829,
+          "rank": 404,
+          "cardinality": 819146,
+          "stopping_criterion": 2.2449970667059962e-05,
+          "relative_image_residual": 0.0013118131463281508
+        },
+        {
+          "iteration": 68,
+          "mu": 0.0013943851762148846,
+          "rank": 442,
+          "cardinality": 925008,
+          "stopping_criterion": 2.1009576830139397e-05,
+          "relative_image_residual": 0.0012176087318089362
+        },
+        {
+          "iteration": 69,
+          "mu": 0.0012549466585933962,
+          "rank": 481,
+          "cardinality": 1033237,
+          "stopping_criterion": 1.963026069982756e-05,
+          "relative_image_residual": 0.0011276030348531967
+        },
+        {
+          "iteration": 70,
+          "mu": 0.0011294519927340567,
+          "rank": 518,
+          "cardinality": 1143280,
+          "stopping_criterion": 1.8344370952922702e-05,
+          "relative_image_residual": 0.001042018316715992
+        },
+        {
+          "iteration": 71,
+          "mu": 0.001016506793460651,
+          "rank": 557,
+          "cardinality": 1253248,
+          "stopping_criterion": 1.7119304392662473e-05,
+          "relative_image_residual": 0.0009609870704506039
+        },
+        {
+          "iteration": 72,
+          "mu": 0.000914856114114586,
+          "rank": 593,
+          "cardinality": 1363382,
+          "stopping_criterion": 1.5960623824555377e-05,
+          "relative_image_residual": 0.0008845318420840814
+        },
+        {
+          "iteration": 73,
+          "mu": 0.0008979312350726668,
+          "rank": 581,
+          "cardinality": 1329120,
+          "stopping_criterion": 2.1377230153863743e-05,
+          "relative_image_residual": 0.0008560910355209758
+        },
+        {
+          "iteration": 74,
+          "mu": 0.0008979312350726668,
+          "rank": 573,
+          "cardinality": 1306536,
+          "stopping_criterion": 1.983692287369802e-05,
+          "relative_image_residual": 0.0008528193616228481
+        },
+        {
+          "iteration": 75,
+          "mu": 0.0008979312350726668,
+          "rank": 570,
+          "cardinality": 1305616,
+          "stopping_criterion": 1.5535380316597313e-05,
+          "relative_image_residual": 0.0008559340722741692
+        },
+        {
+          "iteration": 76,
+          "mu": 0.0008979312350726668,
+          "rank": 574,
+          "cardinality": 1316878,
+          "stopping_criterion": 1.2481217978019318e-05,
+          "relative_image_residual": 0.0008593839788345929
+        },
+        {
+          "iteration": 77,
+          "mu": 0.0008979312350726668,
+          "rank": 580,
+          "cardinality": 1327597,
+          "stopping_criterion": 1.0246290218984307e-05,
+          "relative_image_residual": 0.0008619050339675689
+        },
+        {
+          "iteration": 78,
+          "mu": 0.0008979312350726668,
+          "rank": 585,
+          "cardinality": 1335426,
+          "stopping_criterion": 8.577404035444913e-06,
+          "relative_image_residual": 0.0008636103445322352
+        },
+        {
+          "iteration": 79,
+          "mu": 0.0008979312350726668,
+          "rank": 587,
+          "cardinality": 1341972,
+          "stopping_criterion": 7.412951572505951e-06,
+          "relative_image_residual": 0.0008647713729810016
+        },
+        {
+          "iteration": 80,
+          "mu": 0.0008979312350726668,
+          "rank": 587,
+          "cardinality": 1347639,
+          "stopping_criterion": 6.55712784253505e-06,
+          "relative_image_residual": 0.0008655584186957172
+        }
+      ],
+      "stop_reason": "max_iterations",
+      "mu_floor": 0.0008979312350726668,
+      "sparse_min": -0.0005663339966548074,
+      "sparse_max": 0.012344663873407874
+    }
+  ],
+  "comparisons": [
+    {
+      "path": "样本_001/最终目标响应图/001_OC_PC_目标区域对照.png",
+      "bounds_xyxy": [
+        [
+          91,
+          62,
+          123,
+          94
+        ]
+      ],
+      "raw_display_range": [
+        0.0,
+        255.0
+      ],
+      "sparse_display_range": [
+        -19.104722101934016,
+        19.104722101934016
+      ],
+      "sample_ids": [
+        "001",
+        "002"
+      ],
+      "pca_sample_id": "001",
+      "name": "IPI 作者示例图 1",
+      "response_sum": {
+        "operation": "image_space_signed_sum",
+        "source_sample_ids": [
+          "001",
+          "002"
+        ],
+        "source_responses": [
+          "样本_001/最终目标响应图/001_OC_稀疏S.tif",
+          "样本_002/最终目标响应图/002_PC_稀疏S.tif"
+        ],
+        "output": {
+          "sparse": "样本_001/001_OC加PC_稀疏S.tif",
+          "target_response": "样本_001/最终目标响应图/001_OC加PC_稀疏S.tif"
+        },
+        "display_range": [
+          -184.28961977289626,
+          184.28961977289626
+        ],
+        "detail": {
+          "path": "样本_001/最终目标响应图/001_OC_PC_相加对照.png",
+          "bounds_xyxy": [
+            [
+              91,
+              62,
+              123,
+              94
+            ]
+          ],
+          "raw_display_range": [
+            0.0,
+            255.0
+          ],
+          "sparse_display_range": [
+            -32.70167897415436,
+            32.70167897415436
+          ]
+        }
+      }
+    },
+    {
+      "path": "样本_003/最终目标响应图/003_OC_PC_目标区域对照.png",
+      "bounds_xyxy": [
+        [
+          55,
+          59,
+          87,
+          91
+        ],
+        [
+          204,
+          117,
+          236,
+          149
+        ]
+      ],
+      "raw_display_range": [
+        0.0,
+        255.0
+      ],
+      "sparse_display_range": [
+        -19.946248426439425,
+        19.946248426439425
+      ],
+      "sample_ids": [
+        "003",
+        "004"
+      ],
+      "pca_sample_id": "007",
+      "name": "SIRST Misc_1",
+      "response_sum": {
+        "operation": "image_space_signed_sum",
+        "source_sample_ids": [
+          "003",
+          "004"
+        ],
+        "source_responses": [
+          "样本_003/最终目标响应图/003_OC_稀疏S.tif",
+          "样本_004/最终目标响应图/004_PC_稀疏S.tif"
+        ],
+        "output": {
+          "sparse": "样本_003/003_OC加PC_稀疏S.tif",
+          "target_response": "样本_003/最终目标响应图/003_OC加PC_稀疏S.tif"
+        },
+        "display_range": [
+          -242.41971650054188,
+          242.41971650054188
+        ],
+        "detail": {
+          "path": "样本_003/最终目标响应图/003_OC_PC_相加对照.png",
+          "bounds_xyxy": [
+            [
+              55,
+              59,
+              87,
+              91
+            ],
+            [
+              204,
+              117,
+              236,
+              149
+            ]
+          ],
+          "raw_display_range": [
+            0.0,
+            255.0
+          ],
+          "sparse_display_range": [
+            -24.11448159124144,
+            24.11448159124144
+          ]
+        }
+      }
+    },
+    {
+      "path": "样本_005/最终目标响应图/005_OC_PC_目标区域对照.png",
+      "bounds_xyxy": [
+        [
+          104,
+          99,
+          137,
+          132
+        ]
+      ],
+      "raw_display_range": [
+        0.0,
+        255.0
+      ],
+      "sparse_display_range": [
+        -59.01679157684534,
+        59.01679157684534
+      ],
+      "sample_ids": [
+        "005",
+        "006"
+      ],
+      "pca_sample_id": "011",
+      "name": "SIRST Misc_5",
+      "response_sum": {
+        "operation": "image_space_signed_sum",
+        "source_sample_ids": [
+          "005",
+          "006"
+        ],
+        "source_responses": [
+          "样本_005/最终目标响应图/005_OC_稀疏S.tif",
+          "样本_006/最终目标响应图/006_PC_稀疏S.tif"
+        ],
+        "output": {
+          "sparse": "样本_005/005_OC加PC_稀疏S.tif",
+          "target_response": "样本_005/最终目标响应图/005_OC加PC_稀疏S.tif"
+        },
+        "display_range": [
+          -179.01657836137767,
+          179.01657836137767
+        ],
+        "detail": {
+          "path": "样本_005/最终目标响应图/005_OC_PC_相加对照.png",
+          "bounds_xyxy": [
+            [
+              104,
+              99,
+              137,
+              132
+            ]
+          ],
+          "raw_display_range": [
+            0.0,
+            255.0
+          ],
+          "sparse_display_range": [
+            -64.23997434407738,
+            64.23997434407738
+          ]
+        }
+      }
+    },
+    {
+      "path": "样本_007/最终目标响应图/007_OC_PC_目标区域对照.png",
+      "bounds_xyxy": [
+        [
+          1798,
+          485,
+          1840,
+          527
+        ],
+        [
+          1136,
+          991,
+          1180,
+          1035
+        ],
+        [
+          1978,
+          1552,
+          2025,
+          1599
+        ],
+        [
+          616,
+          1523,
+          660,
+          1567
+        ],
+        [
+          387,
+          358,
+          427,
+          398
+        ]
+      ],
+      "raw_display_range": [
+        -0.002721004653722048,
+        0.07002128660678864
+      ],
+      "sparse_display_range": [
+        -0.009888709214402512,
+        0.009888709214402512
+      ],
+      "sample_ids": [
+        "007",
+        "008"
+      ],
+      "pca_sample_id": "015",
+      "name": "多弱光斑 · 提亮",
+      "response_sum": {
+        "operation": "image_space_signed_sum",
+        "source_sample_ids": [
+          "007",
+          "008"
+        ],
+        "source_responses": [
+          "样本_007/最终目标响应图/007_OC_稀疏S.tif",
+          "样本_008/最终目标响应图/008_PC_稀疏S.tif"
+        ],
+        "output": {
+          "sparse": "样本_007/007_OC加PC_稀疏S.tif",
+          "target_response": "样本_007/最终目标响应图/007_OC加PC_稀疏S.tif"
+        },
+        "display_range": [
+          -0.018561310806029043,
+          0.018561310806029043
+        ],
+        "detail": {
+          "path": "样本_007/最终目标响应图/007_OC_PC_相加对照.png",
+          "bounds_xyxy": [
+            [
+              1798,
+              485,
+              1840,
+              527
+            ],
+            [
+              1136,
+              991,
+              1180,
+              1035
+            ],
+            [
+              1978,
+              1552,
+              2025,
+              1599
+            ],
+            [
+              616,
+              1523,
+              660,
+              1567
+            ],
+            [
+              387,
+              358,
+              427,
+              398
+            ]
+          ],
+          "raw_display_range": [
+            -0.002721004653722048,
+            0.07002128660678864
+          ],
+          "sparse_display_range": [
+            -0.011503046138592902,
+            0.011503046138592902
+          ]
+        }
+      }
+    },
+    {
+      "path": "样本_009/最终目标响应图/009_OC_PC_目标区域对照.png",
+      "bounds_xyxy": [
+        [
+          1139,
+          994,
+          1179,
+          1034
+        ],
+        [
+          620,
+          1528,
+          659,
+          1567
+        ],
+        [
+          1979,
+          1554,
+          2024,
+          1599
+        ],
+        [
+          1800,
+          486,
+          1840,
+          526
+        ],
+        [
+          384,
+          359,
+          427,
+          402
+        ]
+      ],
+      "raw_display_range": [
+        -0.002721004653722048,
+        0.08102726191282272
+      ],
+      "sparse_display_range": [
+        -0.01944187647608083,
+        0.01944187647608083
+      ],
+      "sample_ids": [
+        "009",
+        "010"
+      ],
+      "pca_sample_id": "014",
+      "name": "多弱光斑 · 再提亮",
+      "response_sum": {
+        "operation": "image_space_signed_sum",
+        "source_sample_ids": [
+          "009",
+          "010"
+        ],
+        "source_responses": [
+          "样本_009/最终目标响应图/009_OC_稀疏S.tif",
+          "样本_010/最终目标响应图/010_PC_稀疏S.tif"
+        ],
+        "output": {
+          "sparse": "样本_009/009_OC加PC_稀疏S.tif",
+          "target_response": "样本_009/最终目标响应图/009_OC加PC_稀疏S.tif"
+        },
+        "display_range": [
+          -0.018582443019671907,
+          0.018582443019671907
+        ],
+        "detail": {
+          "path": "样本_009/最终目标响应图/009_OC_PC_相加对照.png",
+          "bounds_xyxy": [
+            [
+              1139,
+              994,
+              1179,
+              1034
+            ],
+            [
+              620,
+              1528,
+              659,
+              1567
+            ],
+            [
+              1979,
+              1554,
+              2024,
+              1599
+            ],
+            [
+              1800,
+              486,
+              1840,
+              526
+            ],
+            [
+              384,
+              359,
+              427,
+              402
+            ]
+          ],
+          "raw_display_range": [
+            -0.002721004653722048,
+            0.08102726191282272
+          ],
+          "sparse_display_range": [
+            -0.025568711624550065,
+            0.025568711624550065
+          ]
+        }
+      }
+    }
+  ],
+  "numpy_version": "2.4.2",
+  "opencv_version": "4.13.0"
+}

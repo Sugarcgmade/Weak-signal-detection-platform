@@ -20,14 +20,20 @@
 /输入图像/Real/**
 !/输入图像/Real/.gitkeep
 
+# Human and agent guides at input collection roots
+!/输入图像/*/README.md
+!/输入图像/*/AGENTS.md
+
 # Experiment image archives and selected report figures
+/输出与评价/*/EXP_*/样本_*/**
+!/输出与评价/*/EXP_*/样本_*/**/
 /输出与评价/*/EXP_*/原始输入图像/**
 /输出与评价/*/EXP_*/中间处理图/**
 /输出与评价/*/EXP_*/分量图/**
 /输出与评价/*/EXP_*/最终目标响应图/**
 /输出与评价/*/EXP_*/最终检测定位图/**
-!/输出与评价/IPI/EXP_0001/最终目标响应图/001_最终目标响应_预览.png
-!/输出与评价/IPI/EXP_0002/最终目标响应图/001_最终目标响应_预览.png
+!/输出与评价/IPI/EXP_0001_验证合成分解_合成光斑原版_1张/样本_001/最终目标响应图/001_最终目标响应_预览.png
+!/输出与评价/IPI/EXP_0002_验证合成分解_合成光斑提亮_1张/样本_001/最终目标响应图/001_最终目标响应_预览.png
 
 # Python environment and bytecode
 /.venv/

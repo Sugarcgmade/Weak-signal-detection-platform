@@ -1,0 +1,149 @@
+{
+  "dataset_name": "单高斯光斑_泊松+高斯+暗电流噪声",
+  "image_id": "001",
+  "image": {
+    "width": 128,
+    "height": 128,
+    "format": "TIFF",
+    "dtype": "float32",
+    "channels": 1
+  },
+  "files": {
+    "D": "D_混合图像.tif",
+    "B": "B_背景真值.tif",
+    "T": "T_光斑真值.tif",
+    "N": "N_噪声真值.tif"
+  },
+  "sources": {
+    "background": "procedural",
+    "target": "procedural"
+  },
+  "coordinate_system": {
+    "origin": "top-left",
+    "x_direction": "right",
+    "y_direction": "down"
+  },
+  "noise": {
+    "enabled": true,
+    "background_contains_noise": false,
+    "definition": "N = float32(D - clean), where clean = float32(B + T)",
+    "steps_after_clean": [
+      {
+        "type": "poisson",
+        "operation": "replace intensity with scaled Poisson counts",
+        "stream_id": 1
+      },
+      {
+        "type": "dark_current",
+        "operation": "add scaled dark-current Poisson counts",
+        "stream_id": 3
+      },
+      {
+        "type": "gaussian",
+        "operation": "add Gaussian noise",
+        "stream_id": 2
+      }
+    ],
+    "seed_derivation": "numpy.random.default_rng(SeedSequence([config.experiment.seed, stream_id]))"
+  },
+  "postprocessing": [],
+  "generator": {
+    "name": "Weak-Light-Scene-Generator",
+    "version": "sha256:30f3548129e573066a70f1c5adac14a3c22c892dc975524b55c14f59f9c40ff6",
+    "python": "3.13.12",
+    "numpy": "2.4.2"
+  },
+  "config": {
+    "experiment": {
+      "name": "单高斯光斑_泊松+高斯+暗电流噪声",
+      "seed": 42
+    },
+    "image": {
+      "height": 128,
+      "width": 128,
+      "num_frames": 1
+    },
+    "background": {
+      "type": "black"
+    },
+    "noise": {
+      "gaussian": {
+        "enabled": true,
+        "mean": 0.0,
+        "sigma": 0.007
+      },
+      "poisson": {
+        "enabled": true,
+        "photon_scale": 1200.0
+      },
+      "dark_current": {
+        "enabled": true,
+        "level": 0.002,
+        "photon_scale": 1200.0
+      },
+      "prnu": {
+        "enabled": false,
+        "relative_sigma": 0.0
+      },
+      "hot_pixels": {
+        "enabled": false,
+        "fraction": 0.0,
+        "intensity": 0.0
+      }
+    },
+    "targets": {
+      "count": 1,
+      "items": [
+        {
+          "position": [
+            64.0,
+            64.0
+          ],
+          "intensity": 0.05,
+          "kernel": {
+            "type": "gaussian",
+            "sigma_x": 2.0,
+            "sigma_y": 2.0
+          }
+        }
+      ]
+    }
+  },
+  "derived_from": {
+    "dataset_name": "单高斯光斑",
+    "image_id": "001"
+  },
+  "previews": {
+    "encoding": "linear display range mapped to 8-bit grayscale; constant images are shown as black",
+    "files": {
+      "D": {
+        "name": "D_混合图像_预览.png",
+        "display_range": [
+          -0.02461962029337883,
+          0.06078553944826126
+        ]
+      },
+      "B": {
+        "name": "B_背景真值_预览.png",
+        "display_range": [
+          0.0,
+          0.0
+        ]
+      },
+      "T": {
+        "name": "T_光斑真值_预览.png",
+        "display_range": [
+          0.0,
+          0.05000000074505806
+        ]
+      },
+      "N": {
+        "name": "N_噪声真值_预览.png",
+        "display_range": [
+          -0.02461962029337883,
+          0.029510684311389923
+        ]
+      }
+    }
+  }
+}

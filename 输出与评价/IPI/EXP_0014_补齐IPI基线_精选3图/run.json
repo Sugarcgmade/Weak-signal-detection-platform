@@ -1,0 +1,1000 @@
+{
+  "sample_count": 3,
+  "samples": [
+    {
+      "sample_id": "001",
+      "input_shape": [
+        240,
+        320
+      ],
+      "input_dtype": "uint8",
+      "input_sha256": "f41bd1a78e3b53ec763036a341e1d82c4506f4203613818894a72424fe1b5649",
+      "patch_matrix_shape": [
+        2500,
+        560
+      ],
+      "covered_shape": [
+        240,
+        320
+      ],
+      "input_scale_transform": {
+        "offset": 0.0,
+        "scale": 255.0
+      },
+      "step_size": 0.5,
+      "mu_floor": 0.1394248450592572,
+      "apg_seconds": 10.225390999999945,
+      "stop_reason": "rank_limit",
+      "apg_trace": [
+        {
+          "iteration": 1,
+          "mu": 45.76233647302065,
+          "rank": 1,
+          "cardinality": 0,
+          "stopping_criterion": 0.7071067811865476,
+          "relative_patch_residual": 0.5521471370610948
+        },
+        {
+          "iteration": 2,
+          "mu": 41.18610282571859,
+          "rank": 2,
+          "cardinality": 0,
+          "stopping_criterion": 0.23854934826307217,
+          "relative_patch_residual": 0.3305696338559991
+        },
+        {
+          "iteration": 3,
+          "mu": 37.067492543146734,
+          "rank": 2,
+          "cardinality": 0,
+          "stopping_criterion": 0.07335480741593027,
+          "relative_patch_residual": 0.19652596052098237
+        },
+        {
+          "iteration": 4,
+          "mu": 33.36074328883206,
+          "rank": 3,
+          "cardinality": 0,
+          "stopping_criterion": 0.011137598454963283,
+          "relative_patch_residual": 0.13972387297737285
+        },
+        {
+          "iteration": 5,
+          "mu": 30.024668959948855,
+          "rank": 3,
+          "cardinality": 0,
+          "stopping_criterion": 0.009076048865766585,
+          "relative_patch_residual": 0.12114611302991464
+        },
+        {
+          "iteration": 6,
+          "mu": 27.02220206395397,
+          "rank": 4,
+          "cardinality": 0,
+          "stopping_criterion": 0.009537766633152337,
+          "relative_patch_residual": 0.11331736785919809
+        },
+        {
+          "iteration": 7,
+          "mu": 24.319981857558574,
+          "rank": 4,
+          "cardinality": 0,
+          "stopping_criterion": 0.0050922890075598085,
+          "relative_patch_residual": 0.10759229392546686
+        },
+        {
+          "iteration": 8,
+          "mu": 21.88798367180272,
+          "rank": 4,
+          "cardinality": 0,
+          "stopping_criterion": 0.0021768636630500075,
+          "relative_patch_residual": 0.10202098032709865
+        },
+        {
+          "iteration": 9,
+          "mu": 19.699185304622446,
+          "rank": 4,
+          "cardinality": 0,
+          "stopping_criterion": 0.0022140784165867703,
+          "relative_patch_residual": 0.09621129233997917
+        },
+        {
+          "iteration": 10,
+          "mu": 17.7292667741602,
+          "rank": 5,
+          "cardinality": 0,
+          "stopping_criterion": 0.0020365866872170185,
+          "relative_patch_residual": 0.0902171990085193
+        },
+        {
+          "iteration": 11,
+          "mu": 15.956340096744182,
+          "rank": 5,
+          "cardinality": 0,
+          "stopping_criterion": 0.0017098085167044981,
+          "relative_patch_residual": 0.08428623923587658
+        },
+        {
+          "iteration": 12,
+          "mu": 14.360706087069763,
+          "rank": 5,
+          "cardinality": 27,
+          "stopping_criterion": 0.0011334325955989547,
+          "relative_patch_residual": 0.07888811131364766
+        },
+        {
+          "iteration": 13,
+          "mu": 12.924635478362788,
+          "rank": 6,
+          "cardinality": 100,
+          "stopping_criterion": 0.0009415750166298504,
+          "relative_patch_residual": 0.07393514365970467
+        },
+        {
+          "iteration": 14,
+          "mu": 11.632171930526509,
+          "rank": 6,
+          "cardinality": 100,
+          "stopping_criterion": 0.0010764907811268132,
+          "relative_patch_residual": 0.06931839629607042
+        },
+        {
+          "iteration": 15,
+          "mu": 10.468954737473858,
+          "rank": 7,
+          "cardinality": 100,
+          "stopping_criterion": 0.0007716860194666142,
+          "relative_patch_residual": 0.06512470146191053
+        },
+        {
+          "iteration": 16,
+          "mu": 9.422059263726473,
+          "rank": 7,
+          "cardinality": 101,
+          "stopping_criterion": 0.0007762793906237993,
+          "relative_patch_residual": 0.06123324159449876
+        },
+        {
+          "iteration": 17,
+          "mu": 8.479853337353825,
+          "rank": 7,
+          "cardinality": 102,
+          "stopping_criterion": 0.0006543053621774048,
+          "relative_patch_residual": 0.05771463221466766
+        },
+        {
+          "iteration": 18,
+          "mu": 7.631868003618443,
+          "rank": 8,
+          "cardinality": 148,
+          "stopping_criterion": 0.0005289823211552479,
+          "relative_patch_residual": 0.05452178635755962
+        },
+        {
+          "iteration": 19,
+          "mu": 6.868681203256599,
+          "rank": 8,
+          "cardinality": 152,
+          "stopping_criterion": 0.0005732977880390337,
+          "relative_patch_residual": 0.05162150154961239
+        },
+        {
+          "iteration": 20,
+          "mu": 6.181813082930939,
+          "rank": 9,
+          "cardinality": 153,
+          "stopping_criterion": 0.00043243414459794737,
+          "relative_patch_residual": 0.0490148573849885
+        },
+        {
+          "iteration": 21,
+          "mu": 5.5636317746378445,
+          "rank": 10,
+          "cardinality": 154,
+          "stopping_criterion": 0.0004823068494136203,
+          "relative_patch_residual": 0.046610543089464135
+        },
+        {
+          "iteration": 22,
+          "mu": 5.00726859717406,
+          "rank": 12,
+          "cardinality": 155,
+          "stopping_criterion": 0.0005352372159897916,
+          "relative_patch_residual": 0.04431463927828409
+        },
+        {
+          "iteration": 23,
+          "mu": 4.506541737456654,
+          "rank": 12,
+          "cardinality": 157,
+          "stopping_criterion": 0.0005599008642434525,
+          "relative_patch_residual": 0.04209205268305331
+        },
+        {
+          "iteration": 24,
+          "mu": 4.055887563710989,
+          "rank": 14,
+          "cardinality": 162,
+          "stopping_criterion": 0.000460174832512463,
+          "relative_patch_residual": 0.039990067728258416
+        },
+        {
+          "iteration": 25,
+          "mu": 3.6502988073398903,
+          "rank": 16,
+          "cardinality": 196,
+          "stopping_criterion": 0.00045856764876334665,
+          "relative_patch_residual": 0.0379917725616796
+        },
+        {
+          "iteration": 26,
+          "mu": 3.285268926605901,
+          "rank": 17,
+          "cardinality": 221,
+          "stopping_criterion": 0.00045706205203638225,
+          "relative_patch_residual": 0.03610774964010617
+        },
+        {
+          "iteration": 27,
+          "mu": 2.956742033945311,
+          "rank": 21,
+          "cardinality": 281,
+          "stopping_criterion": 0.00044513246172750437,
+          "relative_patch_residual": 0.03428535907598455
+        },
+        {
+          "iteration": 28,
+          "mu": 2.6610678305507802,
+          "rank": 24,
+          "cardinality": 383,
+          "stopping_criterion": 0.00046030454887583137,
+          "relative_patch_residual": 0.032496935153368156
+        },
+        {
+          "iteration": 29,
+          "mu": 2.3949610474957024,
+          "rank": 26,
+          "cardinality": 505,
+          "stopping_criterion": 0.0004427170573660985,
+          "relative_patch_residual": 0.03072867405064126
+        },
+        {
+          "iteration": 30,
+          "mu": 2.155464942746132,
+          "rank": 29,
+          "cardinality": 669,
+          "stopping_criterion": 0.00037984948916462013,
+          "relative_patch_residual": 0.029035187925868292
+        },
+        {
+          "iteration": 31,
+          "mu": 1.9399184484715188,
+          "rank": 34,
+          "cardinality": 953,
+          "stopping_criterion": 0.00038257338064067765,
+          "relative_patch_residual": 0.02739176618256864
+        },
+        {
+          "iteration": 32,
+          "mu": 1.745926603624367,
+          "rank": 36,
+          "cardinality": 1245,
+          "stopping_criterion": 0.0003939042198747577,
+          "relative_patch_residual": 0.025782213758570083
+        },
+        {
+          "iteration": 33,
+          "mu": 1.5713339432619304,
+          "rank": 41,
+          "cardinality": 1694,
+          "stopping_criterion": 0.00034283163551318476,
+          "relative_patch_residual": 0.024223392168924014
+        },
+        {
+          "iteration": 34,
+          "mu": 1.4142005489357374,
+          "rank": 45,
+          "cardinality": 2214,
+          "stopping_criterion": 0.0003225474236253631,
+          "relative_patch_residual": 0.022716520342755658
+        },
+        {
+          "iteration": 35,
+          "mu": 1.2727804940421636,
+          "rank": 49,
+          "cardinality": 2705,
+          "stopping_criterion": 0.0003076223912114387,
+          "relative_patch_residual": 0.021270191522601005
+        },
+        {
+          "iteration": 36,
+          "mu": 1.1455024446379474,
+          "rank": 55,
+          "cardinality": 3242,
+          "stopping_criterion": 0.000281537899684097,
+          "relative_patch_residual": 0.019889905012643438
+        },
+        {
+          "iteration": 37,
+          "mu": 1.0309522001741527,
+          "rank": 61,
+          "cardinality": 3850,
+          "stopping_criterion": 0.00025842205682241896,
+          "relative_patch_residual": 0.018579982396833915
+        },
+        {
+          "iteration": 38,
+          "mu": 0.9278569801567375,
+          "rank": 66,
+          "cardinality": 4628,
+          "stopping_criterion": 0.00024181486777210198,
+          "relative_patch_residual": 0.017339028336291328
+        },
+        {
+          "iteration": 39,
+          "mu": 0.8350712821410637,
+          "rank": 73,
+          "cardinality": 5438,
+          "stopping_criterion": 0.00022727096740123105,
+          "relative_patch_residual": 0.016161208115560904
+        },
+        {
+          "iteration": 40,
+          "mu": 0.7515641539269574,
+          "rank": 79,
+          "cardinality": 6293,
+          "stopping_criterion": 0.00020880907792413688,
+          "relative_patch_residual": 0.015048555780461501
+        },
+        {
+          "iteration": 41,
+          "mu": 0.6764077385342617,
+          "rank": 84,
+          "cardinality": 7151,
+          "stopping_criterion": 0.00019249805698466743,
+          "relative_patch_residual": 0.014000089012774997
+        },
+        {
+          "iteration": 42,
+          "mu": 0.6087669646808356,
+          "rank": 91,
+          "cardinality": 7914,
+          "stopping_criterion": 0.00017453432213952554,
+          "relative_patch_residual": 0.013019855268407649
+        },
+        {
+          "iteration": 43,
+          "mu": 0.547890268212752,
+          "rank": 98,
+          "cardinality": 8702,
+          "stopping_criterion": 0.0001618947705374349,
+          "relative_patch_residual": 0.012105301205945674
+        },
+        {
+          "iteration": 44,
+          "mu": 0.4931012413914768,
+          "rank": 105,
+          "cardinality": 9593,
+          "stopping_criterion": 0.00014899358037424306,
+          "relative_patch_residual": 0.011253314564963451
+        },
+        {
+          "iteration": 45,
+          "mu": 0.44379111725232917,
+          "rank": 112,
+          "cardinality": 10564,
+          "stopping_criterion": 0.00013850840342158143,
+          "relative_patch_residual": 0.01045945463749113
+        },
+        {
+          "iteration": 46,
+          "mu": 0.39941200552709627,
+          "rank": 120,
+          "cardinality": 11475,
+          "stopping_criterion": 0.00012782917238702765,
+          "relative_patch_residual": 0.00972165355639605
+        },
+        {
+          "iteration": 47,
+          "mu": 0.35947080497438666,
+          "rank": 128,
+          "cardinality": 12516,
+          "stopping_criterion": 0.0001201667518421902,
+          "relative_patch_residual": 0.009035490405649143
+        },
+        {
+          "iteration": 48,
+          "mu": 0.323523724476948,
+          "rank": 138,
+          "cardinality": 13705,
+          "stopping_criterion": 0.00011337667060223176,
+          "relative_patch_residual": 0.008394911101181547
+        },
+        {
+          "iteration": 49,
+          "mu": 0.2911713520292532,
+          "rank": 146,
+          "cardinality": 14893,
+          "stopping_criterion": 0.00010651105607891377,
+          "relative_patch_residual": 0.007795714919949482
+        },
+        {
+          "iteration": 50,
+          "mu": 0.2620542168263279,
+          "rank": 155,
+          "cardinality": 16111,
+          "stopping_criterion": 9.640876233196245e-05,
+          "relative_patch_residual": 0.007238352610221882
+        },
+        {
+          "iteration": 51,
+          "mu": 0.2358487951436951,
+          "rank": 166,
+          "cardinality": 17335,
+          "stopping_criterion": 8.953410841308434e-05,
+          "relative_patch_residual": 0.006720653106420866
+        },
+        {
+          "iteration": 52,
+          "mu": 0.21226391562932562,
+          "rank": 178,
+          "cardinality": 18679,
+          "stopping_criterion": 8.537019245347916e-05,
+          "relative_patch_residual": 0.006238268447850535
+        }
+      ],
+      "components": {
+        "background": {
+          "min": -0.4286058773002918,
+          "max": 306.39306287384903
+        },
+        "target": {
+          "min": -123.3519702477045,
+          "max": 199.56564169076492,
+          "nonzero": 1365
+        }
+      },
+      "evaluation": {
+        "version": "scrg-bsf-v1.1",
+        "status": "evaluated",
+        "values": {
+          "scr_in": 26.276747493119753,
+          "scr_out": 34.888947901618586,
+          "scrg": 1.3277498636676337,
+          "bsf_local": 1.3636462208090123,
+          "bsf_global": 46.85474280355643
+        },
+        "settings": {
+          "roi": "输入图像/ichoose_less/SIRST/Misc_1.weaklight.json",
+          "roi_index": 0,
+          "inner_scale": 1.5,
+          "outer_scale": 4.0
+        }
+      },
+      "numpy_version": "2.4.2",
+      "opencv_version": "4.13.0"
+    },
+    {
+      "sample_id": "002",
+      "input_shape": [
+        240,
+        320
+      ],
+      "input_dtype": "uint8",
+      "input_sha256": "75cba9db7dd55debc6b114a2e7870b064b836a7a9e9913ee93e90cb4da883b37",
+      "patch_matrix_shape": [
+        2500,
+        560
+      ],
+      "covered_shape": [
+        240,
+        320
+      ],
+      "input_scale_transform": {
+        "offset": 75.0,
+        "scale": 166.0
+      },
+      "step_size": 0.5,
+      "mu_floor": 0.07057347915672854,
+      "apg_seconds": 8.436164799997641,
+      "stop_reason": "rank_limit",
+      "apg_trace": [
+        {
+          "iteration": 1,
+          "mu": 37.606767447035004,
+          "rank": 1,
+          "cardinality": 0,
+          "stopping_criterion": 0.7071067811865476,
+          "relative_patch_residual": 0.5491255788448572
+        },
+        {
+          "iteration": 2,
+          "mu": 33.8460907023315,
+          "rank": 2,
+          "cardinality": 0,
+          "stopping_criterion": 0.2384184840681828,
+          "relative_patch_residual": 0.3255288776782941
+        },
+        {
+          "iteration": 3,
+          "mu": 30.46148163209835,
+          "rank": 2,
+          "cardinality": 0,
+          "stopping_criterion": 0.07318671238547016,
+          "relative_patch_residual": 0.18945358240306592
+        },
+        {
+          "iteration": 4,
+          "mu": 27.415333468888516,
+          "rank": 3,
+          "cardinality": 0,
+          "stopping_criterion": 0.011163061751369744,
+          "relative_patch_residual": 0.13021820027715367
+        },
+        {
+          "iteration": 5,
+          "mu": 24.673800121999665,
+          "rank": 3,
+          "cardinality": 0,
+          "stopping_criterion": 0.009252864388252303,
+          "relative_patch_residual": 0.11023395629955879
+        },
+        {
+          "iteration": 6,
+          "mu": 22.206420109799698,
+          "rank": 3,
+          "cardinality": 0,
+          "stopping_criterion": 0.009518018257216015,
+          "relative_patch_residual": 0.10222055400508841
+        },
+        {
+          "iteration": 7,
+          "mu": 19.98577809881973,
+          "rank": 3,
+          "cardinality": 0,
+          "stopping_criterion": 0.004637766453539486,
+          "relative_patch_residual": 0.09780688746430119
+        },
+        {
+          "iteration": 8,
+          "mu": 17.987200288937757,
+          "rank": 3,
+          "cardinality": 0,
+          "stopping_criterion": 0.001043935126360731,
+          "relative_patch_residual": 0.09430204144258247
+        },
+        {
+          "iteration": 9,
+          "mu": 16.18848026004398,
+          "rank": 3,
+          "cardinality": 0,
+          "stopping_criterion": 0.0018513526676546793,
+          "relative_patch_residual": 0.09057164309383493
+        },
+        {
+          "iteration": 10,
+          "mu": 14.569632234039583,
+          "rank": 3,
+          "cardinality": 0,
+          "stopping_criterion": 0.0018335422218426194,
+          "relative_patch_residual": 0.08666576008177299
+        },
+        {
+          "iteration": 11,
+          "mu": 13.112669010635624,
+          "rank": 4,
+          "cardinality": 0,
+          "stopping_criterion": 0.0013779186403963008,
+          "relative_patch_residual": 0.0826876802408229
+        },
+        {
+          "iteration": 12,
+          "mu": 11.801402109572063,
+          "rank": 4,
+          "cardinality": 2,
+          "stopping_criterion": 0.001207141135828903,
+          "relative_patch_residual": 0.07885554943097396
+        },
+        {
+          "iteration": 13,
+          "mu": 10.621261898614858,
+          "rank": 5,
+          "cardinality": 31,
+          "stopping_criterion": 0.000829662698248845,
+          "relative_patch_residual": 0.07545401631128289
+        },
+        {
+          "iteration": 14,
+          "mu": 9.559135708753372,
+          "rank": 6,
+          "cardinality": 68,
+          "stopping_criterion": 0.0009450780658661049,
+          "relative_patch_residual": 0.07225140826049022
+        },
+        {
+          "iteration": 15,
+          "mu": 8.603222137878035,
+          "rank": 7,
+          "cardinality": 172,
+          "stopping_criterion": 0.001141914140969401,
+          "relative_patch_residual": 0.06895600917323359
+        },
+        {
+          "iteration": 16,
+          "mu": 7.742899924090231,
+          "rank": 7,
+          "cardinality": 314,
+          "stopping_criterion": 0.0011448558235316467,
+          "relative_patch_residual": 0.06548102582246262
+        },
+        {
+          "iteration": 17,
+          "mu": 6.9686099316812085,
+          "rank": 7,
+          "cardinality": 443,
+          "stopping_criterion": 0.0008675981067302254,
+          "relative_patch_residual": 0.062101956815406985
+        },
+        {
+          "iteration": 18,
+          "mu": 6.271748938513087,
+          "rank": 8,
+          "cardinality": 526,
+          "stopping_criterion": 0.0007442287581613064,
+          "relative_patch_residual": 0.05891726104371588
+        },
+        {
+          "iteration": 19,
+          "mu": 5.644574044661779,
+          "rank": 10,
+          "cardinality": 637,
+          "stopping_criterion": 0.0007540438094133887,
+          "relative_patch_residual": 0.05589144273439429
+        },
+        {
+          "iteration": 20,
+          "mu": 5.080116640195601,
+          "rank": 11,
+          "cardinality": 799,
+          "stopping_criterion": 0.0007979330460309964,
+          "relative_patch_residual": 0.052919691564305704
+        },
+        {
+          "iteration": 21,
+          "mu": 4.572104976176041,
+          "rank": 13,
+          "cardinality": 916,
+          "stopping_criterion": 0.0006711015728428582,
+          "relative_patch_residual": 0.05007734918215824
+        },
+        {
+          "iteration": 22,
+          "mu": 4.114894478558437,
+          "rank": 13,
+          "cardinality": 1036,
+          "stopping_criterion": 0.0006120508997248107,
+          "relative_patch_residual": 0.04736175817815824
+        },
+        {
+          "iteration": 23,
+          "mu": 3.7034050307025934,
+          "rank": 16,
+          "cardinality": 1173,
+          "stopping_criterion": 0.0005621700491437587,
+          "relative_patch_residual": 0.04478790733135619
+        },
+        {
+          "iteration": 24,
+          "mu": 3.333064527632334,
+          "rank": 17,
+          "cardinality": 1229,
+          "stopping_criterion": 0.0005604378171149964,
+          "relative_patch_residual": 0.04233920261998832
+        },
+        {
+          "iteration": 25,
+          "mu": 2.9997580748691006,
+          "rank": 19,
+          "cardinality": 1291,
+          "stopping_criterion": 0.0004671425771396228,
+          "relative_patch_residual": 0.040067708531656844
+        },
+        {
+          "iteration": 26,
+          "mu": 2.6997822673821905,
+          "rank": 20,
+          "cardinality": 1336,
+          "stopping_criterion": 0.0004294122382862893,
+          "relative_patch_residual": 0.037958416234900566
+        },
+        {
+          "iteration": 27,
+          "mu": 2.4298040406439716,
+          "rank": 24,
+          "cardinality": 1401,
+          "stopping_criterion": 0.00040051090238049734,
+          "relative_patch_residual": 0.0359941314262911
+        },
+        {
+          "iteration": 28,
+          "mu": 2.1868236365795743,
+          "rank": 25,
+          "cardinality": 1453,
+          "stopping_criterion": 0.000425195573690367,
+          "relative_patch_residual": 0.034134579524157584
+        },
+        {
+          "iteration": 29,
+          "mu": 1.968141272921617,
+          "rank": 28,
+          "cardinality": 1489,
+          "stopping_criterion": 0.00034276294881292806,
+          "relative_patch_residual": 0.03241928628989712
+        },
+        {
+          "iteration": 30,
+          "mu": 1.7713271456294553,
+          "rank": 31,
+          "cardinality": 1560,
+          "stopping_criterion": 0.0003265065695053925,
+          "relative_patch_residual": 0.03083003156937376
+        },
+        {
+          "iteration": 31,
+          "mu": 1.5941944310665097,
+          "rank": 36,
+          "cardinality": 1597,
+          "stopping_criterion": 0.0003539836218297194,
+          "relative_patch_residual": 0.02932749080383467
+        },
+        {
+          "iteration": 32,
+          "mu": 1.4347749879598588,
+          "rank": 41,
+          "cardinality": 1668,
+          "stopping_criterion": 0.00035231464436536136,
+          "relative_patch_residual": 0.027888440792321202
+        },
+        {
+          "iteration": 33,
+          "mu": 1.2912974891638729,
+          "rank": 47,
+          "cardinality": 1754,
+          "stopping_criterion": 0.0003415222769541991,
+          "relative_patch_residual": 0.02648922871820275
+        },
+        {
+          "iteration": 34,
+          "mu": 1.1621677402474857,
+          "rank": 53,
+          "cardinality": 1856,
+          "stopping_criterion": 0.0003429750201129873,
+          "relative_patch_residual": 0.02512370245674415
+        },
+        {
+          "iteration": 35,
+          "mu": 1.045950966222737,
+          "rank": 59,
+          "cardinality": 1951,
+          "stopping_criterion": 0.0003165761007893762,
+          "relative_patch_residual": 0.023807433612571764
+        },
+        {
+          "iteration": 36,
+          "mu": 0.9413558696004634,
+          "rank": 66,
+          "cardinality": 2055,
+          "stopping_criterion": 0.0003005118729855058,
+          "relative_patch_residual": 0.02254695744213286
+        },
+        {
+          "iteration": 37,
+          "mu": 0.847220282640417,
+          "rank": 73,
+          "cardinality": 2189,
+          "stopping_criterion": 0.0002869623747674342,
+          "relative_patch_residual": 0.02134625309260346
+        },
+        {
+          "iteration": 38,
+          "mu": 0.7624982543763753,
+          "rank": 84,
+          "cardinality": 2378,
+          "stopping_criterion": 0.00027483933589689957,
+          "relative_patch_residual": 0.020195444324565173
+        },
+        {
+          "iteration": 39,
+          "mu": 0.6862484289387378,
+          "rank": 98,
+          "cardinality": 2643,
+          "stopping_criterion": 0.0002803458351281249,
+          "relative_patch_residual": 0.019066912733941562
+        },
+        {
+          "iteration": 40,
+          "mu": 0.6176235860448641,
+          "rank": 108,
+          "cardinality": 3006,
+          "stopping_criterion": 0.00027056925634896513,
+          "relative_patch_residual": 0.01795517440042483
+        },
+        {
+          "iteration": 41,
+          "mu": 0.5558612274403777,
+          "rank": 120,
+          "cardinality": 3367,
+          "stopping_criterion": 0.0002418217285970748,
+          "relative_patch_residual": 0.01687431503873639
+        },
+        {
+          "iteration": 42,
+          "mu": 0.50027510469634,
+          "rank": 133,
+          "cardinality": 3878,
+          "stopping_criterion": 0.00021930548619564813,
+          "relative_patch_residual": 0.015841400234366868
+        },
+        {
+          "iteration": 43,
+          "mu": 0.45024759422670596,
+          "rank": 149,
+          "cardinality": 4503,
+          "stopping_criterion": 0.00021034493490223509,
+          "relative_patch_residual": 0.0148580288628799
+        },
+        {
+          "iteration": 44,
+          "mu": 0.40522283480403537,
+          "rank": 165,
+          "cardinality": 5256,
+          "stopping_criterion": 0.00020369267077045253,
+          "relative_patch_residual": 0.013917712954690227
+        },
+        {
+          "iteration": 45,
+          "mu": 0.3647005513236318,
+          "rank": 182,
+          "cardinality": 6162,
+          "stopping_criterion": 0.000189415030815336,
+          "relative_patch_residual": 0.013016932036616129
+        }
+      ],
+      "components": {
+        "background": {
+          "min": 75.2833501026484,
+          "max": 182.61476856582578
+        },
+        "target": {
+          "min": -6.069664503673236,
+          "max": 76.7337960198742,
+          "nonzero": 294
+        }
+      },
+      "evaluation": {
+        "version": "scrg-bsf-v1.1",
+        "status": "evaluated",
+        "values": {
+          "scr_in": 3.668519320541274,
+          "scr_out": 268.8508041659067,
+          "scrg": 73.28591747098635,
+          "bsf_local": 125.66628183360714,
+          "bsf_global": 124.56379438340198
+        },
+        "settings": {
+          "roi": "输入图像/ichoose_less/SIRST/Misc_5.weaklight.json",
+          "roi_index": 0,
+          "inner_scale": 1.5,
+          "outer_scale": 4.0
+        }
+      },
+      "numpy_version": "2.4.2",
+      "opencv_version": "4.13.0"
+    },
+    {
+      "sample_id": "003",
+      "input_shape": [
+        2048,
+        2448
+      ],
+      "input_dtype": "float32",
+      "input_sha256": "59e8df716cf1202846056d3f56d0f8f8e5e76af0eea84c1cf05d27dcaa416858",
+      "patch_matrix_shape": [
+        2500,
+        48000
+      ],
+      "covered_shape": [
+        2040,
+        2440
+      ],
+      "input_scale_transform": {
+        "offset": -0.002721004653722048,
+        "scale": 0.08374826656654477
+      },
+      "step_size": 0.5,
+      "mu_floor": 0.05539081644465358,
+      "apg_seconds": 200.35415420000209,
+      "stop_reason": "rank_limit",
+      "apg_trace": [
+        {
+          "iteration": 1,
+          "mu": 12.889743142246283,
+          "rank": 2,
+          "cardinality": 12959157,
+          "stopping_criterion": 0.6956613039272824,
+          "relative_patch_residual": 0.5130232703963363
+        },
+        {
+          "iteration": 2,
+          "mu": 11.600768828021655,
+          "rank": 1,
+          "cardinality": 814853,
+          "stopping_criterion": 0.23987601921066462,
+          "relative_patch_residual": 0.3035310598829865
+        },
+        {
+          "iteration": 3,
+          "mu": 10.44069194521949,
+          "rank": 2,
+          "cardinality": 146367,
+          "stopping_criterion": 0.07110420919088457,
+          "relative_patch_residual": 0.1936640819928601
+        },
+        {
+          "iteration": 4,
+          "mu": 9.39662275069754,
+          "rank": 22,
+          "cardinality": 127193,
+          "stopping_criterion": 0.007833438705911258,
+          "relative_patch_residual": 0.1700611521251668
+        },
+        {
+          "iteration": 5,
+          "mu": 8.456960475627787,
+          "rank": 551,
+          "cardinality": 125885,
+          "stopping_criterion": 0.011282540086974028,
+          "relative_patch_residual": 0.16866427716503277
+        },
+        {
+          "iteration": 6,
+          "mu": 7.611264428065008,
+          "rank": 1263,
+          "cardinality": 128134,
+          "stopping_criterion": 0.011760174564392269,
+          "relative_patch_residual": 0.16395363648028613
+        }
+      ],
+      "components": {
+        "background": {
+          "min": 0.0,
+          "max": 0.02199159578502332
+        },
+        "target": {
+          "min": -0.0011237047179861318,
+          "max": 0.047359731250567805,
+          "nonzero": 5309
+        }
+      },
+      "evaluation": {
+        "version": "scrg-bsf-v1.1",
+        "status": "evaluated",
+        "values": {
+          "scr_in": 3.4424043554231902,
+          "scr_out": null,
+          "scrg": null,
+          "bsf_local": null,
+          "bsf_global": 5.110256417995781
+        },
+        "settings": {
+          "roi": "输入图像/ichoose_less/多弱光斑_复杂噪声_2448x2048_再提亮/001/D_混合图像.json",
+          "roi_index": 0,
+          "inner_scale": 1.5,
+          "outer_scale": 4.0
+        }
+      },
+      "numpy_version": "2.4.2",
+      "opencv_version": "4.13.0"
+    }
+  ]
+}

@@ -1,6 +1,14 @@
 # 每次实验复制此模板为独立配置，并填写实际使用的值。
 # 相对路径以项目根目录为起点。
-experiment_id: "example"
+experiment_id: "EXP_0001"
+purpose: "实验目的"
+sample_short_name: "样本短名"
+# 首次发布默认 A。明确要求对照版时才选 B，并填写 comparison。
+reader_report:
+  style: "A"
+  summary: ""
+  confirmed: ""
+  # 可选 uncertain、guess 和 comparison。guess 只写一句。
 method:
   directory: "AlgorithmLibrary/<方案目录名>"
   version: null
@@ -12,7 +20,7 @@ inputs:
   # samples 的每项包含 sample_id、source_type、dataset、image、annotations、settings。
   # 多图示例见 输入图像/README.md。
   # 参见 输入图像/README.md。已有数据来源或数据集待核实时，相应字段可填 null。
-  source_type: null  # Synthetic、Real 或 Public
+  source_type: null  # Synthetic、Real、Public 或 ichoose
   dataset: "输入图像/<来源类型>/<数据集名>"
   # 填单张图像的文件路径。合成数据选择 D 文件。
   images: "输入图像/<来源类型>/<数据集名>/<单张图像路径>"
@@ -21,16 +29,23 @@ inputs:
   # 按需记录原始标注编号、其他真值路径、数据或标注版本、生成记录及本次输入设置。
   settings: {}
 output:
-  # 方案目录名与 method.directory 末级目录一致，末级实验目录名与 experiment_id 一致。
-  directory: "输出与评价/<方案目录名>/example"
-  # 按实际输出填写中间结果路径，图像归入评价体系/README.md 规定的五类目录。
+  # 方案目录名与 method.directory 末级目录一致，末级实验目录名以 experiment_id 开头。
+  directory: "输出与评价/<方案目录名>/EXP_0001_实验目的_样本短名"
+  report: "输出与评价/<方案目录名>/EXP_0001_实验目的_样本短名/EXP_0001_数据集或子集短名_1张.md"
+  # 按实际输出填写中间结果路径，图像归入输出与评价/AGENTS.md 规定的样本目录。
   intermediates: []
+  # 归档 TIFF 对应的 PNG 预览路径。
+  previews: []
   # 多图时用 samples 按 sample_id 记录每张图的实际产物路径。
 evaluation:
   # 见评价体系/README.md。按已确认的定义填写评价版本和实际选用的指标及版本。
   # FROC 可选用 froc-v1.0。常规 ROC 具体口径待确认。
   version: null
   metrics: []
+  # 多路实验可指定固定项所用响应，例如 {key: "sum", label: "双路融合"}。
+  report_response: null
+  # 按需增评时填 title、reason、values，values 按样本编号记录实测值。
+  report_columns: []
   # null 表示尚未填写。
   settings:
     # 使用 FROC 时记录实际 k_start、k_stop、k_step。实际应用的工作阈值和虚警预算待确认。

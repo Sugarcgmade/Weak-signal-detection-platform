@@ -48,9 +48,10 @@ def _integer(value: object, name: str, minimum: int) -> int:
     return value
 
 
-def _read_roi(
+def read_roi(
     roi: str | Path | Mapping[str, object], height: int, width: int, roi_index: int | None
 ) -> tuple[int, int, int, int]:
+    """Validate the selected rectangle and return its half-open bounds."""
     roi = load_annotation(roi)
     image_id = roi.get("image_id")
     if not isinstance(image_id, str) or not image_id.strip():
@@ -170,7 +171,7 @@ def evaluate_scrg_bsf(
         raise ValueError("Original and processed image dimensions must match.")
 
     height, width = image_in.shape
-    x, y, right, bottom = _read_roi(roi, height, width, roi_index)
+    x, y, right, bottom = read_roi(roi, height, width, roi_index)
     target = np.s_[y:bottom, x:right]
 
     (inner_x, inner_y), (outer_x, outer_y) = _ring_padding(

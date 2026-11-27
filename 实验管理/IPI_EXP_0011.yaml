@@ -66,28 +66,41 @@
     ]
   },
   "output": {
-    "directory": "输出与评价/IPI/EXP_0011",
+    "directory": "输出与评价/IPI/EXP_0011_验证公开图分解_SIRST测试子集_3张",
+    "report": "输出与评价/IPI/EXP_0011_验证公开图分解_SIRST测试子集_3张/EXP_0011_SIRST测试子集_3张.md",
     "intermediates": [],
     "samples": {
       "001": {
-        "original": "输出与评价/IPI/EXP_0011/原始输入图像/001_Misc_70_原始输入.png",
-        "background_component": "输出与评价/IPI/EXP_0011/分量图/001_Misc_70_背景分量.tif",
-        "target_component": "输出与评价/IPI/EXP_0011/分量图/001_Misc_70_目标分量.tif",
-        "target_response": "输出与评价/IPI/EXP_0011/最终目标响应图/001_Misc_70_最终目标响应.tif"
+        "original": "输出与评价/IPI/EXP_0011_验证公开图分解_SIRST测试子集_3张/样本_001/001_Misc_70_原始输入.png",
+        "background_component": "输出与评价/IPI/EXP_0011_验证公开图分解_SIRST测试子集_3张/样本_001/001_Misc_70_背景分量.tif",
+        "target_component": "输出与评价/IPI/EXP_0011_验证公开图分解_SIRST测试子集_3张/样本_001/001_Misc_70_目标分量.tif",
+        "target_response": "输出与评价/IPI/EXP_0011_验证公开图分解_SIRST测试子集_3张/样本_001/最终目标响应图/001_Misc_70_最终目标响应.tif"
       },
       "002": {
-        "original": "输出与评价/IPI/EXP_0011/原始输入图像/002_Misc_214_原始输入.png",
-        "background_component": "输出与评价/IPI/EXP_0011/分量图/002_Misc_214_背景分量.tif",
-        "target_component": "输出与评价/IPI/EXP_0011/分量图/002_Misc_214_目标分量.tif",
-        "target_response": "输出与评价/IPI/EXP_0011/最终目标响应图/002_Misc_214_最终目标响应.tif"
+        "original": "输出与评价/IPI/EXP_0011_验证公开图分解_SIRST测试子集_3张/样本_002/002_Misc_214_原始输入.png",
+        "background_component": "输出与评价/IPI/EXP_0011_验证公开图分解_SIRST测试子集_3张/样本_002/002_Misc_214_背景分量.tif",
+        "target_component": "输出与评价/IPI/EXP_0011_验证公开图分解_SIRST测试子集_3张/样本_002/002_Misc_214_目标分量.tif",
+        "target_response": "输出与评价/IPI/EXP_0011_验证公开图分解_SIRST测试子集_3张/样本_002/最终目标响应图/002_Misc_214_最终目标响应.tif"
       },
       "003": {
-        "original": "输出与评价/IPI/EXP_0011/原始输入图像/003_Misc_96_原始输入.png",
-        "background_component": "输出与评价/IPI/EXP_0011/分量图/003_Misc_96_背景分量.tif",
-        "target_component": "输出与评价/IPI/EXP_0011/分量图/003_Misc_96_目标分量.tif",
-        "target_response": "输出与评价/IPI/EXP_0011/最终目标响应图/003_Misc_96_最终目标响应.tif"
+        "original": "输出与评价/IPI/EXP_0011_验证公开图分解_SIRST测试子集_3张/样本_003/003_Misc_96_原始输入.png",
+        "background_component": "输出与评价/IPI/EXP_0011_验证公开图分解_SIRST测试子集_3张/样本_003/003_Misc_96_背景分量.tif",
+        "target_component": "输出与评价/IPI/EXP_0011_验证公开图分解_SIRST测试子集_3张/样本_003/003_Misc_96_目标分量.tif",
+        "target_response": "输出与评价/IPI/EXP_0011_验证公开图分解_SIRST测试子集_3张/样本_003/最终目标响应图/003_Misc_96_最终目标响应.tif"
       }
-    }
+    },
+    "previews": [
+      "输出与评价/IPI/EXP_0011_验证公开图分解_SIRST测试子集_3张/样本_001/001_Misc_70_目标分量_预览.png",
+      "输出与评价/IPI/EXP_0011_验证公开图分解_SIRST测试子集_3张/样本_001/001_Misc_70_背景分量_预览.png",
+      "输出与评价/IPI/EXP_0011_验证公开图分解_SIRST测试子集_3张/样本_002/002_Misc_214_目标分量_预览.png",
+      "输出与评价/IPI/EXP_0011_验证公开图分解_SIRST测试子集_3张/样本_002/002_Misc_214_背景分量_预览.png",
+      "输出与评价/IPI/EXP_0011_验证公开图分解_SIRST测试子集_3张/样本_003/003_Misc_96_目标分量_预览.png",
+      "输出与评价/IPI/EXP_0011_验证公开图分解_SIRST测试子集_3张/样本_003/003_Misc_96_背景分量_预览.png",
+      "输出与评价/IPI/EXP_0011_验证公开图分解_SIRST测试子集_3张/样本_001/最终目标响应图/001_Misc_70_最终目标响应_预览.png",
+      "输出与评价/IPI/EXP_0011_验证公开图分解_SIRST测试子集_3张/样本_002/最终目标响应图/002_Misc_214_最终目标响应_预览.png",
+      "输出与评价/IPI/EXP_0011_验证公开图分解_SIRST测试子集_3张/样本_003/最终目标响应图/003_Misc_96_最终目标响应_预览.png"
+    ],
+    "numerical_record": "输出与评价/IPI/EXP_0011_验证公开图分解_SIRST测试子集_3张/run.json"
   },
   "evaluation": {
     "version": "scrg-bsf-v1.1",
@@ -128,5 +141,15 @@
       },
       "runtime": null
     }
-  }
+  },
+  "purpose": "验证公开图分解",
+  "sample_short_name": "SIRST测试子集_3张",
+  "reader_report": {
+    "style": "A",
+    "title": "EXP_0011 · 验证公开图分解 · SIRST测试子集_3张",
+    "summary": "三张 SIRST 图像的目标区分度均提高。",
+    "confirmed": "按样本 001 至 003 的顺序，所选框的 SCRG 分别为 7.27、15.07、29.12。SCRG 大于 1 表示该框相对邻近背景更容易区分。",
+    "comparison": "使用同一矩形框和背景环，比较原图与目标响应。"
+  },
+  "previous_report_markdown": "# IPI EXP_0011 多图实验报告\n\n**摘要**　本次实验用于验证公开图分解，共处理 3 个输入。\n\n**目录**　[逐样本图像总览](#section-1) · [方案与批次](#section-2) · [输入清单与逐图设置](#section-3) · [逐图结果与评价覆盖](#section-4) · [图像索引](#section-5)\n\n<a id=\"section-1\"></a>\n\n## 逐样本图像总览\n\n| 样本 | 输入 | 分量 | 最终响应 | 定位 |\n| --- | --- | --- | --- | --- |\n| 001 · Misc_70 | <a href=\"%E6%A0%B7%E6%9C%AC_001/001_Misc_70_%E5%8E%9F%E5%A7%8B%E8%BE%93%E5%85%A5.png\"><img src=\"%E6%A0%B7%E6%9C%AC_001/001_Misc_70_%E5%8E%9F%E5%A7%8B%E8%BE%93%E5%85%A5.png\" width=\"115\" alt=\"001_Misc_70_原始输入\" title=\"001_Misc_70_原始输入\"></a> | <a href=\"%E6%A0%B7%E6%9C%AC_001/001_Misc_70_%E7%9B%AE%E6%A0%87%E5%88%86%E9%87%8F_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_001/001_Misc_70_%E7%9B%AE%E6%A0%87%E5%88%86%E9%87%8F_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"001_Misc_70_目标分量\" title=\"001_Misc_70_目标分量\"></a> <a href=\"%E6%A0%B7%E6%9C%AC_001/001_Misc_70_%E8%83%8C%E6%99%AF%E5%88%86%E9%87%8F_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_001/001_Misc_70_%E8%83%8C%E6%99%AF%E5%88%86%E9%87%8F_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"001_Misc_70_背景分量\" title=\"001_Misc_70_背景分量\"></a> | <a href=\"%E6%A0%B7%E6%9C%AC_001/%E6%9C%80%E7%BB%88%E7%9B%AE%E6%A0%87%E5%93%8D%E5%BA%94%E5%9B%BE/001_Misc_70_%E6%9C%80%E7%BB%88%E7%9B%AE%E6%A0%87%E5%93%8D%E5%BA%94_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_001/%E6%9C%80%E7%BB%88%E7%9B%AE%E6%A0%87%E5%93%8D%E5%BA%94%E5%9B%BE/001_Misc_70_%E6%9C%80%E7%BB%88%E7%9B%AE%E6%A0%87%E5%93%8D%E5%BA%94_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"001_Misc_70_最终目标响应\" title=\"001_Misc_70_最终目标响应\"></a> | — |\n| 002 · Misc_214 | <a href=\"%E6%A0%B7%E6%9C%AC_002/002_Misc_214_%E5%8E%9F%E5%A7%8B%E8%BE%93%E5%85%A5.png\"><img src=\"%E6%A0%B7%E6%9C%AC_002/002_Misc_214_%E5%8E%9F%E5%A7%8B%E8%BE%93%E5%85%A5.png\" width=\"115\" alt=\"002_Misc_214_原始输入\" title=\"002_Misc_214_原始输入\"></a> | <a href=\"%E6%A0%B7%E6%9C%AC_002/002_Misc_214_%E7%9B%AE%E6%A0%87%E5%88%86%E9%87%8F_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_002/002_Misc_214_%E7%9B%AE%E6%A0%87%E5%88%86%E9%87%8F_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"002_Misc_214_目标分量\" title=\"002_Misc_214_目标分量\"></a> <a href=\"%E6%A0%B7%E6%9C%AC_002/002_Misc_214_%E8%83%8C%E6%99%AF%E5%88%86%E9%87%8F_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_002/002_Misc_214_%E8%83%8C%E6%99%AF%E5%88%86%E9%87%8F_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"002_Misc_214_背景分量\" title=\"002_Misc_214_背景分量\"></a> | <a href=\"%E6%A0%B7%E6%9C%AC_002/%E6%9C%80%E7%BB%88%E7%9B%AE%E6%A0%87%E5%93%8D%E5%BA%94%E5%9B%BE/002_Misc_214_%E6%9C%80%E7%BB%88%E7%9B%AE%E6%A0%87%E5%93%8D%E5%BA%94_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_002/%E6%9C%80%E7%BB%88%E7%9B%AE%E6%A0%87%E5%93%8D%E5%BA%94%E5%9B%BE/002_Misc_214_%E6%9C%80%E7%BB%88%E7%9B%AE%E6%A0%87%E5%93%8D%E5%BA%94_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"002_Misc_214_最终目标响应\" title=\"002_Misc_214_最终目标响应\"></a> | — |\n| 003 · Misc_96 | <a href=\"%E6%A0%B7%E6%9C%AC_003/003_Misc_96_%E5%8E%9F%E5%A7%8B%E8%BE%93%E5%85%A5.png\"><img src=\"%E6%A0%B7%E6%9C%AC_003/003_Misc_96_%E5%8E%9F%E5%A7%8B%E8%BE%93%E5%85%A5.png\" width=\"115\" alt=\"003_Misc_96_原始输入\" title=\"003_Misc_96_原始输入\"></a> | <a href=\"%E6%A0%B7%E6%9C%AC_003/003_Misc_96_%E7%9B%AE%E6%A0%87%E5%88%86%E9%87%8F_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_003/003_Misc_96_%E7%9B%AE%E6%A0%87%E5%88%86%E9%87%8F_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"003_Misc_96_目标分量\" title=\"003_Misc_96_目标分量\"></a> <a href=\"%E6%A0%B7%E6%9C%AC_003/003_Misc_96_%E8%83%8C%E6%99%AF%E5%88%86%E9%87%8F_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_003/003_Misc_96_%E8%83%8C%E6%99%AF%E5%88%86%E9%87%8F_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"003_Misc_96_背景分量\" title=\"003_Misc_96_背景分量\"></a> | <a href=\"%E6%A0%B7%E6%9C%AC_003/%E6%9C%80%E7%BB%88%E7%9B%AE%E6%A0%87%E5%93%8D%E5%BA%94%E5%9B%BE/003_Misc_96_%E6%9C%80%E7%BB%88%E7%9B%AE%E6%A0%87%E5%93%8D%E5%BA%94_%E9%A2%84%E8%A7%88.png\"><img src=\"%E6%A0%B7%E6%9C%AC_003/%E6%9C%80%E7%BB%88%E7%9B%AE%E6%A0%87%E5%93%8D%E5%BA%94%E5%9B%BE/003_Misc_96_%E6%9C%80%E7%BB%88%E7%9B%AE%E6%A0%87%E5%93%8D%E5%BA%94_%E9%A2%84%E8%A7%88.png\" width=\"115\" alt=\"003_Misc_96_最终目标响应\" title=\"003_Misc_96_最终目标响应\"></a> | — |\n\n<a id=\"section-2\"></a>\n\n## 方案与批次\n\n- IPI v1.0。 [实验配置](<../../../实验管理/IPI_EXP_0011.yaml>) · [数值与迭代记录](run.json)\n- 共处理 3 张图，逐图执行作者 MATLAB 核心对应的分解与重建。\n- 共用 50×50 窗口，横纵步长为 10/10 像素，APG 容差为 1e-06。\n- SCRG 和 BSF 采用 `scrg-bsf-v1.1`，比例背景环内外倍率为 1.5 和 4。ROI 序号从 0 开始。\n\n<a id=\"section-3\"></a>\n\n## 输入清单与逐图设置\n\n| 样本 | 输入路径 | 尺寸及类型 | 标注与逐图设置 |\n| --- | --- | --- | --- |\n| 001 | `输入图像/Public/SIRST/images/Misc_70.png` | 338×251 `uint8` | λ=0.0543928293，`输入图像/Public/SIRST/masks/Misc_70.weaklight.json`，ROI 0 |\n| 002 | `输入图像/Public/SIRST/images/Misc_214.png` | 300×194 `uint8` | λ=0.0577350269，`输入图像/Public/SIRST/masks/Misc_214.weaklight.json`，ROI 0 |\n| 003 | `输入图像/Public/SIRST/images/Misc_96.png` | 291×215 `uint8` | λ=0.0586210382，`输入图像/Public/SIRST/masks/Misc_96.weaklight.json`，ROI 0 |\n\n<a id=\"section-4\"></a>\n\n## 逐图结果与评价覆盖\n\n3/3 张图完成 ROI 评价。\n\n### SCRG 与 BSF\n\n| 样本 | 原图 SCR | 响应图 SCR | SCRG | 局部 BSF | 全局 BSF |\n| --- | --- | --- | --- | --- | --- |\n| 001 | 20.688029 | 150.44505 | 7.2720825 | 9.5529661 | 28.650878 |\n| 002 | 16.811335 | 253.3432 | 15.069785 | 18.337415 | 14.614968 |\n| 003 | 2.9037193 | 84.545104 | 29.116142 | 247.28876 | 508.57911 |\n\n### APG 分解\n\n| 样本 | 停止原因 | 迭代次数 | 最终相对残差 | 左上窗口覆盖区 | APG 耗时（秒） |\n| --- | --- | --- | --- | --- | --- |\n| 001 | 触发作者源码的秩上限 | 37 | 0.0542816 | 330×250 | 7.6 |\n| 002 | 触发作者源码的秩上限 | 22 | 0.0229964 | 300×190 | 2.4 |\n| 003 | 触发作者源码的秩上限 | 47 | 0.0218611 | 290×210 | 5.6 |\n\n覆盖区以外按作者代码取零值。APG 耗时仅计 μ 初始化和迭代，完整记录见 [run.json](run.json)。\n\n<a id=\"section-5\"></a>\n\n## 图像索引\n\n| 样本 | 图像产物 |\n| --- | --- |\n| 001 | [原图](<样本_001/001_Misc_70_原始输入.png>) · [背景分量](<样本_001/001_Misc_70_背景分量.tif>)（[PNG](<样本_001/001_Misc_70_背景分量_预览.png>)） · [目标分量](<样本_001/001_Misc_70_目标分量.tif>)（[PNG](<样本_001/001_Misc_70_目标分量_预览.png>)） · [最终目标响应](<样本_001/最终目标响应图/001_Misc_70_最终目标响应.tif>)（[PNG](<样本_001/最终目标响应图/001_Misc_70_最终目标响应_预览.png>)） |\n| 002 | [原图](<样本_002/002_Misc_214_原始输入.png>) · [背景分量](<样本_002/002_Misc_214_背景分量.tif>)（[PNG](<样本_002/002_Misc_214_背景分量_预览.png>)） · [目标分量](<样本_002/002_Misc_214_目标分量.tif>)（[PNG](<样本_002/002_Misc_214_目标分量_预览.png>)） · [最终目标响应](<样本_002/最终目标响应图/002_Misc_214_最终目标响应.tif>)（[PNG](<样本_002/最终目标响应图/002_Misc_214_最终目标响应_预览.png>)） |\n| 003 | [原图](<样本_003/003_Misc_96_原始输入.png>) · [背景分量](<样本_003/003_Misc_96_背景分量.tif>)（[PNG](<样本_003/003_Misc_96_背景分量_预览.png>)） · [目标分量](<样本_003/003_Misc_96_目标分量.tif>)（[PNG](<样本_003/003_Misc_96_目标分量_预览.png>)） · [最终目标响应](<样本_003/最终目标响应图/003_Misc_96_最终目标响应.tif>)（[PNG](<样本_003/最终目标响应图/003_Misc_96_最终目标响应_预览.png>)） |\n\n原图按原始字节归档。背景和目标分量均通过 float64 TIFF 逐像素往返检查。每张图的最终目标响应与目标分量 `T` 字节一致。\n\n- 新增 PNG 预览保留 8 位图像像素，其他类型按各图最小值到最大值线性映射为 8 位。\n\n采用模板 [BATCH_EXPERIMENT_REPORT.template.md](../../报告模板/BATCH_EXPERIMENT_REPORT.template.md)。\n"
 }

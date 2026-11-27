@@ -1,0 +1,96 @@
+{
+  "dataset_name": "单高斯光斑",
+  "image_id": "001",
+  "image": {
+    "width": 128,
+    "height": 128,
+    "format": "TIFF",
+    "dtype": "float32",
+    "channels": 1
+  },
+  "files": {
+    "D": "D_混合图像.tif",
+    "B": "B_背景真值.tif",
+    "T": "T_光斑真值.tif",
+    "N": "N_噪声真值.tif"
+  },
+  "sources": {
+    "background": "procedural",
+    "target": "procedural"
+  },
+  "coordinate_system": {
+    "origin": "top-left",
+    "x_direction": "right",
+    "y_direction": "down"
+  },
+  "noise": {
+    "enabled": false,
+    "background_contains_noise": false,
+    "definition": "N = float32(D - clean), where clean = float32(B + T)",
+    "steps_after_clean": [],
+    "seed_derivation": "numpy.random.default_rng(SeedSequence([config.experiment.seed, stream_id]))"
+  },
+  "postprocessing": [],
+  "generator": {
+    "name": "Weak-Light-Scene-Generator",
+    "version": "sha256:30f3548129e573066a70f1c5adac14a3c22c892dc975524b55c14f59f9c40ff6",
+    "python": "3.13.12",
+    "numpy": "2.4.2"
+  },
+  "config": {
+    "experiment": {
+      "name": "单高斯目标_阶段1",
+      "seed": 42
+    },
+    "image": {
+      "height": 128,
+      "width": 128,
+      "num_frames": 1
+    },
+    "background": {
+      "type": "black"
+    },
+    "noise": {
+      "gaussian": {
+        "enabled": false,
+        "mean": 0.0,
+        "sigma": 0.0
+      },
+      "poisson": {
+        "enabled": false,
+        "photon_scale": 1.0
+      },
+      "dark_current": {
+        "enabled": false,
+        "level": 0.0,
+        "photon_scale": 1.0
+      },
+      "prnu": {
+        "enabled": false,
+        "relative_sigma": 0.0
+      },
+      "hot_pixels": {
+        "enabled": false,
+        "fraction": 0.0,
+        "intensity": 0.0
+      }
+    },
+    "targets": {
+      "count": 1,
+      "items": [
+        {
+          "position": [
+            64.0,
+            64.0
+          ],
+          "intensity": 0.05,
+          "kernel": {
+            "type": "gaussian",
+            "sigma_x": 2.0,
+            "sigma_y": 2.0
+          }
+        }
+      ]
+    }
+  }
+}
