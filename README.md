@@ -10,6 +10,7 @@
 | --- | --- |
 | [IPI 论文复现](<AlgorithmLibrary/IPI/README.md>) | 复现单幅图像的低秩背景与稀疏目标分解，提供对照基线。 |
 | [PCA 双路低秩稀疏分解](<AlgorithmLibrary/PCA双路LRSD_组合实验/README.md>) | 比较原版 IPI、仅 PC、仅 OC 与块矩阵域双路融合。 |
+| [传感器噪声秩结构预研](<AlgorithmLibrary/传感器噪声秩结构预研/README.md>) | 用带真值的弱光图与标定帧，检验热像素和像元增益差异的低秩结构能否改善图像恢复和光斑测光。 |
 | [图像块矩阵 PCA](<AlgorithmLibrary/对matchMatrix的PCA/README.md>) | 观察目标在主成分 PC 和正交补 OC 中的分布。 |
 | [平台直通验证](<AlgorithmLibrary/联调验证_组合实验/README.md>) | 用合成样本检查读写、数值精度和归档。 |
 

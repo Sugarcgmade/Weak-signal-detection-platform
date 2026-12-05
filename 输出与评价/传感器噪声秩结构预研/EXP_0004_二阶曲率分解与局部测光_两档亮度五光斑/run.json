@@ -1,0 +1,321 @@
+{
+  "samples": [
+    {
+      "sample_id": "001",
+      "level": "提亮",
+      "spot": 1,
+      "crop_xyxy": [
+        375,
+        348,
+        440,
+        413
+      ],
+      "original_rmse": 0.003775554004156768,
+      "smooth_rmse": 0.0021544082835589246,
+      "retained_fraction": 1.0102956254938287,
+      "input_solve": {
+        "iterations": 2700,
+        "primal": 0.020489730788757748,
+        "gap": 1.6388718251285697e-07
+      },
+      "removed_solve": {
+        "iterations": 2550,
+        "primal": 0.0203817933656032,
+        "gap": 1.9441428905121738e-07
+      },
+      "saved_identity_max": 1.862645149230957e-09,
+      "true_flux": 0.3257203396632376,
+      "original_fit": 0.29068587713320826,
+      "curvature_fit": 0.2948555842361753,
+      "original_fit_rel_error": 0.10755994718122752,
+      "curvature_fit_rel_error": 0.09475845278490558
+    },
+    {
+      "sample_id": "002",
+      "level": "提亮",
+      "spot": 2,
+      "crop_xyxy": [
+        1787,
+        474,
+        1852,
+        539
+      ],
+      "original_rmse": 0.0036475926605794334,
+      "smooth_rmse": 0.002115032545727746,
+      "retained_fraction": 0.9818186815282988,
+      "input_solve": {
+        "iterations": 2650,
+        "primal": 0.018933592615019812,
+        "gap": 1.8696553029124569e-07
+      },
+      "removed_solve": {
+        "iterations": 3050,
+        "primal": 0.0187032560308739,
+        "gap": 1.3683785522961359e-07
+      },
+      "saved_identity_max": 9.313225746154785e-10,
+      "true_flux": 0.48518753109846013,
+      "original_fit": 0.49257221246050126,
+      "curvature_fit": 0.5133196481417983,
+      "original_fit_rel_error": 0.015220262040374966,
+      "curvature_fit_rel_error": 0.057981945619351105
+    },
+    {
+      "sample_id": "003",
+      "level": "提亮",
+      "spot": 3,
+      "crop_xyxy": [
+        1126,
+        981,
+        1191,
+        1046
+      ],
+      "original_rmse": 0.003685251148879597,
+      "smooth_rmse": 0.002101781453954422,
+      "retained_fraction": 0.980117687990046,
+      "input_solve": {
+        "iterations": 2500,
+        "primal": 0.01973233282290401,
+        "gap": 1.8903161701807995e-07
+      },
+      "removed_solve": {
+        "iterations": 2800,
+        "primal": 0.019434935760467738,
+        "gap": 1.802551766568383e-07
+      },
+      "saved_identity_max": 9.313225746154785e-10,
+      "true_flux": 1.1984547985013916,
+      "original_fit": 1.1700431822607782,
+      "curvature_fit": 1.100576821909113,
+      "original_fit_rel_error": 0.023706873447493115,
+      "curvature_fit_rel_error": 0.08167014451831656
+    },
+    {
+      "sample_id": "004",
+      "level": "提亮",
+      "spot": 4,
+      "crop_xyxy": [
+        607,
+        1514,
+        672,
+        1579
+      ],
+      "original_rmse": 0.0039052054296519626,
+      "smooth_rmse": 0.0021332700463805717,
+      "retained_fraction": 1.0035528970644039,
+      "input_solve": {
+        "iterations": 2350,
+        "primal": 0.02317538140785281,
+        "gap": 2.1889573315449565e-07
+      },
+      "removed_solve": {
+        "iterations": 2350,
+        "primal": 0.02264721862973982,
+        "gap": 2.0895105731864178e-07
+      },
+      "saved_identity_max": 1.862645149230957e-09,
+      "true_flux": 0.8855521415358749,
+      "original_fit": 0.9342491777518093,
+      "curvature_fit": 0.9849357330764102,
+      "original_fit_rel_error": 0.05499059166801379,
+      "curvature_fit_rel_error": 0.11222782587162783
+    },
+    {
+      "sample_id": "005",
+      "level": "提亮",
+      "spot": 5,
+      "crop_xyxy": [
+        1969,
+        1544,
+        2034,
+        1609
+      ],
+      "original_rmse": 0.004208221168307563,
+      "smooth_rmse": 0.002155928136035691,
+      "retained_fraction": 0.9781219932360299,
+      "input_solve": {
+        "iterations": 1850,
+        "primal": 0.028308965834779404,
+        "gap": 2.6740967818328007e-07
+      },
+      "removed_solve": {
+        "iterations": 2000,
+        "primal": 0.02770558905635851,
+        "gap": 2.2724341099599962e-07
+      },
+      "saved_identity_max": 1.862645149230957e-09,
+      "true_flux": 2.940530791623008,
+      "original_fit": 2.8779488203190886,
+      "curvature_fit": 3.233812546375994,
+      "original_fit_rel_error": 0.021282542417920935,
+      "curvature_fit_rel_error": 0.09973769211616079
+    },
+    {
+      "sample_id": "006",
+      "level": "再提亮",
+      "spot": 1,
+      "crop_xyxy": [
+        375,
+        348,
+        440,
+        413
+      ],
+      "original_rmse": 0.0037392918128516892,
+      "smooth_rmse": 0.0021324212580365364,
+      "retained_fraction": 1.016863821041038,
+      "input_solve": {
+        "iterations": 2900,
+        "primal": 0.02032683441812734,
+        "gap": 1.8370242548448532e-07
+      },
+      "removed_solve": {
+        "iterations": 2850,
+        "primal": 0.020063240947975507,
+        "gap": 1.7577321534921475e-07
+      },
+      "saved_identity_max": 1.862645149230957e-09,
+      "true_flux": 0.6514406793264752,
+      "original_fit": 0.6436648177326134,
+      "curvature_fit": 0.5864919970802105,
+      "original_fit_rel_error": 0.011936407781444114,
+      "curvature_fit_rel_error": 0.09970007140698545
+    },
+    {
+      "sample_id": "007",
+      "level": "再提亮",
+      "spot": 2,
+      "crop_xyxy": [
+        1787,
+        474,
+        1852,
+        539
+      ],
+      "original_rmse": 0.0036566383103736485,
+      "smooth_rmse": 0.002113694243891325,
+      "retained_fraction": 0.9886627191162098,
+      "input_solve": {
+        "iterations": 2900,
+        "primal": 0.01937617061588723,
+        "gap": 1.75048239708063e-07
+      },
+      "removed_solve": {
+        "iterations": 3000,
+        "primal": 0.01888072169565015,
+        "gap": 1.6894624475815613e-07
+      },
+      "saved_identity_max": 9.313225746154785e-10,
+      "true_flux": 0.9703750621969203,
+      "original_fit": 0.9662167965002064,
+      "curvature_fit": 0.9636868172722834,
+      "original_fit_rel_error": 0.00428521492225864,
+      "curvature_fit_rel_error": 0.006892432818187522
+    },
+    {
+      "sample_id": "008",
+      "level": "再提亮",
+      "spot": 3,
+      "crop_xyxy": [
+        1126,
+        981,
+        1191,
+        1046
+      ],
+      "original_rmse": 0.0036985052270815475,
+      "smooth_rmse": 0.0021068774289008884,
+      "retained_fraction": 0.989366045159291,
+      "input_solve": {
+        "iterations": 2600,
+        "primal": 0.02031273624270743,
+        "gap": 1.9672937060389445e-07
+      },
+      "removed_solve": {
+        "iterations": 2700,
+        "primal": 0.019622846430050953,
+        "gap": 1.6957869562923573e-07
+      },
+      "saved_identity_max": 1.862645149230957e-09,
+      "true_flux": 2.396909597002783,
+      "original_fit": 2.3728389028170445,
+      "curvature_fit": 2.34155320594625,
+      "original_fit_rel_error": 0.010042387170479006,
+      "curvature_fit_rel_error": 0.023094901503900478
+    },
+    {
+      "sample_id": "009",
+      "level": "再提亮",
+      "spot": 4,
+      "crop_xyxy": [
+        607,
+        1514,
+        672,
+        1579
+      ],
+      "original_rmse": 0.0039047932100977592,
+      "smooth_rmse": 0.0021391482840534028,
+      "retained_fraction": 0.9992200612883645,
+      "input_solve": {
+        "iterations": 2100,
+        "primal": 0.023685989163424584,
+        "gap": 2.253297416263296e-07
+      },
+      "removed_solve": {
+        "iterations": 2350,
+        "primal": 0.022622284196026028,
+        "gap": 1.9439848098412246e-07
+      },
+      "saved_identity_max": 1.862645149230957e-09,
+      "true_flux": 1.7711042830717498,
+      "original_fit": 1.8316126188821327,
+      "curvature_fit": 1.904496537291005,
+      "original_fit_rel_error": 0.03416418580696945,
+      "curvature_fit_rel_error": 0.07531586676980062
+    },
+    {
+      "sample_id": "010",
+      "level": "再提亮",
+      "spot": 5,
+      "crop_xyxy": [
+        1969,
+        1544,
+        2034,
+        1609
+      ],
+      "original_rmse": 0.0042177277375902,
+      "smooth_rmse": 0.002156556199703311,
+      "retained_fraction": 0.9892655130679283,
+      "input_solve": {
+        "iterations": 1600,
+        "primal": 0.02919812422641726,
+        "gap": 2.859637979451407e-07
+      },
+      "removed_solve": {
+        "iterations": 1900,
+        "primal": 0.027981296643849754,
+        "gap": 2.5457582082622984e-07
+      },
+      "saved_identity_max": 3.725290298461914e-09,
+      "true_flux": 5.881061583246016,
+      "original_fit": 5.831279600050627,
+      "curvature_fit": 6.267336708935643,
+      "original_fit_rel_error": 0.00846479542693579,
+      "curvature_fit_rel_error": 0.06568119041467768
+    }
+  ],
+  "group_medians": {
+    "提亮": {
+      "retained_fraction": 0.9818186815282988,
+      "original_fit_rel_error": 0.023706873447493115,
+      "curvature_fit_rel_error": 0.09475845278490558,
+      "original_rmse": 0.003775554004156768,
+      "smooth_rmse": 0.0021332700463805717
+    },
+    "再提亮": {
+      "retained_fraction": 0.989366045159291,
+      "original_fit_rel_error": 0.010042387170479006,
+      "curvature_fit_rel_error": 0.06568119041467768,
+      "original_rmse": 0.0037392918128516892,
+      "smooth_rmse": 0.0021324212580365364
+    }
+  },
+  "adjoint_defect": 0.0
+}

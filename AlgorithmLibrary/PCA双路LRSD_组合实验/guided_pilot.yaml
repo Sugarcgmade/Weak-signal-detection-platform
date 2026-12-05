@@ -1,0 +1,51 @@
+{
+  "shape": [130, 130],
+  "n_components": 5,
+  "ipi_method": "AlgorithmLibrary/IPI/method.yaml",
+  "guidance": {
+    "smooth_sigma": 1.0,
+    "threshold_sigma": 4.0,
+    "radius_pixels": 4,
+    "max_peaks": 5,
+    "pc_weight": 0.25
+  },
+  "synthetic": {
+    "source_profile": "输入图像/Synthetic/多弱光斑_复杂噪声_2448x2048_提亮/001/metadata.json",
+    "background": [0.006, 0.016],
+    "background_gaussian_peaks": [0.004, 0.003],
+    "background_sigma_fraction": [0.18, 0.42],
+    "texture_edge_amplitude": [0.004, 0.008],
+    "texture_edge_blur_pixels": 0.8,
+    "texture_stripe_amplitude": 0.0015,
+    "texture_stripe_period_pixels": [12, 29],
+    "photon_scale": 2500.0,
+    "dark_current": 0.002,
+    "gaussian_sigma": 0.0015,
+    "prnu_sigma": 0.06,
+    "hot_pixel_fraction": 0.001,
+    "hot_pixel_intensity": 0.04,
+    "target_sigma_range": [1.6, 2.8],
+    "target_low_coordinate": [28, 48],
+    "target_roi_sigma": 2.5,
+    "scenes": [
+      {"seed": 2026112701, "texture": "smooth", "peaks": [0.007, 0.014]},
+      {"seed": 2026112702, "texture": "smooth", "peaks": [0.008, 0.016]},
+      {"seed": 2026112703, "texture": "smooth", "peaks": [0.010, 0.018]},
+      {"seed": 2026112704, "texture": "edge_stripe", "peaks": [0.007, 0.014]},
+      {"seed": 2026112705, "texture": "edge_stripe", "peaks": [0.008, 0.016]},
+      {"seed": 2026112706, "texture": "edge_stripe", "peaks": [0.010, 0.018]}
+    ]
+  },
+  "real": {
+    "image": "输入图像/Real/representative_frame_pwm100.png",
+    "annotation": "输入图像/Real/representative_frame_pwm100.json",
+    "roi_index": 1,
+    "downsample": 2
+  },
+  "evaluation": {
+    "froc_k_ranges": [[0, 8, 0.25], [8, 24, 0.5], [24, 64, 1], [64, 128, 2], [128, 256, 4]],
+    "fppi_budgets": [0.5, 1],
+    "primary_fppi_budget": 1,
+    "fixed_k": 5
+  }
+}

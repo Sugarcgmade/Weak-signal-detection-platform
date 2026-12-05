@@ -1,0 +1,33 @@
+{
+  "base_design": "shape_pilot.yaml",
+  "synthetic": {
+    "first_seed": 2026120110,
+    "conditions": ["nominal", "hot", "cluster", "mismatch"],
+    "weak_geometry": ["near_round", "ellipse"],
+    "scenes_per_cell": 3,
+    "geometry_rng_stream": 9,
+    "angle_range_deg": [0, 180],
+    "near_round_sigma": [1.65, 2.45],
+    "near_round_aspect": [1.0, 1.15],
+    "ellipse_sigmas": [[3.0, 3.95], [1.05, 1.33]],
+    "bright_sigma": [1.6, 2.65],
+    "bright_moffat_alpha": [2.45, 3.35],
+    "moffat_beta": 2.8
+  },
+  "fppi_budget": 1,
+  "supported_threshold": {"k": 7.25, "development_experiments": ["EXP_0004", "EXP_0005"], "radius_pixels": 2},
+  "historical_thresholds": {
+    "raw_circle": {"exp": "EXP_0004", "development_role": "raw_clean", "k": 4.5},
+    "raw_adaptive": {"exp": "EXP_0005", "development_role": "raw_adaptive", "k": 5.25},
+    "ipi_clean": {"exp": "EXP_0004", "development_role": "ipi_clean", "k": 1.0},
+    "legacy_clean": {"exp": "EXP_0004", "development_role": "legacy_clean", "k": 35.0},
+    "circle_full": {"exp": "EXP_0004", "development_role": "dictionary_full", "k": 10.0},
+    "adaptive_full": {"exp": "EXP_0005", "development_role": "adaptive_full", "k": 9.0},
+    "circle_split": {"exp": "EXP_0004", "development_role": "dictionary_split", "k": 4.0},
+    "adaptive_split": {"exp": "EXP_0005", "development_role": "adaptive_split", "k": 3.75},
+    "circle_oc": {"exp": "EXP_0004", "development_role": "dictionary_oc", "k": 11.5},
+    "adaptive_oc": {"exp": "EXP_0005", "development_role": "adaptive_oc", "k": 10.0},
+    "adaptive_pc": {"exp": "EXP_0005", "development_role": "adaptive_pc", "k": 256.0},
+    "raw_coincidence": {"exp": "EXP_0004", "development_role": "raw_coincidence", "k": 4.75}
+  }
+}

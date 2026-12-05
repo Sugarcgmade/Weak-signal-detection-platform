@@ -1,0 +1,28 @@
+{
+  "base_design": "cross_field_pilot.yaml",
+  "bank": {
+    "circular_sigma": 2.0,
+    "ellipse_sigma_xy": [3.4, 1.2],
+    "ellipse_angles": [0, 45, 90, 135],
+    "candidate_patch_radius": 6
+  },
+  "truth": {
+    "development": [
+      {"seed": 2026113101, "condition": "nominal", "angle": 18, "ellipse_sigma": [3.25, 1.1], "bright_scale": 1.9},
+      {"seed": 2026113102, "condition": "hot", "angle": 57, "ellipse_sigma": [3.8, 1.25], "bright_scale": 2.3},
+      {"seed": 2026113103, "condition": "cluster", "angle": 112, "ellipse_sigma": [3.1, 1.05], "bright_scale": 1.7},
+      {"seed": 2026113104, "condition": "mismatch", "angle": 151, "ellipse_sigma": [3.6, 1.3], "bright_scale": 3.1}
+    ],
+    "confirmation": [
+      {"seed": 2026113111, "condition": "nominal", "angle": 23, "ellipse_sigma": [3.15, 1.05], "bright_scale": 1.8},
+      {"seed": 2026113112, "condition": "hot", "angle": 67, "ellipse_sigma": [3.95, 1.22], "bright_scale": 2.65},
+      {"seed": 2026113113, "condition": "cluster", "angle": 111, "ellipse_sigma": [3.4, 1.12], "bright_scale": 2.25},
+      {"seed": 2026113114, "condition": "mismatch", "angle": 157, "ellipse_sigma": [3.62, 1.33], "bright_scale": 2.45},
+      {"seed": 2026113115, "condition": "nominal", "angle": 34, "ellipse_sigma": [3.7, 1.16], "bright_scale": 2.5},
+      {"seed": 2026113116, "condition": "hot", "angle": 79, "ellipse_sigma": [3.2, 1.32], "bright_scale": 1.75},
+      {"seed": 2026113117, "condition": "cluster", "angle": 120, "ellipse_sigma": [3.85, 1.20], "bright_scale": 1.6},
+      {"seed": 2026113118, "condition": "mismatch", "angle": 166, "ellipse_sigma": [3.0, 1.12], "bright_scale": 3.35}
+    ],
+    "moffat_beta": 2.8
+  }
+}

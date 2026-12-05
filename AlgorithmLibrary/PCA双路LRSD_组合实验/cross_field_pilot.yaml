@@ -1,0 +1,59 @@
+{
+  "base_design": "guided_pilot.yaml",
+  "cohorts": {
+    "development": [
+      [2026113001, "nominal"], [2026113002, "hot"],
+      [2026113003, "cluster"], [2026113004, "mismatch"]
+    ],
+    "confirmation": [
+      [2026113011, "nominal"], [2026113012, "hot"],
+      [2026113013, "cluster"], [2026113014, "mismatch"],
+      [2026113015, "nominal"], [2026113016, "hot"],
+      [2026113017, "cluster"], [2026113018, "mismatch"]
+    ]
+  },
+  "synthetic": {
+    "target_peaks": [0.009, 0.017],
+    "target_box_radius": 6,
+    "conditions": {
+      "nominal": {"texture": "smooth", "hot_fraction": 0.0, "hot_intensity": 0.04},
+      "hot": {"texture": "smooth", "hot_fraction": 0.001, "hot_intensity": 0.04},
+      "cluster": {"texture": "edge_stripe", "hot_fraction": 0.0005, "hot_intensity": 0.04},
+      "mismatch": {"texture": "edge_stripe", "hot_fraction": 0.0005, "hot_intensity": 0.03}
+    },
+    "cluster": {"count": 3, "pixel_increment": 0.032, "anchor_dx": 4, "rng_stream": 8},
+    "mismatch": {"ellipse_sigma_xy": [3.6, 1.2], "ellipse_angle_degrees": 30, "moffat_alpha": 2.8, "moffat_beta": 2.5}
+  },
+  "real_crops": [
+    {"roi_index": 2, "downsample": 1},
+    {"roi_index": 1, "downsample": 1},
+    {"roi_index": 1, "downsample": 2}
+  ],
+  "readout": {"gaussian_sigma_inner": 2.0, "gaussian_sigma_outer": 6.0, "radius": 18, "boundary": "reflect_101"},
+  "coincidence_readout_arms": ["raw", "legacy"],
+  "common_bright_pixel_control": {"mad_scale": 1.4826, "sigma_multiplier": 6.0},
+  "dictionary": {
+    "psf_sigma": 2.0,
+    "psf_radius": 6,
+    "psf_candidates": 40,
+    "pulse_candidates": 48,
+    "psf_candidate_spacing": 3,
+    "nuclear_sigma": 1.0,
+    "psf_sigma_penalty": 2.8,
+    "pulse_sigma_penalty": 3.8,
+    "noise_scale_floor": 0.003,
+    "max_iterations": 160,
+    "stopping_tolerance": 0.00001
+  },
+  "graph": {
+    "nuclear_weight": 0.04, "graph_weight": 0.30, "sparse_weight": 0.26,
+    "shuffle_seed": 20261130, "tolerance": 0.0000001, "max_iterations": 1000
+  },
+  "evaluation_plan": {
+    "selection_budget_fppi": 1,
+    "selection_order": ["largest_tp", "smallest_fp", "largest_k"],
+    "confirmation_order": ["confirm_fppi_at_most_1", "largest_tp", "smallest_fp"],
+    "report_ties": true,
+    "confirm_retrospective_budgets_fppi": [0.5, 1]
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "method_name": "传感器噪声秩结构预研",
+  "method_version": "1.0",
+  "parameters": {
+    "image_size": 128,
+    "gallery": {
+      "dark_offset": 0.002,
+      "permutation_repeats": 96,
+      "permutation_seed": 81370,
+      "oracle_gamma": [0.0, 0.5, 1.0, 1.5]
+    },
+    "simulation": {
+      "seeds": [82101, 82102, 82103, 82104, 82105, 82106, 82107, 82108, 82109, 82110, 82111, 82112],
+      "background_level": 0.01,
+      "background_mode_amplitudes": [0.003, 0.0015],
+      "read_sigma": 0.005,
+      "photo_scale": 1000.0,
+      "dark_level": 0.002,
+      "dark_scale": 1000.0,
+      "prnu_sigma": 0.01,
+      "hot_count": 9,
+      "hot_amplitude": 0.2,
+      "target_peak": 0.018,
+      "target_sigma": 1.2,
+      "target_margin": 24,
+      "separate_axis_distance": 12
+    },
+    "candidate": {
+      "median_window": 5,
+      "mad_scale": 1.4826,
+      "relative_threshold": 7.0,
+      "absolute_threshold": 0.04,
+      "neighbor_fraction": 0.5
+    },
+    "carrier": {
+      "extra_rows_and_columns": 5,
+      "amplitude_factor": 1.0
+    },
+    "pcp": {
+      "lambda_factor": 1.0,
+      "initial_penalty": 15.0,
+      "min_penalty": 2.0,
+      "max_penalty": 240.0,
+      "penalty_residual_ratio": 5.0,
+      "check_interval": 10,
+      "fit_tolerance": 0.00001,
+      "relative_duality_gap_tolerance": 0.0001,
+      "max_iterations": 800
+    },
+    "evaluation": {
+      "roi_half_width": 2,
+      "inner_scale": 1.5,
+      "outer_scale": 4.0,
+      "bootstrap_seed": 81402,
+      "bootstrap_repeats": 2000
+    },
+    "preview": {
+      "original": [0.0, 0.05],
+      "hot_truth": [0.0, 0.22],
+      "target_truth": [0.0, 0.02],
+      "background_truth": [0.0, 0.05],
+      "noise_truth": [-0.035, 0.035],
+      "addition": [-0.22, 0.22],
+      "low_rank_hot_delta": [-0.22, 0.22],
+      "response": [-0.035, 0.035]
+    }
+  }
+}

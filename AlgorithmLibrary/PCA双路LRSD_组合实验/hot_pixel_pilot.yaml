@@ -1,0 +1,10 @@
+{
+  "base_design": "guided_pilot.yaml",
+  "scene_seeds": [2026112801, 2026112802, 2026112803, 2026112804, 2026112805, 2026112806],
+  "bright_pixel_correction": {
+    "kernel_size": 3,
+    "boundary": "numpy.pad reflect",
+    "mad_scale": 1.4826,
+    "sigma_multiplier": 6.0
+  }
+}

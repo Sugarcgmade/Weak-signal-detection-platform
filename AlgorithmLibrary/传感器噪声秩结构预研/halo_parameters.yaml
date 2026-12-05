@@ -1,0 +1,82 @@
+{
+  "method_name": "单帧坏点校正的光晕与同伴幅值",
+  "method_version": "1.0",
+  "parameters": {
+    "image_size": 128,
+    "simulation": {
+      "seed_start": 83201,
+      "seed_count": 32,
+      "background_level": 0.01,
+      "background_mode_amplitudes": [0.003, 0.0015],
+      "read_sigma": 0.005,
+      "photo_scale": 1000.0,
+      "dark_level": 0.002,
+      "dark_scale": 1000.0,
+      "prnu_sigma": 0.01,
+      "target_peak": 0.018,
+      "target_margin": 24,
+      "equal_hot_amplitude": 0.2,
+      "rare_hot_amplitude": 0.09,
+      "mixed_hot_amplitudes": [0.08, 0.11, 0.14, 0.17, 0.2, 0.23, 0.26, 0.29, 0.32]
+    },
+    "conditions": {
+      "center_equal": {"name": "光斑居中·等幅坏点", "population": "equal", "target_sigma": 1.2, "offset_px": 0.0},
+      "offset_equal": {"name": "偏心0.75像素·等幅坏点", "population": "equal", "target_sigma": 1.2, "offset_px": 0.75},
+      "center_mixed": {"name": "光斑居中·异幅坏点", "population": "mixed", "target_sigma": 1.2, "offset_px": 0.0},
+      "rare_outlier": {"name": "光斑居中·单个异幅坏点", "population": "rare", "target_sigma": 1.2, "offset_px": 0.0},
+      "narrow_mixed": {"name": "窄光斑·异幅坏点", "population": "mixed", "target_sigma": 0.65, "offset_px": 0.0},
+      "blank_equal": {"name": "无光斑·等幅坏点", "population": "equal", "target_sigma": null, "offset_px": 0.0},
+      "blank_mixed": {"name": "无光斑·异幅坏点", "population": "mixed", "target_sigma": null, "offset_px": 0.0},
+      "no_hot": {"name": "有光斑·无坏点", "population": "none", "target_sigma": 1.2, "offset_px": 0.0},
+      "single_hot": {"name": "光斑居中·仅一个坏点", "population": "single", "target_sigma": 1.2, "offset_px": 0.0}
+    },
+    "candidate": {
+      "median_window": 5,
+      "mad_scale": 1.4826,
+      "relative_threshold": 7.0,
+      "absolute_threshold": 0.04,
+      "neighbor_fraction": 0.5
+    },
+    "psf": {
+      "window_radius": 4,
+      "nominal_sigma": 1.2,
+      "center_offsets_px": [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0],
+      "min_unmasked_pixels": 18,
+      "variance_floor": 0.00000001
+    },
+    "peer": {
+      "min_other_candidates": 4,
+      "compatibility_std": 3.5
+    },
+    "block_svd": {
+      "carrier_offsets_row_col": [[-2, 0], [0, -2], [0, 2], [2, 0]],
+      "carrier_value": 0.5,
+      "sham_stream_start": 8,
+      "example_conditions": ["center_equal", "center_mixed"]
+    },
+    "calibration": {
+      "seed_start": 83001,
+      "seed_count": 64,
+      "condition": "blank_equal",
+      "frame_alpha": 0.05
+    },
+    "evaluation": {
+      "roi_half_width": 2,
+      "inner_scale": 1.5,
+      "outer_scale": 4.0,
+      "bootstrap_seed": 83301,
+      "bootstrap_repeats": 4000
+    },
+    "examples": {
+      "seed": 83201,
+      "conditions": ["center_equal", "offset_equal", "center_mixed", "narrow_mixed", "blank_equal", "no_hot"]
+    },
+    "preview": {
+      "intensity": [0.0, 0.05],
+      "target_truth": [0.0, 0.02],
+      "hot_truth": [0.0, 0.32],
+      "noise_truth": [-0.035, 0.035],
+      "identity_addition": [0.0, 0.32]
+    }
+  }
+}
