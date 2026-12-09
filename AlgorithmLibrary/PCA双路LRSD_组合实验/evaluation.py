@@ -1,18 +1,42 @@
 """用既有 FROC 的阈值、连通域和匹配规则汇总四路响应。"""
 
-from math import ceil
+from collections.abc import Mapping
 from pathlib import Path
 
 import cv2
 
-from 评价体系.froc import _evaluate_image, _read_annotation, _scan_values
+from 评价体系.froc import (
+    _evaluate_image, _read_annotation, segmented_scan_values, select_froc_budget_point, zero_candidate_k,
+)
 from 评价体系.froc_detector import load_target_map
 
 from AlgorithmLibrary.IPI.run import read_input_image
 
 
-def sweep_responses(rows: list[dict], directory: Path, parameters: dict) -> dict:
-    """Keep every threshold's counts without holding its candidate objects in memory."""
+def _score_point(case_data: list, role: str, k: float, truth_count: int) -> dict:
+    samples = {}
+    for sample_id, boxes, maps in case_data:
+        target, peak = maps[role]
+        threshold = target.mean + k * target.std
+        if threshold >= peak:
+            hits, fp = [], 0
+        else:
+            point = _evaluate_image(sample_id, target, boxes, k)
+            hits = [match.truth_index + 1 for match in point.matches]
+            fp = len(point.unmatched_candidates)
+        samples[sample_id] = {"threshold": threshold, "tp": len(hits), "fp": fp,
+                              "fn": len(boxes) - len(hits), "matched_rois": hits}
+
+    tp = sum(sample["tp"] for sample in samples.values())
+    fp = sum(sample["fp"] for sample in samples.values())
+    return {"k": k, "pd": tp / truth_count if truth_count else None, "fppi": fp / len(case_data),
+            "tp": tp, "fp": fp, "fn": truth_count - tp, "samples": samples}
+
+
+def sweep_responses(
+    rows: list[dict], directory: Path, parameters: dict, *, fixed_k_by_role: Mapping[str, float] | None = None,
+) -> dict:
+    """Keep the scan counts and separately score any requested fixed thresholds."""
     cv2.setNumThreads(2)
     case_data, excluded = [], {}
     for row in rows:
@@ -35,39 +59,25 @@ def sweep_responses(rows: list[dict], directory: Path, parameters: dict) -> dict
             case_data.append((sample_id, boxes, maps))
     if not case_data:
         raise ValueError("四路没有共有的合格 FROC 输入。")
-    grid = {k for bounds in parameters["froc_k_ranges"] for k in _scan_values(*bounds)}
-    largest_peak_k = max(((peak - target.mean) / target.std for _, _, maps in case_data
-                          for target, peak in maps.values() if target.std > 0), default=0.0)
-    endpoint = max(max(grid), float(ceil(largest_peak_k) + 1))
-    grid.add(endpoint)
-    thresholds = sorted(grid)
+    endpoint = zero_candidate_k(item for _, _, maps in case_data for item in maps.values())
+    thresholds = segmented_scan_values(parameters["froc_k_ranges"], endpoint)
     truth_count = sum(len(boxes) for _, boxes, _ in case_data)
-    sweeps, operating_points = {}, {}
+    fixed_k_by_role = fixed_k_by_role or {}
+    sweeps, operating_points, fixed_points = {}, {}, {}
     for role in case_data[0][2]:
         print(f"  FROC {role} · {len(thresholds)} 个阈值 · {len(case_data)} 张图", flush=True)
-        points = []
-        for k in thresholds:
-            samples = {}
-            for sample_id, boxes, maps in case_data:
-                target, peak = maps[role]
-                threshold = target.mean + k * target.std
-                if threshold >= peak:
-                    hits, fp = [], 0
-                else:
-                    point = _evaluate_image(sample_id, target, boxes, k)
-                    hits = [match.truth_index + 1 for match in point.matches]
-                    fp = len(point.unmatched_candidates)
-                samples[sample_id] = {"threshold": threshold, "tp": len(hits), "fp": fp,
-                                      "fn": len(boxes) - len(hits), "matched_rois": hits}
-            tp = sum(sample["tp"] for sample in samples.values())
-            fp = sum(sample["fp"] for sample in samples.values())
-            points.append({"k": k, "pd": tp / truth_count, "fppi": fp / len(case_data),
-                           "tp": tp, "fp": fp, "fn": truth_count - tp, "samples": samples})
+        points = [_score_point(case_data, role, k, truth_count) for k in thresholds]
         sweeps[role] = points
+        if role in fixed_k_by_role:
+            k = fixed_k_by_role[role]
+            fixed = next((point for point in points if point["k"] == k), None)
+            fixed_points[role] = fixed if fixed is not None else _score_point(case_data, role, k, truth_count)
         operating_points[role] = []
         for budget in parameters["fppi_budgets"]:
-            feasible = [point for point in points if point["fppi"] <= budget]
-            best = max(feasible, key=lambda point: (point["tp"], -point["fp"], point["k"]))
+            best = select_froc_budget_point(points, budget)
+            if best is None:
+                raise ValueError(f"{role} 的 FROC 扫描未覆盖 FPPI≤{budget:g}。")
             operating_points[role].append({"budget": budget, **best})
     return {"included_samples": [sample_id for sample_id, _, _ in case_data], "excluded_samples": excluded,
-            "truth_count": truth_count, "max_k_endpoint": endpoint, "curves": sweeps, "operating_points": operating_points}
+            "truth_count": truth_count, "max_k_endpoint": endpoint, "curves": sweeps,
+            "operating_points": operating_points, "fixed_points": fixed_points}

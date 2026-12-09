@@ -16,16 +16,17 @@ import cv2
 import numpy as np
 
 from AlgorithmLibrary.Common.archive import (
-    TEMPLATE_DIR, archive_path, render_report, sample_folder, validate_outputs,
+    TEMPLATE_DIR, archive_path, format_detection_result, render_report, sample_folder, validate_outputs,
 )
 from AlgorithmLibrary.IPI.ipi import PatchGrid
 from AlgorithmLibrary.IPI.run import METRIC_VERSION, RING, ROOT, preview_path, project_path, write_component
 from AlgorithmLibrary.IPI.run_pca_components import gray_preview, read_json, write_json, write_png
-from 评价体系.froc import _evaluate_image, _read_annotation
+from 评价体系.froc import FROC_COMPARISON_BUDGETS, _evaluate_image, _read_annotation
 from 评价体系.froc_detector import load_target_map
 from 评价体系.scrg_bsf import evaluate_scrg_bsf, read_roi
 
 from .evaluation import sweep_responses
+from .report import format_operating_point
 from .guided import run_ablation
 from .guided_pilot_inputs import PilotSample, prepare_samples
 from .run import GRID_KEYS, METHOD_DIR
@@ -167,11 +168,10 @@ def _at_budget(froc: dict, role: str, budget: float) -> dict:
 
 
 def _at_k(froc: dict, role: str, k: float) -> dict:
+    fixed = froc.get("fixed_points", {}).get(role)
+    if fixed is not None and fixed["k"] == k:
+        return fixed
     return next(point for point in froc["curves"][role] if point["k"] == k)
-
-
-def _counts(point: dict) -> str:
-    return "/".join(str(point[key]) for key in ("tp", "fp", "fn"))
 
 
 def _metric(values: list[dict], key: str) -> str:
@@ -186,20 +186,20 @@ def _reader_report(rows: list[dict], froc: dict, evaluation: dict) -> dict:
     guided, oc, legacy, ipi = (_at_budget(synthetic, role, primary) for role in ("guided", "oc", "legacy", "ipi"))
     guided_changed = sum(row["diagnostics"]["fusions"]["guided"]["image_pixels_changed_from_oc"] > 0 for row in synthetic_rows)
     old_changed = sum(row["diagnostics"]["fusions"]["legacy"]["image_pixels_changed_from_oc"] > 0 for row in synthetic_rows)
-    truth_count = synthetic["truth_count"]
     candidate_truth = sum(pixels > 0 for row in synthetic_rows for pixels in row["guide_pixels_in_rois"])
     pc_nonzero = sum(row["diagnostics"]["apg"]["guided"]["trace"][-1]["cardinality"] > 0 for row in synthetic_rows)
+    lower_budget, higher_budget = FROC_COMPARISON_BUDGETS
     table = [
-        "| 响应 | FPPI≤0.5 Pd | FPPI≤1 Pd | FPPI≤1 取用 k | FPPI≤1 实际虚警 | 合成 SCRG | 合成局部 BSF | 合成固定 k 命中/虚警/漏检 | 实拍固定 k 命中/虚警/漏检 |",
-        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        f"| 响应 | 合成回看 $P_d$ · FPPI≤{lower_budget:g} | 合成回看 $P_d$ · FPPI≤{higher_budget:g} | 合成 SCRG | 合成局部 BSF | 合成固定 k 对照 | 实拍固定 k 对照 |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for role, label in ROLES.items():
-        point, low_budget = (_at_budget(synthetic, role, budget) for budget in (primary, 0.5))
+        lower_point, higher_point = (_at_budget(synthetic, role, budget) for budget in FROC_COMPARISON_BUDGETS)
         roi = [item for row in synthetic_rows for item in row["roi_scores"][role]]
         table.append(
-            f"| {label} | {low_budget['tp']}/{truth_count} | {point['tp']}/{truth_count} | {point['k']:g} | "
-            f"{point['fp']}/{len(synthetic['included_samples'])} 帧 | {_metric(roi, 'scrg')} | "
-            f"{_metric(roi, 'bsf_local')} | {_counts(_at_k(synthetic, role, k))} | {_counts(_at_k(real, role, k))} |"
+            f"| {label} | {format_operating_point(lower_point)} | {format_operating_point(higher_point)} | {_metric(roi, 'scrg')} | "
+            f"{_metric(roi, 'bsf_local')} | {format_detection_result(_at_k(synthetic, role, k))} | "
+            f"{format_detection_result(_at_k(real, role, k))} |"
         )
     positive = [row for row in synthetic_rows if row["roi_boxes_xyxy"]]
     kkt_table = [
@@ -220,9 +220,9 @@ def _reader_report(rows: list[dict], froc: dict, evaluation: dict) -> dict:
     return {
         "style": "A",
         "summary": (
-            f"合成组在 FPPI≤{primary:g} 时，OC 导引命中 {guided['tp']}/{truth_count}，"
-            f"与仅 OC 的 {oc['tp']}/{truth_count}、旧双路的 {legacy['tp']}/{truth_count}、"
-            f"直接 IPI 的 {ipi['tp']}/{truth_count} 对照。"
+            f"合成组在 FPPI≤{primary:g} 个/图时，OC 导引为 {format_operating_point(guided)}。"
+            f"仅 OC、旧双路和直接 IPI 分别为 "
+            f"{format_operating_point(oc)}、{format_operating_point(legacy)}、{format_operating_point(ipi)}。"
         ),
         "confirmed": (
             f"合成 {len(synthetic_rows)} 帧中，旧 PC 改变了 {old_changed} 帧融合响应，"
@@ -282,9 +282,9 @@ def _config(experiment_id: str, design: dict, ipi: dict, output: Path, report_na
             **_at_k(froc["real"], role, k)["samples"],
         }
         columns.append({
-            "title": f"{ROLES[role]} 命中/虚警/漏检",
+            "title": f"{ROLES[role]} $T_d$",
             "reason": f"合成列为各法 FPPI≤{primary:g} 的取用工作点逐图计数，实拍统一 k={k:g}",
-            "values": {sample_id: _counts(point) for sample_id, point in values.items()},
+            "values": {sample_id: format_detection_result(point) for sample_id, point in values.items()},
         })
     previews = [preview_path(Path(path)).as_posix() for files in all_files.values()
                 for path in files.values() if Path(path).suffix == ".tif"]
@@ -308,8 +308,8 @@ def _config(experiment_id: str, design: dict, ipi: dict, output: Path, report_na
             "version": {"roi": METRIC_VERSION, "froc": "froc-v1.0"}, "metrics": ["SCRG", "BSF", "FROC"],
             "report_response": {"key": "guided", "label": "OC 导引 PC 融合"}, "report_columns": columns,
             "settings": {"roi": RING, "domain": "shared covered region", "froc": evaluation,
-                         "groups": {key: {"included_samples": value["included_samples"], "excluded_samples": value["excluded_samples"]}
-                                    for key, value in froc.items()}},
+                         "groups": {key: {item: group[item] for item in ("included_samples", "excluded_samples", "max_k_endpoint")}
+                                    for key, group in froc.items()}},
         },
         "reader_report": _reader_report(rows, froc, evaluation),
     }
@@ -342,8 +342,10 @@ def main() -> None:
     print(f"{len(samples)} 张输入及标注已预检。", flush=True)
     try:
         rows = [_run_sample(sample, grid, apg_parameters, design, staging) for sample in samples]
+        fixed_k = {role: design["evaluation"]["fixed_k"] for role in ROLES}
         froc = {
-            group: sweep_responses([row for row in rows if row["group"] == group], staging, design["evaluation"])
+            group: sweep_responses([row for row in rows if row["group"] == group], staging, design["evaluation"],
+                                   fixed_k_by_role=fixed_k)
             for group in ("synthetic", "real")
         }
         sources = [Path(__file__), DESIGN, ROOT / design["ipi_method"]]

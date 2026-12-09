@@ -14,10 +14,13 @@ from uuid import uuid4
 import cv2
 import numpy as np
 
-from AlgorithmLibrary.Common.archive import TEMPLATE_DIR, archive_path, render_report, sample_folder, validate_outputs
+from AlgorithmLibrary.Common.archive import (
+    TEMPLATE_DIR, archive_path, format_detection_rate, format_detection_result, render_report, sample_folder, validate_outputs,
+)
 from AlgorithmLibrary.IPI.ipi import PatchGrid
 from AlgorithmLibrary.IPI.run import METRIC_VERSION, RING, ROOT, preview_path, project_path
 from AlgorithmLibrary.IPI.run_pca_components import read_json, write_json, write_png
+from 评价体系.froc import FROC_COMPARISON_BUDGETS
 from 评价体系.scrg_bsf import evaluate_scrg_bsf, read_roi
 
 from .coefficient_graph import fit_coefficient_pc
@@ -26,7 +29,8 @@ from .cross_field_inputs import CONDITIONS, PilotSample, prepare_cross_field_sam
 from .evaluation import sweep_responses
 from .optical_dictionary import AtomBank, PARTS, gaussian_readout, prepare_matrix, shared_candidates, solve_dictionary, solve_legacy
 from .run import GRID_KEYS, METHOD_DIR
-from .run_guided_pilot import _at_budget, _at_k, _counts, _limits, _metric, _tiff
+from .run_guided_pilot import _at_budget, _at_k, _limits, _metric, _tiff
+from .report import format_condition_detection, format_operating_point
 from .run_hot_pixel_pilot import bright_pixel_mask, correct_response
 
 
@@ -201,20 +205,22 @@ def _report(rows: list[dict], froc: dict, selection: dict, fixed: dict, budget: 
         names = "、".join(LABELS[role] for role in selected)
         point = scores[selected[0]]
         summary = (f"开发阈值原样用于确认集。{names}在平均每图虚警≤{budget:g}的可用方法中居首，"
-                   f"命中 {point['tp']}/{truth}，虚警 {point['fp']} 次。")
+                   f"目标检出率为 {format_detection_result(point)}。")
     else:
         summary = f"开发阈值应用到确认集后，各路实际 FPPI 均高于 {budget:g}。"
     confirm_rows = [row for row in rows if row["group"] == "confirmation"]
     candidate_count = sum(sum(row["candidate_coverage"]["inside_roi_nce_radius"]) for row in confirm_rows)
     tables = [
-        "| 方法 | 开发锁定 k | 开发命中/虚警/漏检 | 确认命中/虚警/漏检 | 确认 FPPI | 确认回看≤0.5 | 确认回看≤1 | 确认 SCRG | 确认局部 BSF |",
-        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| 方法 | 开发选点 | 确认 $P_d$ | 确认 FPPI（个/图） | 虚警数 | 漏检数 | 确认回看≤0.5 | 确认回看≤1 | 确认 SCRG | 确认局部 BSF |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for role in LEADING:
         p = scores[role]
         group_roi = [value for row in confirm_rows for value in row["roi_scores"][role]]
-        tables.append(f"| {LABELS[role]} | {selection[role]['k']:g} | {_counts(selection[role])} | {_counts(p)} | {p['fppi']:.3g} | "
-                      f"{_at_budget(confirm, role, 0.5)['tp']}/{truth} | {_at_budget(confirm, role, 1)['tp']}/{truth} | "
+        rate = format_detection_rate(p["tp"], truth)
+        strict, standard = (format_operating_point(_at_budget(confirm, role, limit)) for limit in FROC_COMPARISON_BUDGETS)
+        tables.append(f"| {LABELS[role]} | {format_operating_point(selection[role])} | {rate} | {p['fppi']:.3g} | "
+                      f"{p['fp']} | {p['fn']} | {strict} | {standard} | "
                       f"{_metric(group_roi, 'scrg')} | {_metric(group_roi, 'bsf_local')} |")
     conditions = [
         "| 确认场景 | 裸图 | 裸图校正 | IPI 校正 | 旧双路校正 | 棋盘裸图 | 空间系数双路 | 打乱 | 未拆分字典 | 双路字典 | 仅 OC 字典 |",
@@ -224,11 +230,7 @@ def _report(rows: list[dict], froc: dict, selection: dict, fixed: dict, budget: 
                        "dictionary_full", "dictionary_split", "dictionary_oc")
     for condition, label in CONDITIONS.items():
         ids = {row["sample_id"] for row in confirm_rows if row["source"]["condition"] == condition}
-        cells = []
-        for role in condition_roles:
-            tp = sum(item["tp"] for sid, item in scores[role]["samples"].items() if sid in ids)
-            fp = sum(item["fp"] for sid, item in scores[role]["samples"].items() if sid in ids)
-            cells.append(f"{tp}/{fp}")
+        cells = [format_condition_detection(scores[role]["samples"], ids) for role in condition_roles]
         conditions.append(f"| {label} | " + " | ".join(cells) + " |")
     real_rows = [row for row in rows if row["group"] == "real"]
     real_table = [
@@ -239,12 +241,14 @@ def _report(rows: list[dict], froc: dict, selection: dict, fixed: dict, budget: 
         values = fixed["real"][role]["samples"]
         real_table.append(
             f"| {LABELS[role]} | " + " | ".join(
-                _counts(values[row["sample_id"]]) if row["sample_id"] in values else "未评" for row in real_rows
+                format_detection_result(values[row["sample_id"]]) if row["sample_id"] in values else "未评"
+                for row in real_rows
             ) + " |"
         )
 
     def result(role: str) -> str:
-        return f"{scores[role]['tp']}/{scores[role]['fp']}"
+        point = scores[role]
+        return f"{format_detection_rate(point['tp'], truth)}，虚警数 {point['fp']}"
 
     exclusions = {name: sorted(source["excluded_samples"]) for name, source in froc.items() if source["excluded_samples"]}
     admission = f"共有样本排除记录见 run.json，样本编号 {exclusions}。" if exclusions else "各组图像均通过同一 FROC 输入预检。"
@@ -252,7 +256,7 @@ def _report(rows: list[dict], froc: dict, selection: dict, fixed: dict, budget: 
         "style": "A", "summary": summary,
         "confirmed": (
             f"确认集盲候选覆盖 {candidate_count}/{sum(len(row['roi_boxes_xyxy']) for row in confirm_rows)} 个标注框的 NCE 半径。"
-            f"冻结阈值下，未拆分字典、独立双路字典、仅 OC 字典的命中/虚警分别为 "
+            f"冻结阈值下，未拆分字典、独立双路字典、仅 OC 字典的目标检出率和虚警数分别为 "
             f"{result('dictionary_full')}、{result('dictionary_split')}、{result('dictionary_oc')}。"
             f"空间系数双路和打乱邻接对照分别为 {result('graph')}、{result('graph_shuffled')}。"
         ),
@@ -269,9 +273,11 @@ def _report(rows: list[dict], froc: dict, selection: dict, fixed: dict, budget: 
                  f"{admission}\n\n" + "\n".join(tables)
              )},
             {"title": "场景压力测试",
-             "body": ("统一使用开发锁定的各自阈值。单元格为命中/虚警，包含配对有斑和无斑帧。\n\n" + "\n".join(conditions))},
+             "body": ("使用各自在开发集锁定的阈值。各成像条件的 $P_d$ 和 FPPI 仅用该条件的图像计算。"
+                      "每类含配对有斑和无斑帧。\n\n" + "\n".join(conditions))},
             {"title": "同帧实拍裁剪",
-             "body": ("使用相同的开发锁定阈值逐裁剪评价。单元格是命中/虚警/漏检。\n\n" + "\n".join(real_table))},
+             "body": ("使用各自在开发集锁定的阈值逐裁剪评价。每格给出 $T_d$、虚警数和漏检数。\n\n"
+                      + "\n".join(real_table))},
         ],
     }
 
@@ -295,8 +301,8 @@ def _config(experiment_id: str, design: dict, base_path: Path, base: dict, ipi: 
     for role in ("raw_clean", "ipi_clean", "legacy_clean", "raw_coincidence", "graph", "dictionary_full", "dictionary_split"):
         points = {**numerical["development_selection"][role]["samples"], **fixed["confirmation"][role]["samples"],
                   **fixed["real"][role]["samples"]}
-        columns.append({"title": f"{LABELS[role]} 命中/虚警/漏检", "reason": "各路统一用开发组锁定的阈值，分别在各组逐图计数",
-                        "values": {sid: _counts(point) for sid, point in points.items()}})
+        columns.append({"title": f"{LABELS[role]} $T_d$", "reason": "各方法使用各自在开发组锁定的阈值逐图评价",
+                        "values": {sid: format_detection_result(point) for sid, point in points.items()}})
     froc, selected = numerical["froc"], numerical["development_selection"]
     return {
         "experiment_id": experiment_id, "purpose": purpose, "sample_short_name": short_name,
@@ -316,7 +322,7 @@ def _config(experiment_id: str, design: dict, base_path: Path, base: dict, ipi: 
                        "report_columns": columns,
                        "settings": {"roi": RING, "froc": base["evaluation"], "plan": design["evaluation_plan"],
                                     "locked_k": {role: point["k"] for role, point in selected.items()},
-                                    "groups": {key: {item: value[item] for item in ("included_samples", "excluded_samples")}
+                                    "groups": {key: {item: value[item] for item in ("included_samples", "excluded_samples", "max_k_endpoint")}
                                                for key, value in froc.items()}}},
         "reader_report": _report(rows, froc, selected, fixed, design["evaluation_plan"]["selection_budget_fppi"]),
     }
@@ -352,11 +358,12 @@ def main() -> None:
     staging.mkdir()
     start = perf_counter()
     rows, froc = [], {}
+    locked_k = {}
     try:
         for cohort in ("development", "confirmation", "real"):
             batch = [_score_sample(sample, grid, apg, design, base, staging) for sample in samples if sample.group == cohort]
             rows.extend(batch)
-            froc[cohort] = sweep_responses(batch, staging, base["evaluation"])
+            froc[cohort] = sweep_responses(batch, staging, base["evaluation"], fixed_k_by_role=locked_k)
             if cohort == "development":
                 budget = design["evaluation_plan"]["selection_budget_fppi"]
                 selection = {role: _at_budget(froc[cohort], role, budget) for role in LEADING}

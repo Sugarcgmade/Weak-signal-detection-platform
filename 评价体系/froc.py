@@ -4,7 +4,7 @@ from collections import deque
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
-from math import hypot, isfinite
+from math import ceil, hypot, isfinite
 from numbers import Integral, Real
 from pathlib import Path
 
@@ -13,6 +13,8 @@ import numpy as np
 from .froc_detector import Candidate, TargetMap, detect_components, load_target_map
 from .labelme_annotations import load_annotation
 
+
+FROC_COMPARISON_BUDGETS = (0.5, 1.0)
 
 _NCE_LIMIT = 0.5
 
@@ -61,6 +63,15 @@ class FrocPoint:
     fp: int
     fn: int
     images: tuple[ImagePoint, ...]
+
+
+def select_froc_budget_point(points: Iterable[dict], budget: float) -> dict | None:
+    """Pick the best recorded point within the FPPI budget for one fixed group."""
+    return max(
+        (point for point in points if point["fppi"] <= budget),
+        key=lambda point: (point["tp"], -point["fp"], point["k"]),
+        default=None,
+    )
 
 
 def _read_annotation(
@@ -182,6 +193,26 @@ def _scan_values(k_start: float, k_stop: float, k_step: float) -> Iterable[float
         previous = k
 
 
+def zero_candidate_k(maps_with_peaks: Iterable[tuple[TargetMap, float]]) -> float:
+    """Return a shared k above the largest standardized peak."""
+    largest_peak = 0.0
+    for target, peak in maps_with_peaks:
+        if target.std > 0:
+            largest_peak = max(largest_peak, (peak - target.mean) / target.std)
+        elif peak > target.mean:
+            raise ValueError("Cannot find an automatic k endpoint for a map with zero standard deviation.")
+    return float(ceil(largest_peak) + 1)
+
+
+def segmented_scan_values(ranges: Sequence[Sequence[float]], endpoint: float) -> list[float]:
+    """Keep the configured grid through the endpoint and extend its last step if needed."""
+    grid = {k for bounds in ranges for k in _scan_values(*bounds) if k <= endpoint}
+    _, last_stop, last_step = max(ranges, key=lambda bounds: bounds[1])
+    if endpoint > last_stop:
+        grid.update(_scan_values(last_stop, endpoint, last_step))
+    return sorted(grid | {endpoint})
+
+
 def _evaluate_image(
     image_id: str, target_map: TargetMap, truth_boxes: tuple[TruthBox, ...], k: float
 ) -> ImagePoint:
@@ -200,10 +231,10 @@ def evaluate_froc(
     samples: Iterable[tuple[str | Path | np.ndarray, str | Path | Mapping[str, object]]],
     *,
     k_start: float,
-    k_stop: float,
+    k_stop: float | None = None,
     k_step: float,
 ) -> tuple[FrocPoint, ...]:
-    """Sweep k for one group of (target map, native or Labelme annotation) pairs."""
+    """Sweep k through the zero-candidate endpoint or an explicit replay grid."""
     prepared = []
     ids = set()
     for source, annotation in samples:
@@ -216,9 +247,17 @@ def evaluate_froc(
     if not prepared:
         raise ValueError("An FROC group must contain at least one image.")
 
+    automatic_stop = k_stop is None
+    if automatic_stop:
+        endpoint = zero_candidate_k((image, float(image.pixels.max())) for _, image, _ in prepared)
+        k_stop = max(endpoint, k_start) if isinstance(k_start, Real) else endpoint
+    thresholds = list(_scan_values(k_start, k_stop, k_step))
+    if automatic_stop and thresholds[-1] < k_stop:
+        thresholds.append(k_stop)
+
     points = []
     truth_count = sum(len(boxes) for _, _, boxes in prepared)
-    for k in _scan_values(k_start, k_stop, k_step):
+    for k in thresholds:
         images = tuple(_evaluate_image(image_id, image, boxes, k) for image_id, image, boxes in prepared)
         tp = sum(len(image.matches) for image in images)
         fp = sum(len(image.unmatched_candidates) for image in images)

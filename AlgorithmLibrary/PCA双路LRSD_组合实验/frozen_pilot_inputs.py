@@ -49,7 +49,7 @@ def prepare_frozen_samples(frozen: dict, cross: dict, shape: dict, guide: dict) 
             sibling = by_id[sample.provenance["paired_sample_id"]]
             sample = _change_source(sample, sibling, detail, guide, settings["moffat_beta"])
         label = GEOMETRY_LABELS[detail["weak_geometry"]]
-        samples[index] = replace(sample, name=f"{sample.name} · 弱斑条件 {label}",
+        samples[index] = replace(sample, name=f"{sample.name} · 较低峰值档形状 {label}",
                                  provenance={**sample.provenance, "weak_geometry": detail["weak_geometry"],
                                              "geometry_rng_stream": settings["geometry_rng_stream"]})
     return samples

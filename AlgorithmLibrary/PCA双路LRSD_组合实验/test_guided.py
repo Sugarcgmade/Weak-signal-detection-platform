@@ -1,11 +1,15 @@
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 
 from AlgorithmLibrary.IPI.ipi import PatchGrid, solve_apg
 
 from .decomposition import decompose
+from .evaluation import sweep_responses
 from .guided import find_guidance, run_ablation, solve_weighted_apg
+from .run_guided_pilot import _at_k
 from .run_hot_pixel_pilot import bright_pixel_mask, correct_response, median3_reflect
 
 
@@ -15,6 +19,28 @@ APG = {
     "cardinality_tolerance": 20, "rank_limit_fraction": 0.3,
 }
 GUIDANCE = {"smooth_sigma": 1.0, "threshold_sigma": 4.0, "radius_pixels": 4, "max_peaks": 5}
+
+
+class FrocSweepTests(unittest.TestCase):
+    def test_fixed_thresholds_are_scored_separately_from_automatic_end(self):
+        image = np.zeros((4, 4))
+        image[0, 0], image[2, 2] = 0.5, 4
+        rows = [{"sample_id": "001", "covered_shape": image.shape, "roi_boxes_xyxy": [(2, 2, 3, 3)],
+                 "output": {role: {"response": role} for role in ("raw", "fused")}}]
+        settings = {"froc_k_ranges": [[0, 8, 2], [8, 256, 4]], "fppi_budgets": [0.5, 1]}
+        with patch.object(Path, "read_bytes", return_value=b"response"), patch(
+            f"{__package__}.evaluation.read_input_image", return_value=image,
+        ):
+            result = sweep_responses(rows, Path("."), settings, fixed_k_by_role={"raw": 12, "fused": 0.25})
+
+        self.assertEqual(result["max_k_endpoint"], 5)
+        for points in result["curves"].values():
+            self.assertEqual([point["k"] for point in points], [0, 2, 4, 5])
+            self.assertEqual((points[-1]["tp"], points[-1]["fp"]), (0, 0))
+        raw_fixed = _at_k(result, "raw", 12)
+        fused_fixed = _at_k(result, "fused", 0.25)
+        self.assertEqual((raw_fixed["tp"], raw_fixed["fp"], raw_fixed["fn"]), (0, 0, 1))
+        self.assertEqual((fused_fixed["tp"], fused_fixed["fp"], fused_fixed["fn"]), (1, 0, 0))
 
 
 class WeightedApGTests(unittest.TestCase):

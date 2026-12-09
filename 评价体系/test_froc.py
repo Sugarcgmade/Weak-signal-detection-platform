@@ -5,7 +5,9 @@ from tempfile import NamedTemporaryFile
 
 import numpy as np
 
-from 评价体系.froc import TruthBox, evaluate_froc, match_candidates
+from 评价体系.froc import (
+    FROC_COMPARISON_BUDGETS, TruthBox, evaluate_froc, match_candidates, segmented_scan_values, select_froc_budget_point,
+)
 from 评价体系.froc_detector import Candidate, detect_components, load_target_map
 
 
@@ -125,6 +127,43 @@ class FrocTests(unittest.TestCase):
         self.assertEqual(detail.matches[0].nce, 0.0)
         self.assertEqual(detail.unmatched_candidates, (1,))
         self.assertEqual(detail.unmatched_truth, (1,))
+
+    def test_selects_two_budget_points_from_measured_fppi(self):
+        points = [
+            {"k": 1, "tp": 5, "fp": 6, "fppi": 1.5},
+            {"k": 2, "tp": 4, "fp": 4, "fppi": 1.0},
+            {"k": 3, "tp": 3, "fp": 2, "fppi": 0.5},
+            {"k": 4, "tp": 3, "fp": 1, "fppi": 0.25},
+            {"k": 5, "tp": 3, "fp": 1, "fppi": 0.25},
+        ]
+        strict, relaxed = FROC_COMPARISON_BUDGETS
+        self.assertIs(select_froc_budget_point(points, strict), points[4])
+        self.assertIs(select_froc_budget_point(points, relaxed), points[1])
+        self.assertIsNone(select_froc_budget_point(points[:2], strict))
+
+    def test_automatic_stop_uses_largest_peak_and_includes_off_grid_endpoint(self):
+        low = np.array([[0, 1, 2]], dtype=float)
+        high = np.zeros((4, 4))
+        high[0, 0], high[2, 2] = 0.5, 4
+        samples = [(low, _annotation(low, "low")), (high, _annotation(high, "high"))]
+
+        auto = evaluate_froc(samples, k_start=0, k_step=2)
+        self.assertEqual([point.k for point in auto], [0, 2, 4, 5])
+        self.assertGreater(auto[0].fp, 0)
+        self.assertFalse(any(image.candidates for image in auto[-1].images))
+
+        replay = evaluate_froc(samples, k_start=0, k_stop=6.25, k_step=2)
+        self.assertEqual([point.k for point in replay], [0, 2, 4, 6])
+
+        constant = np.ones((2, 3))
+        empty_group = [(constant, _annotation(constant, "constant"))]
+        self.assertEqual([point.k for point in evaluate_froc(empty_group, k_start=0, k_step=2)], [0, 1])
+        self.assertEqual([point.k for point in evaluate_froc(empty_group, k_start=3, k_step=2)], [3])
+
+    def test_segmented_scan_truncates_tail_and_extends_final_step(self):
+        grid = [(0, 2, 0.5), (2, 4, 1)]
+        self.assertEqual(segmented_scan_values(grid, 1.25), [0, 0.5, 1.0, 1.25])
+        self.assertEqual(segmented_scan_values(grid, 5.5), [0, 0.5, 1, 1.5, 2, 3, 4, 5, 5.5])
 
     def test_decimal_sweep_and_single_roi_schema(self):
         image = np.array([[0, 1, 5]])

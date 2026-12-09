@@ -48,7 +48,7 @@ evaluation:
   report_columns: []
   # null 表示尚未填写。
   settings:
-    # 使用 FROC 时记录实际 k_start、k_stop、k_step。实际应用的工作阈值和虚警预算待确认。
+    # 使用 FROC 时记录实际终点和网格步长。自动终点与两档比较见评价体系/指标定义.md。
     detection: null
     # 使用 FROC 时按 froc-v1.0 记录一对一 NCE <= 0.5 匹配。其他匹配口径待确认。
     matching: null

@@ -1,13 +1,12 @@
 """Check dual-branch responses against local support in the measured image."""
 
 import json
-from math import ceil
 from pathlib import Path
 
 import cv2
 import numpy as np
 
-from 评价体系.froc import _evaluate_image, _read_annotation, _scan_values
+from 评价体系.froc import _evaluate_image, _read_annotation, segmented_scan_values, zero_candidate_k
 from 评价体系.froc_detector import load_target_map
 
 
@@ -55,11 +54,10 @@ def calibrate_archived_development() -> dict:
             target = load_target_map(supported_response(d, r))
             _, boxes = _read_annotation(folder / row["files"]["annotation"], target.pixels.shape)
             cases.append((experiment + "_" + row["sample_id"], target, boxes))
-    grid = {k for bounds in parameters["froc_k_ranges"] for k in _scan_values(*bounds)}
-    highest_z = max(((float(t.pixels.max()) - t.mean) / t.std for _, t, _ in cases if t.std), default=0)
-    grid.add(float(max(max(grid), ceil(highest_z) + 1)))
+    endpoint = zero_candidate_k((target, float(target.pixels.max())) for _, target, _ in cases)
+    thresholds = segmented_scan_values(parameters["froc_k_ranges"], endpoint)
     feasible = []
-    for k in sorted(grid):
+    for k in thresholds:
         tp = fp = 0
         for sid, target, boxes in cases:
             det = _evaluate_image(sid, target, boxes, k)

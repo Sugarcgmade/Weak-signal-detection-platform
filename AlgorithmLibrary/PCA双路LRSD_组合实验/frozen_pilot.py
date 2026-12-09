@@ -14,11 +14,13 @@ from uuid import uuid4
 import cv2
 import numpy as np
 
-from AlgorithmLibrary.Common.archive import TEMPLATE_DIR, archive_path, render_report, validate_outputs
+from AlgorithmLibrary.Common.archive import (
+    TEMPLATE_DIR, archive_path, format_detection_rate, format_detection_result, render_report, validate_outputs,
+)
 from AlgorithmLibrary.IPI.ipi import PatchGrid
 from AlgorithmLibrary.IPI.run import METRIC_VERSION, RING, ROOT, preview_path, project_path, read_input_image
 from AlgorithmLibrary.IPI.run_pca_components import read_json, write_json
-from 评价体系.froc import _evaluate_image, _read_annotation
+from 评价体系.froc import FROC_COMPARISON_BUDGETS, _evaluate_image, _read_annotation
 from 评价体系.froc_detector import load_target_map
 from 评价体系.scrg_bsf import evaluate_scrg_bsf
 
@@ -26,7 +28,8 @@ from .coincidence_readout import coincidence_readout
 from .cross_field_inputs import CONDITIONS
 from .frozen_pilot_inputs import GEOMETRY_LABELS, prepare_frozen_samples
 from .run import GRID_KEYS, METHOD_DIR
-from .run_guided_pilot import _counts, _metric, _tiff
+from .run_guided_pilot import _metric, _tiff
+from .report import format_condition_detection, format_peak_stratum
 from .shape_pilot import LABELS as SHAPE_LABELS, _score
 from .spatial_support_readout import calibrate_archived_development, supported_response
 
@@ -132,10 +135,6 @@ def fixed_evaluation(rows: list[dict], staging: Path, k: dict) -> dict:
     return {"included_samples": included, "excluded_samples": excluded, "fixed_points": points}
 
 
-def _roi_hits(points: dict, index: int, ids: set | None = None) -> int:
-    return sum(index in case["matched_rois"] for sid, case in points["samples"].items() if ids is None or sid in ids)
-
-
 def _report(rows: list[dict], score: dict, lock: dict, budget: float) -> dict:
     points = score["fixed_points"]
     eligible = [role for role, point in points.items() if point["fppi"] <= budget]
@@ -145,55 +144,59 @@ def _report(rows: list[dict], score: dict, lock: dict, budget: float) -> dict:
     if winners:
         winner = points[winners[0]]
         names = "、".join(LABELS[role] for role in winners)
-        overview = f"沿用旧开发阈值，{names}在确认 FPPI≤{budget:g} 的方法中居首，命中 {winner['tp']}/{truth}、虚警 {winner['fp']} 次。"
+        overview = (f"沿用旧开发阈值，{names}在确认 FPPI≤{budget:g} 个/图的方法中居首。"
+                    f"目标检出率为 {format_detection_result(winner)}。")
     else:
         overview = f"沿用旧开发阈值，确认组的各路实际 FPPI 均高于 {budget:g}。"
     circle, support = (points[role] for role in ("circle_split", "supported_circle"))
     raw = points["raw_circle"]
+    budget_headers = " | ".join(f"FPPI≤{limit:g}" for limit in FROC_COMPARISON_BUDGETS)
     grouped = [
-        "| 处理 | 冻结 k | 命中/虚警/漏检 | FPPI | 弱斑命中 | 亮斑命中 | SCRG | 局部 BSF |",
-        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        f"| 处理 | 冻结 k | 目标检出率 $P_d$ | 实际 FPPI（个/图） | {budget_headers} | "
+        "虚警数 | 漏检数 | 较低峰值档 $P_d$ | 较高峰值档 $P_d$ | SCRG | 局部 BSF |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for role, title in LABELS.items():
         point = points[role]
         scores = [item for row in rows for item in row["roi_scores"][role]]
         bsf = "量纲不适用" if role == "supported_circle" else _metric(scores, "bsf_local")
-        grouped.append(f"| {title} | {point['k']:g} | {_counts(point)} | {point['fppi']:.3g} | "
-                       f"{_roi_hits(point,1)} | {_roi_hits(point,2)} | {_metric(scores,'scrg')} | {bsf} |")
+        rate = format_detection_rate(point["tp"], truth)
+        lower, higher = (format_peak_stratum(point, rows, roi_number) for roi_number in (1, 2))
+        checks = " | ".join("达标" if point["fppi"] <= limit else "超预算" for limit in FROC_COMPARISON_BUDGETS)
+        grouped.append(f"| {title} | {point['k']:g} | {rate} | {point['fppi']:.3g} | {checks} | "
+                       f"{point['fp']} | {point['fn']} | {lower} | {higher} | {_metric(scores, 'scrg')} | {bsf} |")
     strata = [
-        "| 条件 | 弱斑形状 | " + " | ".join(LABELS[role] for role in REPORT_ROLES) + " |",
+        "| 成像条件 | 较低峰值档光斑形状 | " + " | ".join(LABELS[role] for role in REPORT_ROLES) + " |",
         "| --- | --- | " + " | ".join(["---:"] * len(REPORT_ROLES)) + " |",
     ]
     for condition, label in CONDITIONS.items():
         for geometry, name in GEOMETRY_LABELS.items():
             ids = {row["sample_id"] for row in rows if row["source"]["condition"] == condition
                    and row["source"]["weak_geometry"] == geometry}
-            totals = [
-                f"{sum(value['tp'] for sid, value in points[role]['samples'].items() if sid in ids)}/"
-                f"{sum(value['fp'] for sid, value in points[role]['samples'].items() if sid in ids)}"
-                for role in REPORT_ROLES
-            ]
+            totals = [format_condition_detection(points[role]["samples"], ids) for role in REPORT_ROLES]
             strata.append(f"| {label} | {name} | " + " | ".join(totals) + " |")
     excluded = f"共有排除 {len(score['excluded_samples'])} 帧，详情见 run.json。" if score["excluded_samples"] else "全部 48 帧通过共有 FROC 预检。"
     return {
         "style": "A", "summary": overview,
-        "confirmed": (f"校正裸图圆形匹配命中 {raw['tp']}/{truth}、虚警 {raw['fp']} 次。"
-                      f"圆形双路命中 {circle['tp']}/{truth}、虚警 {circle['fp']} 次，"
-                      f"加原图邻域互证后命中 {support['tp']}/{truth}、虚警 {support['fp']} 次。"),
-        "uncertain": ("24 个新场景各有一张有斑和一张配对无斑图。每组条件和弱斑形状组合各含 3 个背景。"
+        "confirmed": (f"校正裸图圆形匹配为 {format_detection_result(raw)}。"
+                      f"圆形双路为 {format_detection_result(circle)}，"
+                      f"加原图邻域互证后为 {format_detection_result(support)}。"),
+        "uncertain": ("24 个新场景各有一张有斑和一张配对无斑图。每种成像条件和较低峰值档光斑形状的组合各含 3 个背景。"
                       "结果适用于本轮合成噪声、形状和冻结阈值。"),
         "sections": [
             {"title": "冻结阈值的独立确认",
              "body": (
-                 f"{excluded}各臂阈值在新场景求解前写入锁。预算采用实际 FPPI≤{budget:g}，按命中多、虚警少排序。"
+                 f"{excluded}各臂阈值在新场景求解前写入锁。两档都用表中的同一个实测点检查是否达标。"
+                 f"本轮排序采用预先登记的 FPPI≤{budget:g} 个/图，按命中多、虚警少排序。"
                  "邻域互证读取圆形双路响应与校正裸图的匹配响应，核对原始观测是否在两像素内提供同向支持。"
                  f"它的 k={lock['k']['supported_circle']:g} 只用 EXP_0004/0005 的 16 个开发帧确定。"
-                 "互证响应是标准化分数，直接比较 SCRG 与 FROC。局部 BSF 需要图像相同强度单位。\n\n"
+                 "互证响应是标准化分数，直接比较 SCRG 与 FROC。局部 BSF 需要图像相同强度单位。"
+                 "较低峰值档和较高峰值档由合成时的注入峰值确定，分别对应真值框 1 和框 2。两档共用整组 FPPI。\n\n"
                  + "\n".join(grouped)
              )},
-            {"title": "条件与弱斑形状",
-             "body": ("每格为命中/虚警。每个组合有三个独立背景及六帧，弱斑形状使用独立随机流。"
-                      "图像检测只接触原图及相应模型计算的响应。\n\n" + "\n".join(strata))},
+            {"title": "按成像条件和光斑形状分组",
+             "body": ("每格给出该图像子组的 $P_d$、FPPI 和计数。每个组合有三个独立背景及六帧。"
+                      "较低峰值档光斑形状使用独立随机流。\n\n" + "\n".join(strata))},
         ],
     }
 
@@ -209,8 +212,9 @@ def _configuration(exp, output, report, purpose, nickname, rows, data, design, s
             "image": files[sid]["original"], "annotations": files[sid]["annotation"],
             "settings": {**item["source"], "sha256": item["input_sha256"], "annotation_sha256": item["annotation_sha256"]},
         })
-    columns = [{"title": f"{LABELS[role]} 命中/虚警/漏检", "reason": "以旧开发集冻结的同一路 k 逐图评价",
-                "values": {sid: _counts(entry) for sid, entry in points[role]["samples"].items()}} for role in REPORT_ROLES]
+    columns = [{"title": f"{LABELS[role]} $T_d$", "reason": "以旧开发集冻结的同一路 k 逐图评价",
+                "values": {sid: format_detection_result(entry) for sid, entry in points[role]["samples"].items()}}
+               for role in REPORT_ROLES]
     return {
         "experiment_id": exp, "purpose": purpose, "sample_short_name": nickname,
         "method": {"directory": project_path(METHOD_DIR), "version": "1.5-pilot",
@@ -227,7 +231,8 @@ def _configuration(exp, output, report, purpose, nickname, rows, data, design, s
         "evaluation": {"version": {"roi": METRIC_VERSION, "froc": "froc-v1.0"}, "metrics": ["SCRG", "BSF", "FROC"],
                        "report_response": {"key": "circle_split", "label": "圆形双路字典"},
                        "report_columns": columns,
-                       "settings": {"locked_k": data["lock"]["k"], "fppi_budget": design["fppi_budget"], "roi": RING}},
+                       "settings": {"locked_k": data["lock"]["k"], "fppi_budget": design["fppi_budget"],
+                                    "fppi_comparison_budgets": list(FROC_COMPARISON_BUDGETS), "roi": RING}},
         "reader_report": _report(rows, data["evaluation"], data["lock"], design["fppi_budget"]),
     }
 

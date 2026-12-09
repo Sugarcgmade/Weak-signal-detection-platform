@@ -27,14 +27,14 @@ class FrocView(ttk.Frame):
         self._selector.current(0)
 
         self._counts = tk.StringVar(master=self)
-        ttk.Label(controls, textvariable=self._counts, font="TkFixedFont").pack(side="right")
+        ttk.Label(controls, textvariable=self._counts).pack(side="right")
         self._selector.bind("<<ComboboxSelected>>", self._refresh)
         self._chart.bind("<Configure>", self._draw)
         self._refresh()
 
     def _refresh(self, _event=None) -> None:
         selected = self._points[self._selector.current()]
-        self._counts.set(f"TP {selected.tp}    FP {selected.fp}    FN {selected.fn}")
+        self._counts.set(f"命中数 {selected.tp}    虚警数 {selected.fp}    漏检数 {selected.fn}")
         self._draw()
 
     def _draw(self, _event=None) -> None:
@@ -85,7 +85,7 @@ def main(argv: list[str] | None = None) -> None:
         help="指定一对图像与标注。同组多张图可重复指定。",
     )
     parser.add_argument("--k-start", type=float, required=True, help="k 扫描起点")
-    parser.add_argument("--k-stop", type=float, required=True, help="k 扫描终点")
+    parser.add_argument("--k-stop", type=float, help="k 扫描终点。省略时自动取本组零候选终点。")
     parser.add_argument("--k-step", type=float, required=True, help="k 扫描步长")
     args = parser.parse_args(argv)
 

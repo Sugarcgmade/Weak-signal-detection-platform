@@ -14,10 +14,13 @@ from uuid import uuid4
 import cv2
 import numpy as np
 
-from AlgorithmLibrary.Common.archive import TEMPLATE_DIR, archive_path, render_report, sample_folder, validate_outputs
+from AlgorithmLibrary.Common.archive import (
+    TEMPLATE_DIR, archive_path, format_detection_rate, format_detection_result, render_report, sample_folder, validate_outputs,
+)
 from AlgorithmLibrary.IPI.ipi import PatchGrid
 from AlgorithmLibrary.IPI.run import METRIC_VERSION, RING, ROOT, preview_path, project_path
 from AlgorithmLibrary.IPI.run_pca_components import read_json, write_json, write_png
+from 评价体系.froc import FROC_COMPARISON_BUDGETS
 from 评价体系.scrg_bsf import evaluate_scrg_bsf, read_roi
 
 from .cross_field_inputs import CONDITIONS
@@ -26,7 +29,8 @@ from .guided_pilot_inputs import PilotSample
 from .optical_dictionary import PARTS, AtomBank, gaussian_readout, prepare_matrix, shared_candidates, solve_dictionary, solve_legacy
 from .run import GRID_KEYS, METHOD_DIR
 from .run_cross_field_pilot import _calibration_checks, _fixed_counts
-from .run_guided_pilot import _at_budget, _counts, _limits, _metric, _tiff
+from .run_guided_pilot import _at_budget, _limits, _metric, _tiff
+from .report import format_operating_point, format_peak_stratum
 from .run_hot_pixel_pilot import bright_pixel_mask, correct_response
 from .shape_dictionary import ShapeAtomBank, choose_shapes, max_matched_shape_readout
 from .shape_pilot_inputs import prepare_shape_samples
@@ -153,34 +157,33 @@ def _score(
     return result
 
 
-def _hit_at(point: dict, roi_index: int) -> int:
-    return sum(roi_index in image["matched_rois"] for image in point["samples"].values())
-
-
 def _reader(rows: list[dict], data: dict, budget: float) -> dict:
     fixed = data["fixed_points"]["confirmation"]
     criteria = {role: (v["tp"], -v["fp"]) for role, v in fixed.items() if v["fppi"] <= budget}
     winners = [LABELS[key] for key, rank in criteria.items() if rank == max(criteria.values())]
-    denominator = data["froc"]["confirmation"]["truth_count"]
+    confirm = data["froc"]["confirmation"]
+    denominator = confirm["truth_count"]
     circle, adaptive = fixed["circle_split"], fixed["adaptive_split"]
-    weak_circle, weak_adaptive = _hit_at(circle, 1), _hit_at(adaptive, 1)
-    title = (f"冻结阈值下，圆形双路命中 {circle['tp']}/{denominator}、虚警 {circle['fp']} 次，"
-             f"逐候选自选形状后命中 {adaptive['tp']}/{denominator}、虚警 {adaptive['fp']} 次。"
-             f"其中弱椭圆光斑的命中由 {weak_circle} 变为 {weak_adaptive}。")
-    title += f"满足虚警预算且排名最高的为{'、'.join(winners)}。" if winners else "各法在确认集的实际虚警率均超预算。"
     cases = [row for row in rows if row["group"] == "confirmation"]
+    circle_low, adaptive_low = (format_peak_stratum(point, cases, 1) for point in (circle, adaptive))
+    title = (f"冻结阈值下，圆形双路为 {format_detection_result(circle)}。"
+             f"逐候选自选形状后为 {format_detection_result(adaptive)}。"
+             f"其中较低峰值档椭圆光斑的检出率由 {circle_low} 变为 {adaptive_low}。")
+    title += f"满足虚警预算且排名最高的为{'、'.join(winners)}。" if winners else "各方法在确认集的实际 FPPI 均超出预算。"
     weak = [row["shape_selection"]["nearest_to_target_centers"][0] for row in cases if row["shape_selection"]["nearest_to_target_centers"]]
     orientations = [row["angle_error_180"] for row in weak if row["angle_error_180"] is not None]
     limit = sum(len(row["dictionary"]["adaptive"]["pc"]["trace"]) == 160 for row in cases)
     report_lines = [
-        "| 方法 | 开发锁定 k | 确认命中/虚警/漏检 | 确认 FPPI | 确认弱椭圆命中 | 回看≤0.5 | 回看≤1 | 确认 SCRG | 确认局部 BSF |",
-        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| 方法 | 开发锁定 k | 确认 $P_d$ | 确认 FPPI（个/图） | 虚警数 | 漏检数 | 较低峰值档 $P_d$ | 回看≤0.5 | 回看≤1 | 确认 SCRG | 确认局部 BSF |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for role, name in LABELS.items():
         values = [item for row in cases for item in row["roi_scores"][role]]
-        report_lines.append(f"| {name} | {fixed[role]['k']:g} | {_counts(fixed[role])} | {fixed[role]['fppi']:.3g} | "
-                            f"{_hit_at(fixed[role],1)} | {_at_budget(data['froc']['confirmation'],role,0.5)['tp']}/{denominator} | "
-                            f"{_at_budget(data['froc']['confirmation'],role,1)['tp']}/{denominator} | "
+        point = fixed[role]
+        rate = format_detection_rate(point["tp"], denominator)
+        strict, standard = (format_operating_point(_at_budget(confirm, role, limit)) for limit in FROC_COMPARISON_BUDGETS)
+        report_lines.append(f"| {name} | {point['k']:g} | {rate} | {point['fppi']:.3g} | {point['fp']} | {point['fn']} | "
+                            f"{format_peak_stratum(point, cases, 1)} | {strict} | {standard} | "
                             f"{_metric(values,'scrg')} | {_metric(values,'bsf_local')} |")
     real = [row for row in rows if row["group"] == "real"]
     names = [row["name"].replace("·", "／") for row in real]
@@ -188,8 +191,9 @@ def _reader(rows: list[dict], data: dict, budget: float) -> dict:
     for role in LABELS:
         points = data["fixed_points"]["real"][role]["samples"]
         real_lines.append(f"| {LABELS[role]} | " + " | ".join(
-            _counts(points[item["sample_id"]]) if item["sample_id"] in points else "未评" for item in real) + " |")
-    weak_lines = ["| 弱椭圆样本 | 实际角度 | 最近候选距离 | 盲选角度 | 圆双路 | 自选双路 |",
+            format_detection_result(points[item["sample_id"]]) if item["sample_id"] in points else "未评"
+            for item in real) + " |")
+    weak_lines = ["| 较低峰值档椭圆样本 | 实际角度 | 最近候选距离 | 盲选角度 | 圆双路 | 自选双路 |",
                   "| --- | ---: | ---: | ---: | ---: | ---: |"]
     for case in cases:
         targets = case["shape_selection"]["nearest_to_target_centers"]
@@ -206,17 +210,20 @@ def _reader(rows: list[dict], data: dict, budget: float) -> dict:
     scope = f"共评样本排除见 run.json，涉及 {', '.join(excluded)}。" if excluded else "三个组的响应图均通过共同 FROC 校验。"
     return {
         "style": "A", "summary": title,
-        "confirmed": f"确认组中，距弱斑真中心最近的 {len(weak)} 个候选里，{angle_note}自选形状的 PC 字典有 {limit}/{len(cases)} 帧达到迭代上限。",
-        "uncertain": ("开发与确认由独立种子生成，弱斑均为椭圆。同场有斑与无斑帧共享背景和噪声。"
+        "confirmed": f"确认组中，距较低峰值档光斑真中心最近的 {len(weak)} 个候选里，{angle_note}自选形状的 PC 字典有 {limit}/{len(cases)} 帧达到迭代上限。",
+        "uncertain": ("开发与确认由独立种子生成。较低峰值档光斑均为椭圆。同场有斑与无斑帧共享背景和噪声。"
                       "各条件仅含两个确认背景，三张实拍裁剪取自同一帧。"),
         "sections": [
             {"title": "开发阈值冻结后的确认结果",
              "body": (f"每路只用开发组 FPPI≤{budget:g} 选阈值，依次比较命中、实际虚警和 k。"
                       "确认组以实际虚警达标、命中优先、虚警次之。回看列允许在确认组重新选择阈值。"
+                      "较低峰值档按合成时的注入峰值确定，对应真值框 1。FPPI 按整组图像统计。"
                       "SCRG 与局部 BSF 为有效框中位数，括号内为有效框数及纳入框数。"
                       f"{scope}\n\n" + "\n".join(report_lines))},
-            {"title": "弱椭圆光斑的形状选择", "body": "候选和形状选择仅使用原图。表中匹配由已冻结的各自阈值产生。\n\n" + "\n".join(weak_lines)},
-            {"title": "同帧实拍裁剪", "body": "按开发锁定阈值逐裁剪列出命中/虚警/漏检。\n\n" + "\n".join(real_lines)},
+            {"title": "较低峰值档光斑的形状选择",
+             "body": "候选和形状选择仅使用原图。表中匹配由已冻结的各自阈值产生。\n\n" + "\n".join(weak_lines)},
+            {"title": "同帧实拍裁剪",
+             "body": "按开发锁定阈值逐裁剪报告 $T_d$、虚警数和漏检数。\n\n" + "\n".join(real_lines)},
         ],
     }
 
@@ -233,8 +240,8 @@ def _configuration(experiment, output, report, purpose, length, rows, data, desi
     for role in ("raw_circle", "raw_adaptive", "circle_split", "adaptive_split", "adaptive_full", "adaptive_oc"):
         values = {**data["development_selection"][role]["samples"], **data["fixed_points"]["confirmation"][role]["samples"],
                   **data["fixed_points"]["real"][role]["samples"]}
-        columns.append({"title": f"{LABELS[role]} 命中/虚警/漏检", "reason": "统一采用各方法的开发锁定阈值逐图计数",
-                        "values": {sid: _counts(result) for sid, result in values.items()}})
+        columns.append({"title": f"{LABELS[role]} $T_d$", "reason": "各方法使用各自在开发组锁定的阈值逐图评价",
+                        "values": {sid: format_detection_result(result) for sid, result in values.items()}})
     return {
         "experiment_id": experiment, "purpose": purpose, "sample_short_name": length,
         "method": {"directory": project_path(METHOD_DIR), "version": "1.4-pilot",
@@ -249,7 +256,9 @@ def _configuration(experiment, output, report, purpose, length, rows, data, desi
                                 if Path(path).suffix == ".tif"]},
         "evaluation": {"version": {"roi": METRIC_VERSION, "froc": "froc-v1.0"}, "metrics": ["SCRG", "BSF", "FROC"],
                        "report_response": {"key": "adaptive_split", "label": "自选形状双路字典"}, "report_columns": columns,
-                       "settings": {"locked_k": data["lock"]["k"], "froc": guide["evaluation"], "roi": RING}},
+                       "settings": {"locked_k": data["lock"]["k"], "froc": guide["evaluation"], "roi": RING,
+                                    "groups": {key: {item: group[item] for item in ("included_samples", "excluded_samples", "max_k_endpoint")}
+                                               for key, group in data["froc"].items()}}},
         "reader_report": _reader(rows, data, budget),
     }
 
@@ -290,16 +299,17 @@ def main():
     staging.mkdir()
     start = perf_counter()
     rows, groups = [], {}
+    locked_k = {}
     budget = cross["evaluation_plan"]["selection_budget_fppi"]
     try:
         for cohort in ("development", "confirmation", "real"):
             batch = [_score(sample, grid, apg, design, cross, guide, staging) for sample in samples if sample.group == cohort]
             rows.extend(batch)
-            groups[cohort] = sweep_responses(batch, staging, guide["evaluation"])
+            groups[cohort] = sweep_responses(batch, staging, guide["evaluation"], fixed_k_by_role=locked_k)
             if cohort == "development":
                 selection = {role: _at_budget(groups[cohort], role, budget) for role in LABELS}
-                lock = {"design_sha256": sha256(DESIGN.read_bytes()).hexdigest(),
-                        "k": {role: val["k"] for role, val in selection.items()}}
+                locked_k = {role: val["k"] for role, val in selection.items()}
+                lock = {"design_sha256": sha256(DESIGN.read_bytes()).hexdigest(), "k": locked_k}
                 digest = sha256(json.dumps(lock, sort_keys=True).encode()).hexdigest()
                 write_json(staging / "run.json", {"lock": lock, "lock_sha256": digest})
                 print("开发阈值已冻结，进入独立确认。", lock["k"], flush=True)

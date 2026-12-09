@@ -161,16 +161,72 @@ def _evaluation_value(value: str | int | float | list | None) -> str:
     return text
 
 
-def _evaluation_table(folder: Path, config: dict) -> str:
+def format_detection_rate(hits: int, truth_count: int) -> str:
+    if not truth_count:
+        return "未定义（0 个真值目标）"
+    percent = f"{100 * hits / truth_count:.1f}".removesuffix(".0")
+    return f"{percent}%（{hits}/{truth_count}）"
+
+
+def format_detection_result(point: dict) -> str:
+    rate = format_detection_rate(point["tp"], point["tp"] + point["fn"])
+    fppi = f"，FPPI {point['fppi']:.3g} 个/图" if "fppi" in point else ""
+    return f"{rate}{fppi}，虚警数 {point['fp']}，漏检数 {point['fn']}"
+
+
+def _single_image_detection_columns(record: dict) -> list[dict]:
+    evaluation = record.get("evaluation") or {}
+    froc = evaluation.get("froc") or {}
+    point = froc.get("display_point") or evaluation.get("detection") or {}
+    if not {"k", "tp", "fp", "fn"} <= point.keys():
+        return []
+    reason = f"使用原记录的展示阈值 k={point['k']:g}"
+    values = {
+        "目标检出率 $T_d$": format_detection_rate(point["tp"], point["tp"] + point["fn"]),
+        "虚警数": point["fp"],
+        "漏检数": point["fn"],
+    }
+    return [{"title": title, "reason": reason, "values": {"001": value}} for title, value in values.items()]
+
+
+def _single_image_froc_comparison(record: dict) -> str:
+    if "samples" in record:
+        return ""
+    evaluation = record.get("evaluation") or {}
+    points = (evaluation.get("froc") or {}).get("points")
+    if not points:
+        return ""
+
+    from 评价体系.froc import FROC_COMPARISON_BUDGETS, select_froc_budget_point
+
+    lines = [
+        "**FROC 两档预算回看**　从本图已保存的扫描结果选点。", "",
+        "| FPPI 预算（个/图） | 所用 k | 目标检出率 $T_d$ | 实际 FPPI（个/图） | 虚警数 | 漏检数 |",
+        "| ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for budget in FROC_COMPARISON_BUDGETS:
+        point = select_froc_budget_point(points, budget)
+        if point is None:
+            lines.append(f"| ≤ {budget:g} | — | 扫描未覆盖 | — | — | — |")
+            continue
+        rate = format_detection_rate(point["tp"], point["tp"] + point["fn"])
+        lines.append(f"| ≤ {budget:g} | {point['k']:g} | {rate} | {point['fppi']:.3g} | {point['fp']} | {point['fn']} |")
+    return "\n".join(lines)
+
+
+def _evaluation_table(config: dict, record: dict) -> str:
     evaluation = config.get("evaluation") or {}
     metrics = {item["name"] if isinstance(item, dict) else item for item in (evaluation.get("metrics") or [])}
-    record_path = folder / "run.json"
-    record = json.loads(record_path.read_text(encoding="utf-8-sig")) if record_path.is_file() else {}
     results = {item["sample_id"]: item for item in record["samples"]} if "samples" in record else {"001": record}
     has_fixed = bool({"SCRG", "BSF"} & metrics) or any(
         (item.get("evaluation") or {}).get("status") == "missing_roi" for item in results.values()
     )
     optional = evaluation.get("report_columns") or []
+    if "FROC" in metrics and "samples" not in record:
+        detection_columns = _single_image_detection_columns(record)
+        if detection_columns:
+            replaced = {"命中 / 标注", *(column["title"] for column in detection_columns)}
+            optional = [*detection_columns, *(column for column in optional if column["title"].strip() not in replaced)]
     if not has_fixed and not optional:
         return ""
 
@@ -218,7 +274,9 @@ def render_report(folder: Path, config: dict, config_path: Path, template_dir: P
     style = content.get("style", "A")
     template = TEMPLATES[style]
     layout = (template_dir / template).read_text(encoding="utf-8-sig")
-    evaluation_table = _evaluation_table(folder, config)
+    record_path = folder / "run.json"
+    record = json.loads(record_path.read_text(encoding="utf-8-sig")) if record_path.is_file() else {}
+    evaluation_table = _evaluation_table(config, record)
     evaluation_section = "## 逐图评价\n\n{{evaluation_table}}\n\n" if evaluation_table else ""
     layout = layout.replace("{{evaluation_section}}\n\n", evaluation_section)
     titles = re.findall(r"^## (.+)$", layout, re.M)
@@ -237,6 +295,8 @@ def render_report(folder: Path, config: dict, config_path: Path, template_dir: P
         findings.append("**猜测（未经验证）**　" + content["guess"].strip())
     for section in content.get("sections", []):
         findings.append(f"**{section['title']}**　{section['body']}")
+    if budget_comparison := _single_image_froc_comparison(record):
+        findings.append(budget_comparison)
     comparison = content.get("comparison", "").strip()
     if style == "B" and not comparison:
         raise ValueError("B 版需要比较对象，请填写 reader_report.comparison 或传 --comparison。")
@@ -254,8 +314,10 @@ def render_report(folder: Path, config: dict, config_path: Path, template_dir: P
 
 
 def publish_brief(folder: Path, report: Path, config: dict, config_path: Path, *, summary: str,
-                  confirmed: str, comparison: str = "") -> None:
+                  confirmed: str, comparison: str = "", sections: list[dict] | None = None) -> None:
     config["reader_report"] = {"style": "A", "summary": summary, "confirmed": confirmed}
+    if sections:
+        config["reader_report"]["sections"] = sections
     if comparison:
         config["reader_report"]["comparison"] = comparison
     config["previous_report_markdown"] = report.read_text(encoding="utf-8")

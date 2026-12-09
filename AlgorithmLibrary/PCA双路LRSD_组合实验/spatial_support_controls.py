@@ -2,12 +2,11 @@
 
 import argparse
 import json
-from math import ceil
 from pathlib import Path
 
 import numpy as np
 
-from 评价体系.froc import _evaluate_image, _read_annotation, _scan_values
+from 评价体系.froc import _evaluate_image, _read_annotation, segmented_scan_values, zero_candidate_k
 from 评价体系.froc_detector import load_target_map
 
 from .spatial_support_readout import ROOT, _standardize, supported_response
@@ -50,12 +49,12 @@ def compare(confirmation: Path | None) -> dict:
     for experiment, dual, raw in (("EXP_0004", "dictionary_split", "raw_clean"), ("EXP_0005", "circle_split", "raw_circle")):
         record, = archive_root.glob(f"{experiment}_*/run.json")
         dev.extend(_cases(record, "development", dual, raw))
-    grid = {k for bounds in settings["froc_k_ranges"] for k in _scan_values(*bounds)}
-    max_z = max((float(t.pixels.max()) - t.mean) / t.std for _, _, maps in dev for t in maps.values() if t.std)
-    grid.add(float(max(max(grid), ceil(max_z) + 1)))
+    endpoint = zero_candidate_k((target, float(target.pixels.max()))
+                                for _, _, maps in dev for target in maps.values())
+    thresholds = segmented_scan_values(settings["froc_k_ranges"], endpoint)
     results = {}
     for role in dev[0][2]:
-        points = [(*_count(dev, role, k), k) for k in grid]
+        points = [(*_count(dev, role, k), k) for k in thresholds]
         feasible = [p for p in points if p[1] <= len(dev)]
         tp, fp, k = max(feasible, key=lambda p: (p[0], -p[1], p[2]))
         results[role] = {"k": k, "development_tp": tp, "development_fp": fp}

@@ -13,17 +13,21 @@ import cv2
 import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view
 
-from AlgorithmLibrary.Common.archive import TEMPLATE_DIR, archive_path, render_report, sample_folder, validate_outputs
+from AlgorithmLibrary.Common.archive import (
+    TEMPLATE_DIR, archive_path, format_detection_rate, format_detection_result, render_report, sample_folder, validate_outputs,
+)
 from AlgorithmLibrary.IPI.ipi import PatchGrid
 from AlgorithmLibrary.IPI.run import METRIC_VERSION, RING, ROOT, preview_path, project_path
 from AlgorithmLibrary.IPI.run_pca_components import read_json, write_json, write_png
+from 评价体系.froc import FROC_COMPARISON_BUDGETS
 from 评价体系.scrg_bsf import evaluate_scrg_bsf, read_roi
 
 from .evaluation import sweep_responses
 from .guided import run_ablation
 from .guided_pilot_inputs import PilotSample, prepare_samples
 from .run import GRID_KEYS, METHOD_DIR
-from .run_guided_pilot import _at_budget, _at_k, _counts, _limits, _metric, _tiff
+from .run_guided_pilot import _at_budget, _at_k, _limits, _metric, _tiff
+from .report import format_operating_point
 
 
 DESIGN = METHOD_DIR / "hot_pixel_pilot.yaml"
@@ -158,23 +162,27 @@ def _report(rows: list[dict], groups: dict, evaluation: dict) -> dict:
     hot_count = sum(item["hot_pixel_count"] for item in masks)
     target_count = sum(item["target_center_count"] for item in masks)
     masked_targets = sum(item["masked_target_centers"] for item in masks)
+    lower_budget, higher_budget = FROC_COMPARISON_BUDGETS
     table = [
-        "| 响应 | FPPI≤0.5 Pd | FPPI≤1 Pd | FPPI≤1 实际虚警 | 合成固定 k 命中/虚警/漏检 | 实拍固定 k 命中/虚警/漏检 | 合成 SCRG | 合成局部 BSF |",
-        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        f"| 响应 | 合成回看 $P_d$ · FPPI≤{lower_budget:g} | 合成回看 $P_d$ · FPPI≤{higher_budget:g} | 合成固定 k 对照 | 实拍固定 k 对照 | 合成 SCRG | 合成局部 BSF |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for role, name in LABELS.items():
-        point = fitted[role]
         roi = [entry for row in rows if row["group"] == "synthetic" for entry in row["roi_scores"][role]]
+        lower_point, higher_point = (_at_budget(synthetic, role, limit) for limit in FROC_COMPARISON_BUDGETS)
         table.append(
-            f"| {name} | {_at_budget(synthetic, role, 0.5)['tp']}/{truth} | {point['tp']}/{truth} | "
-            f"{point['fp']}/{len(synthetic['included_samples'])} 帧 | {_counts(_at_k(synthetic, role, k))} | "
-            f"{_counts(_at_k(real, role, k))} | {_metric(roi, 'scrg')} | {_metric(roi, 'bsf_local')} |"
+            f"| {name} | {format_operating_point(lower_point)} | {format_operating_point(higher_point)} | "
+            f"{format_detection_result(_at_k(synthetic, role, k))} | {format_detection_result(_at_k(real, role, k))} | "
+            f"{_metric(roi, 'scrg')} | {_metric(roi, 'bsf_local')} |"
         )
     clean_delta = fitted["uniform_clean"]["tp"] - fitted["legacy_clean"]["tp"]
     raw_delta = fitted["uniform"]["tp"] - fitted["legacy"]["tp"]
     summary = (
-        f"合成 FPPI≤{budget:g} 时，IPI、旧双路、PC 整图降阈的命中分别为 "
-        + "、".join(f"{fitted[role]['tp']}/{truth}→{fitted[f'{role}_clean']['tp']}/{truth}" for role in METHODS)
+        f"合成 FPPI≤{budget:g} 个/图时，IPI、旧双路、PC 整图降阈的目标检出率分别为 "
+        + "、".join(
+            f"{format_detection_rate(fitted[role]['tp'], truth)}→{format_detection_rate(fitted[f'{role}_clean']['tp'], truth)}"
+            for role in METHODS
+        )
         + "，箭头表示同一方案应用亮点校正前后。"
     )
     return {
@@ -212,9 +220,9 @@ def _config(experiment_id: str, pilot: dict, design: dict, base: Path, params: d
     for role in LABELS:
         counts = {**_at_budget(groups["synthetic"], role, budget)["samples"], **_at_k(groups["real"], role, k)["samples"]}
         columns.append({
-            "title": f"{LABELS[role]} 命中/虚警/漏检",
+            "title": f"{LABELS[role]} $T_d$",
             "reason": f"合成列为各法 FPPI≤{budget:g} 的取用工作点计数，实拍统一 k={k:g}",
-            "values": {sid: _counts(point) for sid, point in counts.items()},
+            "values": {sid: format_detection_result(point) for sid, point in counts.items()},
         })
     return {
         "experiment_id": experiment_id, "purpose": purpose, "sample_short_name": short_name,
@@ -237,7 +245,7 @@ def _config(experiment_id: str, pilot: dict, design: dict, base: Path, params: d
                        "metrics": ["SCRG", "BSF", "FROC"], "report_response": {"key": "uniform_clean", "label": "PC 整图降阈与亮点校正"},
                        "report_columns": columns,
                        "settings": {"roi": RING, "froc": eval_spec, "domain": "shared covered region",
-                                    "groups": {key: {item: value[item] for item in ("included_samples", "excluded_samples")}
+                                    "groups": {key: {item: value[item] for item in ("included_samples", "excluded_samples", "max_k_endpoint")}
                                                for key, value in groups.items()}}},
         "reader_report": _report(rows, groups, eval_spec),
     }
@@ -273,8 +281,10 @@ def main() -> None:
     staging.mkdir()
     try:
         rows = [_sample(sample, grid, apg, design, pilot, staging) for sample in samples]
+        fixed_k = {role: design["evaluation"]["fixed_k"] for role in LABELS}
         groups = {
-            key: sweep_responses([row for row in rows if row["group"] == key], staging, design["evaluation"])
+            key: sweep_responses([row for row in rows if row["group"] == key], staging, design["evaluation"],
+                                 fixed_k_by_role=fixed_k)
             for key in ("synthetic", "real")
         }
         sources = [DESIGN, design_path, Path(__file__), ROOT / design["ipi_method"], ROOT / "AlgorithmLibrary/IPI/ipi.py"]

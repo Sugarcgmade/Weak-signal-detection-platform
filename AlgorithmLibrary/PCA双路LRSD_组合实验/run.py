@@ -1,6 +1,8 @@
 """运行 ichoose_less 五图的 IPI、OC、PC 和矩阵融合对照。"""
 
-from AlgorithmLibrary.Common.archive import archive_path, publish_brief, sample_folder, validate_outputs
+from AlgorithmLibrary.Common.archive import (
+    archive_path, format_detection_result, publish_brief, sample_folder, validate_outputs,
+)
 
 import argparse
 from dataclasses import dataclass
@@ -269,7 +271,7 @@ def main() -> None:
             write_json(staging / ".progress.json", {"samples": rows})
 
         from .evaluation import sweep_responses
-        from .report import make_report
+        from .report import froc_tables, make_report
 
         print("开始四路组级 FROC 评价。", flush=True)
         froc = sweep_responses(rows, staging, method["parameters"])
@@ -286,12 +288,17 @@ def main() -> None:
         validate_outputs(staging, config["output"])
         zero_points = {role: next((p for p in points if p["budget"] == 0), None)
                        for role, points in froc["operating_points"].items()}
-        finding = f"组级 FROC 纳入 {len(froc['included_samples'])} 张图、{froc['truth_count']} 个目标。"
-        if zero_points.get("ipi") and zero_points.get("sum"):
-            finding += f"零虚警时 IPI 命中 {zero_points['ipi']['tp']} 个，双路融合命中 {zero_points['sum']['tp']} 个。"
+        truth_count = froc["truth_count"]
+        finding = f"组级 FROC 纳入 {len(froc['included_samples'])} 张图、{truth_count} 个目标。"
+        config["evaluation"]["report_columns"] = [
+            {"title": f"{ROLES[role]} $T_d$", "reason": "使用本组扫描所得的零虚警工作点逐图评价",
+             "values": {sid: format_detection_result(sample) for sid, sample in point["samples"].items()}}
+            for role, point in zero_points.items() if point
+        ]
         publish_brief(staging, staging / report_name, config, config_path,
-                      summary=f"在同一组输入上比较了 IPI、仅 PC、仅 OC 和块矩阵双路融合。",
-                      confirmed=finding, comparison="同一输入、标注和有效覆盖区内比较四路响应。")
+                      summary="在同一组输入上比较了 IPI、仅 PC、仅 OC 和块矩阵双路融合。",
+                      confirmed=finding, comparison="同一输入、标注和有效覆盖区内比较四路响应。",
+                      sections=[{"title": "两档 FPPI 整组对照", "body": "\n".join(froc_tables(froc, method["parameters"]))}])
         file = config_path.open("x", encoding="utf-8")
         try:
             with file:
