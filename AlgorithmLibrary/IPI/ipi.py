@@ -1,11 +1,20 @@
 """Gao et al. (2013) IPI decomposition for non-commercial research."""
 
 from dataclasses import dataclass
+from bisect import bisect_right
 from itertools import product
 from math import ceil, hypot, isfinite, sqrt
+from time import perf_counter
 from typing import Callable
 
 import numpy as np
+
+
+GRID_KEYS = ("patch_height", "patch_width", "y_step", "x_step")
+APG_KEYS = (
+    "lambda_weight", "continuation_decay", "mu_floor_factor", "tolerance",
+    "max_iterations", "rank_stability_iterations", "cardinality_tolerance", "rank_limit_fraction",
+)
 
 
 @dataclass(frozen=True)
@@ -15,8 +24,13 @@ class PatchGrid:
     patch_width: int
     y_step: int
     x_step: int
+    boundary_mode: str = "legacy"
+    row_positions: tuple[int, ...] | None = None
+    column_positions: tuple[int, ...] | None = None
 
     def __post_init__(self) -> None:
+        if self.boundary_mode not in ("legacy", "edge"):
+            raise ValueError("boundary_mode 须为 legacy 或 edge。")
         for length, patch, step in zip(
             self.image_shape, (self.patch_height, self.patch_width), (self.y_step, self.x_step)
         ):
@@ -24,12 +38,23 @@ class PatchGrid:
                 raise ValueError("每轴须满足 1 ≤ 步长 ≤ 窗口尺寸 ≤ 图像尺寸，且窗口和步长须为整数。")
 
     @property
-    def rows(self) -> range:
-        return range(0, self.image_shape[0] - self.patch_height + 1, self.y_step)
+    def rows(self):
+        return self.row_positions if self.row_positions is not None else self._positions(self.image_shape[0], self.patch_height, self.y_step)
 
     @property
-    def columns(self) -> range:
-        return range(0, self.image_shape[1] - self.patch_width + 1, self.x_step)
+    def columns(self):
+        return self.column_positions if self.column_positions is not None else self._positions(self.image_shape[1], self.patch_width, self.x_step)
+
+    def _positions(self, length: int, patch: int, step: int):
+        positions = range(0, length - patch + 1, step)
+        if self.boundary_mode == "edge" and positions[-1] != length - patch:
+            return (*positions, length - patch)
+        return positions
+
+    @staticmethod
+    def _overlap(positions, patch):
+        return max(i - bisect_right(positions, value - patch, 0, i + 1) + 1
+                   for i, value in enumerate(positions))
 
     @property
     def covered_shape(self) -> tuple[int, int]:
@@ -53,13 +78,13 @@ class PatchGrid:
             raise ValueError("Patch-Image 矩阵尺寸与窗口网格不一致。")
         image = np.zeros(self.image_shape, dtype=np.float64)
         covered_height, covered_width = self.covered_shape
-        overlap_y = ceil(self.patch_height / self.y_step)
-        overlap_x = ceil(self.patch_width / self.x_step)
+        overlap_y = self._overlap(self.rows, self.patch_height)
+        overlap_x = self._overlap(self.columns, self.patch_width)
         for top in range(0, covered_height, 64):
             bottom = min(top + 64, covered_height)
             values = np.full((bottom - top, covered_width, overlap_y * overlap_x), np.nan)
-            first_row = max(0, (top - self.patch_height) // self.y_step + 1)
-            last_row = min(len(self.rows), (bottom - 1) // self.y_step + 1)
+            first_row = bisect_right(self.rows, top - self.patch_height)
+            last_row = bisect_right(self.rows, bottom - 1)
             for row_index in range(first_row, last_row):
                 y = self.rows[row_index]
                 start, stop = max(y, top), min(y + self.patch_height, bottom)
@@ -98,12 +123,74 @@ class APGResult:
     trace: list[dict[str, int | float]]
 
 
+@dataclass(frozen=True)
+class IPIImageResult:
+    background: np.ndarray
+    target: np.ndarray
+    grid: PatchGrid
+    offset: float
+    scale: float
+    mu_floor: float
+    stop_reason: str
+    trace: list[dict[str, int | float]]
+    apg_seconds: float
+
+
+def validate_image(image: np.ndarray) -> None:
+    if image.ndim != 2 or not image.size or image.dtype.kind not in "iuf" or not np.isfinite(image).all():
+        raise ValueError("需要非空、像素有限的二维灰度图像。")
+
+
+def prepare_image_parameters(shape: tuple[int, int], parameters: dict) -> tuple[PatchGrid, dict]:
+    grid = PatchGrid(shape, *(parameters[name] for name in GRID_KEYS), parameters.get("boundary_mode", "legacy"))
+    solver = {key: value for key, value in parameters.items() if key not in (*GRID_KEYS, "boundary_mode")}
+    if solver.get("lambda_weight") is None:
+        solver["lambda_weight"] = 1 / sqrt(max(shape))
+    if min(grid.matrix_shape) < 4:
+        raise ValueError("IPI 需要至少四个奇异值来设置 μ。请检查窗口和步长。")
+    validate_apg_parameters(**solver)
+    return grid, solver
+
+
+def decompose_image(
+    image: np.ndarray, *, progress: Callable[[dict[str, int | float]], None] | None = None, **parameters,
+) -> IPIImageResult:
+    """Run IPI on a grayscale array and reconstruct in the original intensity units."""
+    validate_image(image)
+    grid, solver = prepare_image_parameters(image.shape, parameters)
+    observed = grid.extract(image)
+    offset, scale = normalize_patch_image(observed)
+    started = perf_counter()
+    result = solve_apg(observed, **solver, progress=progress)
+    apg_seconds = perf_counter() - started
+    del observed
+    background, target = grid.reconstruct(result.background), grid.reconstruct(result.target)
+    height, width = grid.covered_shape
+    background[:height, :width] *= scale
+    background[:height, :width] += offset
+    target *= scale
+    return IPIImageResult(background, target, grid, offset, scale, result.mu_floor, result.stop_reason,
+                          result.trace, apg_seconds)
+
+
 def shrink_singular_values(matrix: np.ndarray, threshold: float) -> tuple[np.ndarray, int]:
     left, singular_values, right = np.linalg.svd(matrix, full_matrices=False)
     rank = int(np.count_nonzero(singular_values > threshold))
     background = np.empty_like(matrix)
     np.matmul((left[:, :rank] * (singular_values[:rank] - threshold)), right[:rank], out=background)
     return background, rank
+
+
+def validate_apg_parameters(
+    lambda_weight: float, continuation_decay: float, mu_floor_factor: float, tolerance: float,
+    max_iterations: int, rank_stability_iterations: int, cardinality_tolerance: int, rank_limit_fraction: float,
+) -> None:
+    if not all(isfinite(value) and value > 0 for value in (lambda_weight, mu_floor_factor, tolerance)):
+        raise ValueError("λ、μ 下限系数和收敛容差须为正有限数。")
+    if not 0 < continuation_decay < 1 or not 0 < rank_limit_fraction <= 1:
+        raise ValueError("μ 递减系数须介于 0 和 1 之间，秩上限比例须介于 0 和 1（含）之间。")
+    if any(type(value) is not int or value < 1 for value in (max_iterations, rank_stability_iterations, cardinality_tolerance)):
+        raise ValueError("最大迭代数、秩稳定次数和稀疏项非零数容差须为正整数。")
 
 
 def solve_apg(
@@ -123,12 +210,8 @@ def solve_apg(
     """Solve paper Eq. (10) with the continuation and stops in APG_IR.m."""
     if observed.ndim != 2 or min(observed.shape) < 4:
         raise ValueError("IPI 需要至少四个奇异值来设置 μ。请检查窗口和步长。")
-    if not all(isfinite(value) and value > 0 for value in (lambda_weight, mu_floor_factor, tolerance)):
-        raise ValueError("λ、μ 下限系数和收敛容差须为正有限数。")
-    if not 0 < continuation_decay < 1 or not 0 < rank_limit_fraction <= 1:
-        raise ValueError("μ 递减系数须介于 0 和 1 之间，秩上限比例须介于 0 和 1（含）之间。")
-    if any(type(value) is not int or value < 1 for value in (max_iterations, rank_stability_iterations, cardinality_tolerance)):
-        raise ValueError("最大迭代数、秩稳定次数和稀疏项非零数容差须为正整数。")
+    validate_apg_parameters(lambda_weight, continuation_decay, mu_floor_factor, tolerance, max_iterations,
+                            rank_stability_iterations, cardinality_tolerance, rank_limit_fraction)
 
     singular_values = np.linalg.svd(observed, compute_uv=False)
     mu = float(singular_values[1])

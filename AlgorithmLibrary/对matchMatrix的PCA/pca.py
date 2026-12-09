@@ -1,10 +1,11 @@
 """逐图对 IPI 的 Patch Matrix 做中心化 PCA。"""
 
 from dataclasses import dataclass
+from bisect import bisect_right
 
 import numpy as np
 
-from AlgorithmLibrary.IPI.ipi import PatchGrid
+from AlgorithmLibrary.IPI.ipi import PatchGrid, validate_image
 
 
 PATCH_BATCH_BYTES = 64 * 1024**2
@@ -28,7 +29,9 @@ def validate_components(grid: PatchGrid, n_components: int) -> None:
 
 def _extract_rows(image: np.ndarray, grid: PatchGrid, first: int, stop: int) -> tuple[PatchGrid, np.ndarray]:
     band = image[grid.rows[first] : grid.rows[stop - 1] + grid.patch_height]
-    band_grid = PatchGrid(band.shape, grid.patch_height, grid.patch_width, grid.y_step, grid.x_step)
+    band_grid = PatchGrid(band.shape, grid.patch_height, grid.patch_width, grid.y_step, grid.x_step,
+                          grid.boundary_mode, tuple(y - grid.rows[first] for y in grid.rows[first:stop]),
+                          tuple(grid.columns))
     return band_grid, band_grid.extract(band)
 
 
@@ -80,8 +83,8 @@ def decompose(image: np.ndarray, grid: PatchGrid, n_components: int) -> PCAResul
     for top in range(0, covered_height, band_height):
         bottom = min(top + band_height, covered_height)
         # 保留所有覆盖当前条带的块，确保中位数与整矩阵重建一致。
-        first = max(0, (top - grid.patch_height) // grid.y_step + 1)
-        stop = min(len(grid.rows), (bottom - 1) // grid.y_step + 1)
+        first = bisect_right(grid.rows, top - grid.patch_height)
+        stop = bisect_right(grid.rows, bottom - 1)
         band_grid, patches = _extract_rows(image, grid, first, stop)
         patches -= mean
         projected = basis @ (basis.T @ patches)
@@ -95,3 +98,12 @@ def decompose(image: np.ndarray, grid: PatchGrid, n_components: int) -> PCAResul
     # 同一输出像素在所有原始块中取同一个值，因此这等价于逐块残差的中位数重建。
     oc[covered] = image[covered] - pc[covered]
     return PCAResult(pc, oc, leading / (samples - 1), leading / total if total > 0 else None, solver)
+
+
+def decompose_image(
+    image: np.ndarray, *, patch_height: int, patch_width: int, y_step: int, x_step: int, n_components: int,
+    boundary_mode: str = "legacy",
+) -> PCAResult:
+    """Run centered PCA directly on a grayscale array."""
+    validate_image(image)
+    return decompose(image, PatchGrid(image.shape, patch_height, patch_width, y_step, x_step, boundary_mode), n_components)

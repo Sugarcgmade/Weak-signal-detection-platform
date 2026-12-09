@@ -6,9 +6,11 @@ Chenqiang Gao、Deyu Meng、Yi Yang、Yongtao Wang、Xiaofang Zhou、Alexander G
 
 ## 模型与实现
 
+分块支持 `boundary_mode`：`legacy` 保留作者源码的固定步长及边缘未覆盖行为；`edge` 在最后一个常规窗口未贴边时补充贴边窗口，保证输入图像完整覆盖。实验入口默认 `edge`；运行时用 `--boundary-mode legacy` 复现原版。两种模式均使用原图像素和固定窗口尺寸，重叠处按中位数重建。实验配置记录实际模式。贴边窗口改变矩阵及覆盖次数，不能将结果直接视为原版复现，也不能预设检出效果提高。
+
 1. 按先横向、后纵向的顺序提取重叠块。块内按 MATLAB 列优先顺序展平，每块对应矩阵 `D` 的一列。对 `D` 执行作者代码中的 `mat2gray`。
 2. 按论文式 (10) 求解 $\min_{B,T}\|B\|_*+\lambda\|T\|_1+\|D-B-T\|_F^2/(2\mu)$。核范数偏好能由少数模式描述的背景，元素的 L1 范数偏好稀疏目标。APG 使用两步动量外推与固定步长 `1/2`。背景更新将奇异值减去 `μ/2` 并截零，目标更新对元素施加 `λμ/2` 的有符号软阈值。
-3. 将 `B` 和 `T` 的列分别放回原坐标，每个像素分别取覆盖它的块值的中位数。窗口网格和未覆盖处的零值沿用作者代码。
+3. 将 `B` 和 `T` 的列分别放回原坐标，每个像素分别取覆盖它的块值的中位数。`legacy` 沿用作者的窗口网格及未覆盖处填零；`edge` 添加贴边窗口以覆盖整图。
 
 | 设置 | 原论文 | 公开 MATLAB 源码与本方案默认值 |
 | --- | --- | --- |
@@ -24,8 +26,9 @@ Chenqiang Gao、Deyu Meng、Yi Yang、Yongtao Wang、Xiaofang Zhou、Alexander G
 - `ipi.py` 保存分块、APG 和重建。`run.py` 支持在同一实验中逐张处理及归档。`method.yaml` 保存可人工修改的参数，沿用已有方案的 JSON 兼容 YAML 格式。
 - `solve_apg` 默认使用原经济型 SVD 做奇异值软阈值。组合方案可传入等价的背景更新函数，与原版 IPI 共用迭代和停止条件。
 - 从项目根目录运行 `.\.venv\Scripts\python.exe -m AlgorithmLibrary.IPI.run --experiment-id EXP_0001`。`--sample-directory` 可接收一个或多个合成样本目录，每个目录须包含 `metadata.json` 及其中指定的混合图。每次用新实验编号。
-- 提亮样本的命令为 `.\.venv\Scripts\python.exe -m AlgorithmLibrary.IPI.run --experiment-id EXP_0002 --sample-directory '输入图像/Synthetic/多弱光斑_复杂噪声_2448x2048_提亮/001'`。上述两个编号为已归档实验，复跑时改用新编号。归档实验使用 `OPENBLAS_NUM_THREADS=8`。
-- `--image` 可依次传入 `Public/<数据集名>/`、`Real/` 或 `ichoose/` 下的图像原路径。RGB 图按作者代码的 `rgb2gray` 转为同位深灰度，带全不透明 Alpha 的图像先取三个颜色通道。原始文件按原格式归档。
+- 提亮样本的原版命令为 `.\.venv\Scripts\python.exe -m AlgorithmLibrary.IPI.run --experiment-id EXP_0002 --boundary-mode legacy --sample-directory '输入图像/Synthetic/多弱光斑_复杂噪声_2448x2048_提亮/001'`。上述两个编号为已归档实验，复跑时改用新编号。归档实验使用 `OPENBLAS_NUM_THREADS=8`。
+- `--image` 可依次传入项目内图像的实际路径。RGB 图按作者代码的 `rgb2gray` 转为同位深灰度，带全不透明 Alpha 的图像先取三个颜色通道。原始文件按原格式归档。
+- `--sample-directory` 自动读取生成记录指向的 `target_rois`，也支持与 D 同名的 `.weaklight.json`。有明确标注时优先用指定文件。自动读取的框逐个评价，空标注保留在输入记录中。
 - 单图可用 `--roi` 和可选的 `--roi-index`。多图如需逐张指定标注，每张使用一次 `--sample 输入路径 [标注路径 [框序号]]`。输入可为图像文件，也可为带生成记录的合成样本目录，框序号从 0 开始。例如以下命令直接读取 `ichoose` 分组里的两张图。
 
   ```powershell
@@ -80,6 +83,13 @@ $env:OPENBLAS_NUM_THREADS = '8'
 | 1.0 | 同一个实验处理多张图 | 每张图沿用原单图分解和评价，按样本编号对应产物、参数、标注和数值记录。多张图生成同一份多图报告。 |
 | 1.0 | 自采图像输入 | 从 `Real` 原路径读取图像及矩形标注，沿用公开图像的灰度读取、APG 和重建流程，配置记录实际来源。 |
 | 1.0 | 代表性样本集与批次输入检查 | 直接读取 `ichoose` 中的图像或合成样本，求解前检查整批输入。灰度转换沿用原有权重，报告按样本编号和短名查找逐图结果。 |
+| 1.0 | 独立读取精选子集 | 支持直接读取 `ichoose_less` 中的图像及合成样本，配置记录实际输入目录；不改变分解或评价计算。 |
+| 1.0 | 可选贴边补窗 | 新实验入口默认 `edge`，用 `legacy` 保留作者窗口行为；配置记录实际模式。 |
 | 1.0 | PCA 重建图的 LRSD 对照入口 | 复用同一个 APG 求解器，以原始尺度在重建图的有效区进行分解。 |
 
 归档按 `--purpose` 指定的实验目的和样本短名命名，样本内原图与分量同目录。[阅读与归档](../../输出与评价/README.md)
+## 从图像数组调用
+
+`AlgorithmLibrary.IPI.ipi.decompose_image(image, **parameters)` 接受灰度数组，以及实验 YAML 中的窗口、步长和 APG 参数。结果提供原强度尺度的背景与目标、覆盖区及 APG 轨迹。调用者可用 `AlgorithmLibrary.IPI.run.matlab_grayscale` 预处理 OpenCV 解码的彩色图。
+
+`AlgorithmLibrary.IPI.run_pca_components.solve_component(image, covered_shape, parameters)` 将已重建的 PC 或 OC 在指定覆盖区直接送入 APG，沿用原图强度尺度。复现时根据实验配置读取对应 PCA 分量、原图、标注及原始结果。

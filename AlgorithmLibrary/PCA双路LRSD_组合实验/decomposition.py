@@ -5,7 +5,9 @@ from time import perf_counter
 
 import numpy as np
 
-from AlgorithmLibrary.IPI.ipi import PatchGrid, normalize_patch_image, shrink_singular_values, solve_apg
+from AlgorithmLibrary.IPI.ipi import (
+    PatchGrid, normalize_patch_image, prepare_image_parameters, shrink_singular_values, solve_apg, validate_image,
+)
 from AlgorithmLibrary.对matchMatrix的PCA.pca import PATCH_BATCH_BYTES, _fit, validate_components
 
 
@@ -55,7 +57,7 @@ def decompose(
     grid: PatchGrid,
     components: int,
     parameters: dict,
-    progress: Callable[[str, dict], None],
+    progress: Callable[[str, dict], None] | None = None,
 ) -> tuple[dict[str, np.ndarray], dict]:
     pc, oc, summary = split_matrix(image, grid, components)
     use_gram = pc.shape[1] >= 4 * pc.shape[0]
@@ -65,9 +67,11 @@ def decompose(
     solver_summary = {}
 
     def solve(matrix: np.ndarray, role: str) -> np.ndarray:
-        progress(role, {})
+        if progress is not None:
+            progress(role, {})
         start = perf_counter()
-        result = solve_apg(matrix, **parameters, progress=lambda entry: progress(role, entry), background_step=background_step)
+        callback = (lambda entry: progress(role, entry)) if progress is not None else None
+        result = solve_apg(matrix, **parameters, progress=callback, background_step=background_step)
         solver_summary[role] = {"apg_seconds": perf_counter() - start, "stop_reason": result.stop_reason,
                                 "mu_floor": result.mu_floor, "trace": result.trace}
         return result.target
@@ -88,3 +92,12 @@ def decompose(
         response *= scale
     summary["apg"] = solver_summary
     return responses, summary
+
+
+def decompose_image(
+    image: np.ndarray, *, n_components: int, progress: Callable[[str, dict], None] | None = None, **parameters,
+) -> tuple[dict[str, np.ndarray], dict]:
+    """Run the signed PC/OC fusion directly on a grayscale array."""
+    validate_image(image)
+    grid, solver = prepare_image_parameters(image.shape, parameters)
+    return decompose(image, grid, n_components, solver, progress)

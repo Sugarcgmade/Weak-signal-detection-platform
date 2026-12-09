@@ -15,11 +15,38 @@ import numpy as np
 from urllib.parse import unquote
 
 from AlgorithmLibrary.Common.archive import compose
+from 实验管理.replay_manifest import CODE_BY_METHOD, SOURCE_ROOT
 from . import run as ipi_run
 from .ipi import PatchGrid, solve_apg
 
 
 class IPITest(unittest.TestCase):
+    def test_edge_windows_cover_image_and_reconstruct_all_overlaps(self):
+        image = np.arange(128 * 128, dtype=np.float64).reshape(128, 128)
+        grid = PatchGrid(image.shape, 50, 50, 10, 10, "edge")
+        self.assertEqual(list(grid.rows), [0, 10, 20, 30, 40, 50, 60, 70, 78])
+        self.assertEqual(grid.matrix_shape, (2500, 81))
+        np.testing.assert_array_equal(grid.reconstruct(grid.extract(image)), image)
+        matrix = np.broadcast_to(np.arange(81), grid.matrix_shape)
+        rebuilt = grid.reconstruct(matrix)
+        expected = [i * len(grid.columns) + j for i, y in enumerate(grid.rows)
+                    for j, x in enumerate(grid.columns) if y <= 119 < y + 50 and x <= 119 < x + 50]
+        self.assertEqual(rebuilt[119, 119], np.median(expected))
+        self.assertEqual(PatchGrid((130, 130), 50, 50, 10, 10, "edge").rows[-1], 80)
+
+    def test_edge_pca_batched_reconstructs_full_image(self):
+        from AlgorithmLibrary.对matchMatrix的PCA import pca
+        image = np.random.default_rng(8).random((26, 29))
+        grid = PatchGrid(image.shape, 8, 8, 5, 5, "edge")
+        with patch.object(pca, "PATCH_BATCH_BYTES", 8 * 8 * len(grid.columns) * 8 * 2):
+            result = pca.decompose(image, grid, 3)
+        self.assertEqual(grid.covered_shape, image.shape)
+        np.testing.assert_allclose(result.pc + result.oc, image, atol=1e-12)
+        mean, basis, _, _, _ = pca._fit(image, grid, 3, 2)
+        patches = grid.extract(image)
+        expected = basis @ (basis.T @ (patches - mean)) + mean
+        np.testing.assert_allclose(result.pc, grid.reconstruct(expected), atol=1e-12)
+
     def test_patch_columns_follow_matlab_order(self):
         image = np.arange(30, dtype=np.float32).reshape(5, 6)
         grid = PatchGrid(image.shape, 3, 2, 2, 2)
@@ -224,6 +251,75 @@ class ExperimentRunTest(unittest.TestCase):
         self.assertEqual(report.count("001 · SIRST_Misc_1"), 2)
         self.assertEqual(report.count("002 · SyntheticSpot_001"), 2)
 
+    def test_ichoose_less_is_independent_for_public_and_synthetic_inputs(self):
+        photo = self.make_image("SIRST", (16, 17), seed=2, source_type="ichoose_less", stem="Misc_1")
+        synthetic = self.root / "输入图像" / "ichoose_less" / "SyntheticSpot" / "001"
+        synthetic.mkdir(parents=True)
+        mixed = synthetic / "D.tif"
+        pixels = np.linspace(0, 1, 16 * 17, dtype=np.float32).reshape(16, 17)
+        ok, encoded = cv2.imencode(".tif", pixels)
+        self.assertTrue(ok)
+        mixed.write_bytes(encoded.tobytes())
+        (synthetic / "metadata.json").write_text(json.dumps({
+            "dataset_name": "SyntheticSpot", "image_id": "001", "files": {"D": mixed.name},
+            "image": {"height": 16, "width": 17, "dtype": "float32", "channels": 1, "format": "TIFF"},
+        }), encoding="utf-8")
+        self.assertFalse((self.root / "输入图像" / "ichoose").exists())
+        with patch("sys.argv", ["run.py", "--sample", str(photo), "--sample", str(synthetic)]):
+            ipi_run.main()
+        records = self.read_config("EXP_0001")["inputs"]["samples"]
+        self.assertEqual([record["source_type"] for record in records], ["ichoose_less", "ichoose_less"])
+        self.assertEqual([self.root / record["image"] for record in records], [photo, mixed])
+        self.assertFalse((self.root / "输入图像" / "ichoose").exists())
+
+    def test_config_records_inputs_parameters_code_environment_and_outputs(self):
+        for name in CODE_BY_METHOD["IPI"]:
+            target = self.root / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(SOURCE_ROOT / name, target)
+        image = self.make_image("自编号扫描", (16, 17), seed=2, source_type="自定义目录")
+        annotation = image.with_suffix(".weaklight.json")
+        annotation.write_text(json.dumps({
+            "image_id": image.stem, "image_width": 17, "image_height": 16,
+            "roi": {"x": 2, "y": 2, "w": 3, "h": 3},
+        }), encoding="utf-8")
+        ipi_run.run("EXP_0001", image_file=image, roi_path=annotation)
+        config = self.read_config("EXP_0001")
+        self.assertEqual(self.root / config["inputs"]["images"], image)
+        self.assertEqual(self.root / config["inputs"]["annotations"], annotation)
+        self.assertTrue(config["inputs"]["settings"]["sha256"])
+        self.assertTrue(config["inputs"]["settings"]["annotation_sha256"])
+        self.assertEqual(config["method"]["entry_point"], "AlgorithmLibrary.IPI.run")
+        self.assertEqual(config["method"]["parameters"]["patch_height"], 4)
+        self.assertTrue(config["replay"]["code_sha256"])
+        self.assertTrue(config["replay"]["environment"]["python"])
+        self.assertEqual(set(config["replay"]["tolerance"]), {"atol", "rtol"})
+        self.assertTrue((self.root / config["output"]["target_response"]).is_file())
+
+    def test_synthetic_config_records_generated_annotations_and_scores_all_boxes(self):
+        sample = self.root / "输入图像" / "自定义合成" / "001"
+        sample.mkdir(parents=True)
+        mixed = sample / "D_混合图像.tif"
+        pixels = np.random.default_rng(2).random((16, 17), dtype=np.float32)
+        self.assertTrue(cv2.imencode(".tif", pixels)[0])
+        mixed.write_bytes(cv2.imencode(".tif", pixels)[1].tobytes())
+        annotation = mixed.with_suffix(".weaklight.json")
+        annotation.write_text(json.dumps({
+            "image_id": mixed.stem, "image_width": 17, "image_height": 16,
+            "rois": [{"x": 2, "y": 2, "w": 3, "h": 3}, {"x": 10, "y": 10, "w": 3, "h": 3}],
+        }), encoding="utf-8")
+        (sample / "metadata.json").write_text(json.dumps({
+            "dataset_name": sample.parent.name, "image_id": sample.name,
+            "files": {"D": mixed.name, "target_rois": annotation.name},
+            "image": {"height": 16, "width": 17, "dtype": "float32", "channels": 1, "format": "TIFF"},
+        }), encoding="utf-8")
+        with patch.object(ipi_run, "replay_manifest", return_value={}):
+            output = ipi_run.run("EXP_0001", sample_directory=sample)
+        config = self.read_config("EXP_0001")
+        summary = json.loads((output / "run.json").read_text(encoding="utf-8"))
+        self.assertEqual(self.root / config["inputs"]["annotations"], annotation)
+        self.assertEqual([item["roi_index"] for item in summary["evaluation"]["per_roi"]], [0, 1])
+
     def test_comparison_is_explicit_and_preserves_evidence(self):
         first = self.make_image("SIRST", (14, 15), seed=1)
         output = ipi_run.run("EXP_0001", image_file=first)
@@ -272,7 +368,7 @@ class ExperimentRunTest(unittest.TestCase):
         stderr = io.StringIO()
         argv = ["run.py", "--sample", str(first), "--sample", str(second),
                 "--sample", str(third), str(roi), "--sample", str(missing)]
-        with patch("sys.argv", argv), patch.object(ipi_run, "solve_apg") as solve, redirect_stderr(stderr):
+        with patch("sys.argv", argv), patch.object(ipi_run, "decompose_image") as solve, redirect_stderr(stderr):
             with self.assertRaises(SystemExit) as failure:
                 ipi_run.main()
             self.assertEqual(failure.exception.code, 1)

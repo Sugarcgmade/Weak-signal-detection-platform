@@ -18,6 +18,7 @@ import numpy as np
 
 from 评价体系.labelme_annotations import load_annotation
 from 评价体系.scrg_bsf import evaluate_scrg_bsf, read_roi
+from 实验管理.replay_manifest import replay_manifest
 
 from .ipi import solve_apg
 from .run import (
@@ -175,6 +176,34 @@ def write_response_sum(pair: dict, samples: list[dict], responses: list[np.ndarr
             "display_range": display_range, "detail": {**detail, "path": gallery.as_posix()}}
 
 
+def solve_component(image: np.ndarray, covered_shape: tuple[int, int], parameters: dict, progress=None):
+    """Solve the image-domain APG on a reconstructed PCA component."""
+    height, width = covered_shape
+    if image.ndim != 2 or not (4 <= height <= image.shape[0] and 4 <= width <= image.shape[1]):
+        raise ValueError("PCA 覆盖区尺寸无效。")
+    result = solve_apg(np.ascontiguousarray(image[:height, :width]), **parameters, progress=progress)
+    for entry in result.trace:
+        entry["relative_image_residual"] = entry.pop("relative_patch_residual")
+    low_rank = np.zeros_like(image, dtype=np.float64)
+    sparse = np.zeros_like(low_rank)
+    low_rank[:height, :width] = result.background
+    sparse[:height, :width] = result.target
+    return low_rank, sparse, result
+
+
+def component_roi_scores(observed: np.ndarray, sparse: np.ndarray, boxes: list, sample_id: str) -> list[dict]:
+    height, width = observed.shape
+    scores = []
+    for x0, y0, x1, y1 in boxes:
+        roi = {"image_id": sample_id, "image_width": width, "image_height": height,
+               "roi": {"x": x0, "y": y0, "w": x1 - x0, "h": y1 - y0}}
+        values = evaluate_scrg_bsf(observed, sparse, roi, **RING)
+        target = sparse[y0:y1, x0:x1]
+        scores.append({**values, "bounds_xyxy": [x0, y0, x1, y1], "sparse_min": float(target.min()),
+                       "sparse_max": float(target.max()), "sparse_nonzero": int(np.count_nonzero(target))})
+    return scores
+
+
 def solve_pair(pair: dict, first_id: int, parameters: dict, staging: Path) -> tuple[list[dict], dict]:
     height, width = pair["shape"]
     covered = np.s_[:height, :width]
@@ -190,19 +219,12 @@ def solve_pair(pair: dict, first_id: int, parameters: dict, staging: Path) -> tu
             if entry["iteration"] == 1 or entry["iteration"] % 5 == 0:
                 print(f"  迭代 {entry['iteration']:2} · 秩 {entry['rank']:4} · 相对残差 {entry['relative_patch_residual']:.3%}", flush=True)
 
-        observed = np.ascontiguousarray(source["pixels"][covered])
         start = perf_counter()
-        result = solve_apg(observed, **actual_parameters, progress=progress)
+        low_rank, sparse, result = solve_component(source["pixels"], pair["shape"], actual_parameters, progress)
         elapsed = perf_counter() - start
-        for entry in result.trace:
-            entry["relative_image_residual"] = entry.pop("relative_patch_residual")
         last = result.trace[-1]
         print(f"  {STOP_LABELS[result.stop_reason]} · {last['iteration']} 次 · {elapsed:.1f} 秒", flush=True)
 
-        low_rank = np.zeros_like(source["pixels"])
-        sparse = np.zeros_like(low_rank)
-        low_rank[covered] = result.background
-        sparse[covered] = result.target
         responses.append(sparse)
         paths = dict(zip(ROLE_NAMES, (
             sample_folder(staging, sample_id) / f"{sample_id}_{branch}_PCA输入.tif",
@@ -220,15 +242,7 @@ def solve_pair(pair: dict, first_id: int, parameters: dict, staging: Path) -> tu
         copyfile(staging / paths["sparse"], staging / paths["target_response"])
         copyfile(staging / preview_path(paths["sparse"]), staging / preview_path(paths["target_response"]))
 
-        roi_results = []
-        for x0, y0, x1, y1 in pair["boxes"]:
-            roi_info = {"image_id": sample_id, "image_width": width, "image_height": height,
-                        "roi": {"x": x0, "y": y0, "w": x1 - x0, "h": y1 - y0}}
-            values = evaluate_scrg_bsf(observed, result.target, roi_info, **RING)
-            target = sparse[y0:y1, x0:x1]
-            roi_results.append({**values, "bounds_xyxy": [x0, y0, x1, y1],
-                                "sparse_min": float(target.min()), "sparse_max": float(target.max()),
-                                "sparse_nonzero": int(np.count_nonzero(target))})
+        roi_results = component_roi_scores(source["pixels"][covered], sparse[covered], pair["boxes"], sample_id)
         results.append({
             "sample_id": sample_id, "name": f"{pair['name']} · {branch}", "branch": branch,
             "pca_sample_id": pair["pca_id"], "input_image": project_path(source["path"]),
@@ -420,6 +434,7 @@ def main() -> None:
             "evaluation": {"version": METRIC_VERSION, "metrics": ["SCR", "SCRG", "BSF"],
                            "settings": {"domain": "PCA covered region", "baseline": "corresponding PCA component",
                                         "image_processing": {"ring_mode": "proportional", **RING}}},
+            "replay": replay_manifest("IPI_image_domain"),
         }
         add_response_sum_config(config, output, comparisons)
         config.update(purpose=purpose, sample_short_name=sample_short_name)

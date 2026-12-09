@@ -1,6 +1,6 @@
 """用既有 FROC 的阈值、连通域和匹配规则汇总四路响应。"""
 
-from collections.abc import Mapping
+from collections.abc import Callable, Iterable, Mapping
 from pathlib import Path
 
 import cv2
@@ -37,19 +37,33 @@ def sweep_responses(
     rows: list[dict], directory: Path, parameters: dict, *, fixed_k_by_role: Mapping[str, float] | None = None,
 ) -> dict:
     """Keep the scan counts and separately score any requested fixed thresholds."""
+    frames = (
+        (row, {role: read_input_image((directory / files["response"]).read_bytes())
+               for role, files in row["output"].items()})
+        for row in rows
+    )
+    return sweep_response_maps(frames, parameters, fixed_k_by_role=fixed_k_by_role,
+                               progress=lambda message: print(message, flush=True))
+
+
+def sweep_response_maps(
+    frames: Iterable[tuple[dict, Mapping]], parameters: dict, *,
+    fixed_k_by_role: Mapping[str, float] | None = None, endpoint: float | None = None,
+    progress: Callable[[str], None] | None = None,
+) -> dict:
+    """Evaluate the same scan using in-memory responses and, for replay, a recorded endpoint."""
     cv2.setNumThreads(2)
     case_data, excluded = [], {}
-    for row in rows:
+    for row, responses in frames:
         sample_id = row["sample_id"]
         height, width = row["covered_shape"]
         annotation = {"image_id": sample_id, "image_height": height, "image_width": width,
                       "rois": [{"x": x0, "y": y0, "w": x1 - x0, "h": y1 - y0} for x0, y0, x1, y1 in row["roi_boxes_xyxy"]]}
         _, boxes = _read_annotation(annotation, (height, width))
         maps = {}
-        for role, files in row["output"].items():
-            image = read_input_image((directory / files["response"]).read_bytes())[:height, :width]
+        for role, image in responses.items():
             try:
-                target = load_target_map(image)
+                target = load_target_map(image[:height, :width])
             except ValueError as error:
                 excluded[sample_id] = f"{role}，{error}"
                 break
@@ -59,13 +73,15 @@ def sweep_responses(
             case_data.append((sample_id, boxes, maps))
     if not case_data:
         raise ValueError("四路没有共有的合格 FROC 输入。")
-    endpoint = zero_candidate_k(item for _, _, maps in case_data for item in maps.values())
+    if endpoint is None:
+        endpoint = zero_candidate_k(item for _, _, maps in case_data for item in maps.values())
     thresholds = segmented_scan_values(parameters["froc_k_ranges"], endpoint)
     truth_count = sum(len(boxes) for _, boxes, _ in case_data)
     fixed_k_by_role = fixed_k_by_role or {}
     sweeps, operating_points, fixed_points = {}, {}, {}
     for role in case_data[0][2]:
-        print(f"  FROC {role} · {len(thresholds)} 个阈值 · {len(case_data)} 张图", flush=True)
+        if progress is not None:
+            progress(f"  FROC {role} · {len(thresholds)} 个阈值 · {len(case_data)} 张图")
         points = [_score_point(case_data, role, k, truth_count) for k in thresholds]
         sweeps[role] = points
         if role in fixed_k_by_role:

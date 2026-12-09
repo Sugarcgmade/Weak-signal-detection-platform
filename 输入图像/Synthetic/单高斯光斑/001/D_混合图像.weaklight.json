@@ -1,0 +1,51 @@
+{
+  "image_id": "D_混合图像",
+  "image_width": 128,
+  "image_height": 128,
+  "rois": [
+    {
+      "x": 58,
+      "y": 58,
+      "w": 13,
+      "h": 13
+    }
+  ],
+  "annotation_version": "synthetic-peak-mask-v1.0",
+  "mask": "D_混合图像_目标掩膜.png",
+  "mask_definition": "union of per-target 1% peak masks",
+  "targets": [
+    {
+      "target_id": 0,
+      "version": "synthetic-peak-mask-v1.0",
+      "threshold": {
+        "method": "frame_sampled_peak_fraction",
+        "fraction": 0.01,
+        "peak": 0.05000000074505806,
+        "value": 0.0005000000074505806,
+        "comparison": ">="
+      },
+      "mask_values": {
+        "background": 0,
+        "target": 255
+      },
+      "roi": {
+        "x": 58,
+        "y": 58,
+        "w": 13,
+        "h": 13
+      },
+      "center_xy_pixel_indices": [
+        64.0,
+        64.0
+      ],
+      "touches_image_edge": false
+    }
+  ],
+  "provenance": {
+    "metadata": "metadata.json",
+    "metadata_sha256": "00a5be30529ce02e87ecf02cb1001c9d37025357105283dc2ce8ac294cac71b7",
+    "target_truth": "T_光斑真值.tif",
+    "target_truth_sha256": "1ed2fc0b4d330db4df69b4e175081f2e847269f3659db8e71f49bcd26b621bb6",
+    "component_sum_matches_stored_truth_exactly": true
+  }
+}

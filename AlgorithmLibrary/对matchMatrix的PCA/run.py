@@ -1,4 +1,4 @@
-"""对 ichoose 中的输入逐图分解并归档 PC、OC 和实验报告。"""
+"""对所选代表性输入逐图分解并归档 PC、OC 和实验报告。"""
 
 from AlgorithmLibrary.Common.archive import archive_path, publish_brief, sample_folder, validate_outputs
 
@@ -18,14 +18,14 @@ import numpy as np
 from AlgorithmLibrary.IPI.ipi import PatchGrid
 from AlgorithmLibrary.IPI.run import (
     BATCH_REPORT_TEMPLATE, REPORT_TEMPLATE, ROOT, TIFF_SUFFIXES,
-    matlab_grayscale, preview_path, project_path, read_input_image, write_component, write_tiff_preview,
+    classify_image, matlab_grayscale, preview_path, project_path, read_input_image, write_component, write_tiff_preview,
 )
+from 实验管理.replay_manifest import replay_manifest
 
 from .pca import decompose, validate_components
 
 
 METHOD_DIR = Path(__file__).resolve().parent
-INPUT_ROOT = ROOT / "输入图像" / "ichoose"
 IMAGE_SUFFIXES = TIFF_SUFFIXES | {".bmp", ".jpeg", ".jpg", ".png", ".webp"}
 OC_PREVIEW_QUANTILE = 0.995
 
@@ -54,14 +54,15 @@ class SampleResult:
 
 
 def _prepare_samples(directory: Path, parameters: dict) -> list[Sample]:
-    if not directory.is_relative_to(INPUT_ROOT) or not directory.is_dir():
-        raise ValueError("输入目录须是存在的 ichoose 目录或其子目录。")
+    directory = directory.resolve()
+    if not directory.is_relative_to(ROOT) or not directory.is_dir():
+        raise ValueError("输入目录须为项目内已存在的目录。")
     metadata_paths = set(directory.rglob("metadata.json"))
     synthetic_dirs = {path.parent for path in metadata_paths}
     image_paths = {
         path for path in directory.rglob("*")
         if path.suffix.lower() in IMAGE_SUFFIXES and path.is_file()
-        and path.parent not in synthetic_dirs and not path.stem.endswith("_预览")
+        and path.parent not in synthetic_dirs and not path.stem.endswith(("_预览", "_目标掩膜"))
         and not {"annotations", "masks"}.intersection(part.casefold() for part in path.relative_to(directory).parts[:-1])
     }
     sources = sorted(metadata_paths | image_paths)
@@ -71,12 +72,13 @@ def _prepare_samples(directory: Path, parameters: dict) -> list[Sample]:
     samples, errors = [], []
     for index, source in enumerate(sources, start=1):
         try:
-            if not source.resolve().is_relative_to(INPUT_ROOT):
-                raise ValueError("输入文件须在 ichoose 内。")
+            if not source.resolve().is_relative_to(directory):
+                raise ValueError("输入文件须在所选输入目录对应的样本集内。")
             metadata = None
             path = source
             if source in metadata_paths:
-                metadata = json.loads(source.read_text(encoding="utf-8-sig"))
+                metadata_bytes = source.read_bytes()
+                metadata = json.loads(metadata_bytes.decode("utf-8-sig"))
                 path = (source.parent / metadata["files"]["D"]).resolve()
                 if path.parent != source.parent or path.suffix.lower() not in TIFF_SUFFIXES:
                     raise ValueError("合成混合图 D 须为样本目录内的 TIFF。")
@@ -95,10 +97,13 @@ def _prepare_samples(directory: Path, parameters: dict) -> list[Sample]:
                         or image.shape != (info["height"], info["width"]) or image.dtype != np.dtype(info["dtype"])):
                     raise ValueError("合成混合图 D 须为与生成记录尺寸及类型一致的单通道图像。")
                 settings["metadata"] = project_path(source)
-            grid = PatchGrid(image.shape, *(parameters[key] for key in ("patch_height", "patch_width", "y_step", "x_step")))
+                settings["metadata_sha256"] = hashlib.sha256(metadata_bytes).hexdigest()
+            grid = PatchGrid(image.shape, *(parameters[key] for key in ("patch_height", "patch_width", "y_step", "x_step")),
+                             parameters.get("boundary_mode", "legacy"))
             validate_components(grid, parameters["n_components"])
-            parts = path.relative_to(INPUT_ROOT).parts
-            dataset = INPUT_ROOT / parts[0] if len(parts) > 1 else INPUT_ROOT
+            _, dataset = classify_image(path, ROOT)
+            if metadata is not None:
+                dataset = source.parent.parent
             name = f"{dataset.name}/{path.parent.name if metadata is not None else path.stem}"
             samples.append(Sample(f"{index:03d}", path, dataset, name, grid, str(image.dtype), settings))
         except (OSError, KeyError, TypeError, ValueError, cv2.error) as error:
@@ -241,7 +246,8 @@ def _make_config(experiment_id: str, method: dict, output: Path, report_name: st
     inputs, files, previews = [], {}, []
     for result in results:
         sample = result.sample
-        inputs.append({"sample_id": sample.sample_id, "source_type": "ichoose", "dataset": project_path(sample.dataset),
+        source_type, _ = classify_image(sample.path, ROOT)
+        inputs.append({"sample_id": sample.sample_id, "source_type": source_type, "dataset": project_path(sample.dataset),
                        "image": project_path(sample.path), "annotations": None, "settings": sample.settings})
         files[sample.sample_id] = {role: project_path(output / path) for role, path in result.files.items()}
         previews.extend(project_path(output / path) for path in result.previews.values())
@@ -253,9 +259,11 @@ def _make_config(experiment_id: str, method: dict, output: Path, report_name: st
     return {
         "experiment_id": experiment_id,
         "method": {"directory": project_path(METHOD_DIR), "version": method["method_version"],
+                   "entry_point": "AlgorithmLibrary.对matchMatrix的PCA.run",
                    "parameters": {**method["parameters"], "centering": "per patch position across samples",
                                   "reconstruction": "IPI overlap median", "oc_preview_abs_quantile": OC_PREVIEW_QUANTILE}},
         "inputs": input_config,
+        "replay": replay_manifest(METHOD_DIR.name),
         "output": {"directory": project_path(output), "report": project_path(output / report_name),
                    "samples": files, "intermediates": [], "previews": previews},
         "evaluation": {"version": None, "metrics": [], "settings": None},
@@ -281,7 +289,8 @@ def _publish(staging: Path, output: Path, config_path: Path, config: dict) -> No
         raise
 
 
-def run(experiment_id: str, purpose: str = "观察PCA分量") -> Path:
+def run(experiment_id: str, purpose: str = "观察PCA分量", *, input_directory: Path | None = None,
+        boundary_mode: str | None = None) -> Path:
     if not re.fullmatch(r"EXP_\d{4}", experiment_id):
         raise ValueError("实验编号格式为 EXP_0001。")
     output = ROOT / "输出与评价" / METHOD_DIR.name / experiment_id
@@ -292,8 +301,10 @@ def run(experiment_id: str, purpose: str = "观察PCA分量") -> Path:
         raise ValueError("实验输出和配置须在项目目录内。")
 
     method = json.loads((METHOD_DIR / "method.yaml").read_text(encoding="utf-8-sig"))
-    input_directory = (ROOT / method["input_directory"]).resolve()
-    print("正在检查 ichoose 输入。", flush=True)
+    if boundary_mode is not None:
+        method["parameters"]["boundary_mode"] = boundary_mode
+    input_directory = (ROOT / (input_directory if input_directory is not None else method["input_directory"])).resolve()
+    print(f"正在检查 {input_directory} 输入。", flush=True)
     samples = _prepare_samples(input_directory, method["parameters"])
     template, sections = _read_report_template(len(samples) > 1)
     print(f"{len(samples)} 张图通过检查，将逐图拟合 PCA 并保存 PC 和 OC。", flush=True)
@@ -343,9 +354,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--purpose", default="观察PCA分量", help="本次实验目的，用于归档目录和摘要。")
     parser.add_argument("--experiment-id", required=True)
+    parser.add_argument("--input-directory", type=Path, help="项目内待处理目录。省略时使用方案默认样本。")
+    parser.add_argument("--boundary-mode", choices=("edge", "legacy"), help="edge 贴边补窗，legacy 沿用原版。")
     args = parser.parse_args()
     try:
-        report = run(args.experiment_id, args.purpose)
+        report = run(args.experiment_id, args.purpose, input_directory=args.input_directory, boundary_mode=args.boundary_mode)
     except (OSError, KeyError, TypeError, ValueError, MemoryError) as error:
         parser.exit(1, f"{error}\n")
     print(f"报告已保存到 {project_path(report)}", flush=True)

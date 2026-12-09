@@ -8,6 +8,8 @@
 
 ## PCA 与图像重建
 
+分块支持 IPI 的 `boundary_mode`。`legacy` 沿用原始固定步长，`edge` 补充贴边窗口；默认 `edge`，运行时可用 `--boundary-mode legacy`。实验配置记录实际模式。两种模式下重叠区域均按中位数重建。
+
 令 $D\in\mathbb{R}^{d\times n}$ 为矩阵，$d$ 是每块的像素数，$n$ 是滑窗数量。按同一块内位置跨全部块求均值向量 $\mu$，中心化得 $X=D-\mu\mathbf{1}^\mathsf{T}$。令 $U_k$ 为 $XX^\mathsf{T}/(n-1)$ 最大的 $k$ 个特征值对应的正交方向。
 
 $$
@@ -21,7 +23,7 @@ $$
 
 ## 运行与输出
 
-`method.yaml` 默认使用 50×50 窗口、纵横步长各 10、固定 `n_components=5`。`input_directory` 可以指向 `ichoose` 或其子目录。合成样本从 `metadata.json` 读取混合图 D，普通图像沿用 IPI 的读取与灰度转换。开始 PCA 前检查整批图像。
+`method.yaml` 默认使用 50×50 窗口、纵横步长各 10、固定 `n_components=5`。运行时可用 `--input-directory` 指定项目内实际输入目录，省略时使用 `method.yaml` 的默认。合成样本从 `metadata.json` 读取混合图 D，普通图像沿用 IPI 的读取与灰度转换。开始 PCA 前检查整批图像。
 
 在项目根目录运行下列命令。每次归档使用一个尚未使用的 PCA 实验编号。
 
@@ -38,5 +40,10 @@ $$
 | 版本 | 改动 |
 | --- | --- |
 | 1.0 | 复用 IPI 1.0 的 Patch Matrix 几何与中位数重建，使用中心化 PCA 投影和正交残差生成 PC、OC。 |
+| 1.0 | 输入目录支持独立读取 `ichoose_less`，记录实际来源，不改变 PCA 计算。 |
+| 1.0 | 增加贴边模式，按实际窗口坐标分批拟合与中位数重建。 |
 
 归档按 `--purpose` 指定的实验目的和样本短名命名，样本内原图与分量同目录。[阅读与归档](../../输出与评价/README.md)
+## 从图像数组调用
+
+`AlgorithmLibrary.对matchMatrix的PCA.pca.decompose_image(image, patch_height=..., patch_width=..., y_step=..., x_step=..., n_components=...)` 接受灰度数组与分块参数，返回 PC、OC 和方差诊断。

@@ -7,6 +7,7 @@
     "patch_width": 50,
     "y_step": 10,
     "x_step": 10,
+    "boundary_mode": "edge",
     "n_components": 5
   }
 }

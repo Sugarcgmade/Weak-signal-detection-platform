@@ -1,0 +1,179 @@
+{
+  "image_id": "D_混合图像",
+  "image_width": 2448,
+  "image_height": 2048,
+  "rois": [
+    {
+      "x": 401,
+      "y": 370,
+      "w": 14,
+      "h": 20
+    },
+    {
+      "x": 1809,
+      "y": 499,
+      "w": 20,
+      "h": 16
+    },
+    {
+      "x": 1145,
+      "y": 1003,
+      "w": 27,
+      "h": 20
+    },
+    {
+      "x": 630,
+      "y": 1538,
+      "w": 18,
+      "h": 17
+    },
+    {
+      "x": 1987,
+      "y": 1564,
+      "w": 30,
+      "h": 24
+    }
+  ],
+  "annotation_version": "synthetic-peak-mask-v1.0",
+  "mask": "D_混合图像_目标掩膜.png",
+  "mask_definition": "union of per-target 1% peak masks",
+  "targets": [
+    {
+      "target_id": 0,
+      "version": "synthetic-peak-mask-v1.0",
+      "threshold": {
+        "method": "frame_sampled_peak_fraction",
+        "fraction": 0.01,
+        "peak": 0.013255426660180092,
+        "value": 0.00013255426660180092,
+        "comparison": ">="
+      },
+      "mask_values": {
+        "background": 0,
+        "target": 255
+      },
+      "roi": {
+        "x": 401,
+        "y": 370,
+        "w": 14,
+        "h": 20
+      },
+      "center_xy_pixel_indices": [
+        407.4,
+        379.7
+      ],
+      "touches_image_edge": false
+    },
+    {
+      "target_id": 1,
+      "version": "synthetic-peak-mask-v1.0",
+      "threshold": {
+        "method": "frame_sampled_peak_fraction",
+        "fraction": 0.01,
+        "peak": 0.01787278614938259,
+        "value": 0.00017872786149382593,
+        "comparison": ">="
+      },
+      "mask_values": {
+        "background": 0,
+        "target": 255
+      },
+      "roi": {
+        "x": 1809,
+        "y": 499,
+        "w": 20,
+        "h": 16
+      },
+      "center_xy_pixel_indices": [
+        1818.7,
+        506.2
+      ],
+      "touches_image_edge": false
+    },
+    {
+      "target_id": 2,
+      "version": "synthetic-peak-mask-v1.0",
+      "threshold": {
+        "method": "frame_sampled_peak_fraction",
+        "fraction": 0.01,
+        "peak": 0.025265304371714592,
+        "value": 0.00025265304371714593,
+        "comparison": ">="
+      },
+      "mask_values": {
+        "background": 0,
+        "target": 255
+      },
+      "roi": {
+        "x": 1145,
+        "y": 1003,
+        "w": 27,
+        "h": 20
+      },
+      "center_xy_pixel_indices": [
+        1158.3,
+        1012.6
+      ],
+      "touches_image_edge": false
+    },
+    {
+      "target_id": 3,
+      "version": "synthetic-peak-mask-v1.0",
+      "threshold": {
+        "method": "frame_sampled_peak_fraction",
+        "fraction": 0.01,
+        "peak": 0.03588986396789551,
+        "value": 0.00035889863967895506,
+        "comparison": ">="
+      },
+      "mask_values": {
+        "background": 0,
+        "target": 255
+      },
+      "roi": {
+        "x": 630,
+        "y": 1538,
+        "w": 18,
+        "h": 17
+      },
+      "center_xy_pixel_indices": [
+        638.8,
+        1546.1
+      ],
+      "touches_image_edge": false
+    },
+    {
+      "target_id": 4,
+      "version": "synthetic-peak-mask-v1.0",
+      "threshold": {
+        "method": "frame_sampled_peak_fraction",
+        "fraction": 0.01,
+        "peak": 0.04754766821861267,
+        "value": 0.0004754766821861267,
+        "comparison": ">="
+      },
+      "mask_values": {
+        "background": 0,
+        "target": 255
+      },
+      "roi": {
+        "x": 1987,
+        "y": 1564,
+        "w": 30,
+        "h": 24
+      },
+      "center_xy_pixel_indices": [
+        2001.25,
+        1575.5
+      ],
+      "touches_image_edge": false
+    }
+  ],
+  "provenance": {
+    "metadata": "metadata.json",
+    "metadata_sha256": "c13f669df8a3c54d9a9d712dad2086e592542140bbb4303cd5182958c8eebba1",
+    "target_truth": "T_光斑真值.tif",
+    "target_truth_sha256": "a9e5a57ab8191dd4e96b32c87077d8ddfc921205909c45f6e475020433d5310f",
+    "component_sum_matches_stored_truth_exactly": true
+  }
+}

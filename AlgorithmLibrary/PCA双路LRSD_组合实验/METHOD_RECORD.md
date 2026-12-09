@@ -174,3 +174,10 @@ $env:OPENBLAS_NUM_THREADS = '2'
 | 1.5-pilot | 仅用旧开发阈值比较新确认背景，加入圆形双路和原图匹配读出的邻域互证。 |
 
 归档按 `--purpose` 指定的实验目的和样本短名命名，样本内原图与分量同目录。[阅读与归档](../../输出与评价/README.md)
+## 从图像数组调用
+
+`AlgorithmLibrary.PCA双路LRSD_组合实验.decomposition.decompose_image(image, patch_height=..., patch_width=..., y_step=..., x_step=..., n_components=..., **solver_parameters)` 返回 PC、OC、双路融合响应及求解诊断。实验用原版 IPI 基线和标注另行评价。
+
+命令行默认使用方案自带的精选五图。用 `--method-config` 指向同字段结构的自定义配置时，`samples` 中的图像和标注路径以项目根为起点。用 `--input-directory` 可指定这些路径的基准目录。每张图对应一个已有的原版 IPI 基线，运行前核对原图 SHA-256、实际参数和覆盖区。样本设置的 `baseline.config` 可显式引用该 IPI 实验配置。
+
+默认使用 IPI 参数中的 `edge` 贴边模式。旧精选五图的 IPI 基线使用原版固定步长，运行时须指定 `--boundary-mode legacy`；若使用 `edge`，须先为相同图像生成贴边模式的 IPI 基线并在配置中指定。不同覆盖模式的基线不能混用。

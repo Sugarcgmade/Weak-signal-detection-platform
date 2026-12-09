@@ -5,6 +5,7 @@ from AlgorithmLibrary.Common.archive import archive_path, publish_brief, sample_
 import argparse
 from collections.abc import Sequence
 from dataclasses import dataclass
+from hashlib import sha256
 import json
 from pathlib import Path
 import re
@@ -14,6 +15,8 @@ from uuid import uuid4
 
 import cv2
 import numpy as np
+
+from 实验管理.replay_manifest import replay_manifest
 
 
 METHOD_DIR = Path(__file__).resolve().parent
@@ -43,6 +46,24 @@ def decode_tiff(content: bytes) -> np.ndarray:
     return image
 
 
+def identity_image(image: np.ndarray) -> np.ndarray:
+    return image.copy()
+
+
+def validate_composition(components: dict[str, np.ndarray]) -> tuple[float, float]:
+    reference = components["D"]
+    dtype = reference.dtype
+    if any(image.shape != reference.shape or image.dtype != dtype for image in components.values()):
+        raise ValueError("B、T、N、D 须使用相同尺寸和数值类型。")
+    background, target, noise, mixed = (components[key].astype(np.float64) for key in "BTND")
+    error = np.abs((background + target + noise) - mixed)
+    epsilon = np.finfo(dtype).eps if dtype.kind == "f" else 0
+    tolerance = epsilon * (np.abs(background) + np.abs(target) + np.abs(noise) + np.abs(mixed))
+    if np.any(error > tolerance):
+        raise ValueError("B + T + N 与 D 的差异超出存储精度的舍入范围。")
+    return float(error.max()), float(np.sqrt(np.mean(error**2)))
+
+
 def _preview_path(path: Path) -> Path:
     return path.with_name(f"{path.stem}_预览.png")
 
@@ -53,7 +74,8 @@ def _image_links(label: str, path: Path) -> str:
 
 def _run_sample(sample: Path, staging: Path, sample_id: str | None) -> ImageResult:
     metadata_path = sample / "metadata.json"
-    metadata = json.loads(metadata_path.read_text(encoding="utf-8-sig"))
+    metadata_bytes = metadata_path.read_bytes()
+    metadata = json.loads(metadata_bytes.decode("utf-8-sig"))
     if (metadata["dataset_name"], metadata["image_id"]) != (sample.parent.name, sample.name):
         raise ValueError("生成记录的数据集或样本编号与目录不一致。")
     image_info = metadata["image"]
@@ -62,22 +84,18 @@ def _run_sample(sample: Path, staging: Path, sample_id: str | None) -> ImageResu
     if image_info["format"] != "TIFF" or image_info["channels"] != 1:
         raise ValueError("生成记录须声明单通道 TIFF。")
 
-    files = {key: sample / metadata["files"][key] for key in "BTND"}
+    files = {key: (sample / metadata["files"][key]).resolve() for key in "BTND"}
+    if any(path.parent != sample for path in files.values()):
+        raise ValueError("B、T、N、D 须为合成样本目录内的图像。")
     content = {key: path.read_bytes() for key, path in files.items()}
     components = {key: decode_tiff(data) for key, data in content.items()}
     for key, image in components.items():
         if image.shape != shape or image.dtype != dtype:
             raise ValueError(f"{files[key].name} 的尺寸或数值类型与生成记录不一致。")
-    background, target, noise, mixed = (components[key].astype(np.float64) for key in "BTND")
-    error = np.abs((background + target + noise) - mixed)
-    # Compare in float64 against a rounding bound in the stored precision.
-    epsilon = np.finfo(dtype).eps if dtype.kind == "f" else 0
-    tolerance = epsilon * (np.abs(background) + np.abs(target) + np.abs(noise) + np.abs(mixed))
-    if np.any(error > tolerance):
-        raise ValueError("B + T + N 与 D 的差异超出存储精度的舍入范围。")
+    max_error, rmse = validate_composition(components)
 
     original = components["D"]
-    processed = original.copy()
+    processed = identity_image(original)
     ok, encoded = cv2.imencode(".tif", processed)
     if not ok:
         raise ValueError("直通图像 TIFF 编码失败。")
@@ -107,10 +125,13 @@ def _run_sample(sample: Path, staging: Path, sample_id: str | None) -> ImageResu
         "annotations": sample.relative_to(ROOT).as_posix(),
         "settings": {
             "metadata": metadata_path.relative_to(ROOT).as_posix(),
+            "metadata_sha256": sha256(metadata_bytes).hexdigest(),
             "components": {key: path.relative_to(ROOT).as_posix() for key, path in files.items()},
+            "component_sha256": {key: sha256(data).hexdigest() for key, data in content.items()},
+            "sha256": sha256(content["D"]).hexdigest(),
         },
     }
-    return ImageResult(inputs, original_file, processed_file, shape, dtype, float(error.max()), float(np.sqrt(np.mean(error**2))))
+    return ImageResult(inputs, original_file, processed_file, shape, dtype, max_error, rmse)
 
 
 def _single_report(result: ImageResult) -> dict[str, str]:
@@ -183,6 +204,8 @@ def run(
     elif not sample_directories or sample_directory is not None:
         raise ValueError("请通过 sample_directories 传入非空的样本目录列表。")
     samples = [(ROOT / path).resolve() for path in sample_directories]
+    if any(not sample.is_relative_to(ROOT) for sample in samples):
+        raise ValueError("样本目录须位于项目目录内。")
     if len(set(samples)) != len(samples):
         raise ValueError("同一实验重复选择了输入，请移除重复路径。")
 
@@ -202,6 +225,7 @@ def run(
         "method": {
             "directory": METHOD_DIR.relative_to(ROOT).as_posix(),
             "version": method["method_version"],
+            "entry_point": "AlgorithmLibrary.联调验证_组合实验.run",
             "parameters": method["parameters"],
         },
         "evaluation": {
@@ -209,6 +233,7 @@ def run(
             "metrics": [],
             "settings": dict.fromkeys(("detection", "matching", "image_processing", "runtime")),
         },
+        "replay": replay_manifest(METHOD_DIR.name),
     }
 
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -273,8 +298,14 @@ def run(
         (staging / report_name).write_text("\n\n".join(report_parts) + "\n", encoding="utf-8")
 
         config.update(purpose=purpose, sample_short_name=sample_short_name)
-        if (staging / "run.json").is_file():
-            config["output"]["numerical_record"] = (output / "run.json").relative_to(ROOT).as_posix()
+        rows = [{"sample_id": sample_id, "input_sha256": result.inputs["settings"]["sha256"],
+                 "input_shape": result.shape, "input_dtype": str(result.dtype),
+                 "composition_max_abs_error": result.max_error, "composition_rmse": result.rmse}
+                for sample_id, result in results.items()]
+        record = {"samples": rows, "numpy_version": np.__version__, "opencv_version": cv2.__version__}
+        (staging / "run.json").write_text(json.dumps(record, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
+                                         encoding="utf-8")
+        config["output"]["numerical_record"] = (output / "run.json").relative_to(ROOT).as_posix()
         validate_outputs(staging, config["output"])
         publish_brief(staging, staging / report_name, config, config_path,
                       summary=f"本次 {len(results)} 张合成图的直通结果均保留输入像素与类型。",
