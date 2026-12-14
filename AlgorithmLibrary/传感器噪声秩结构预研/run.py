@@ -12,7 +12,10 @@ from shutil import rmtree
 from urllib.parse import quote
 from uuid import uuid4
 
-from AlgorithmLibrary.Common.archive import TEMPLATE_DIR, archive_path, render_report, validate_outputs
+from AlgorithmLibrary.Common.archive import (
+    refresh_after_publish, prepare_archive,
+    TEMPLATE_DIR, archive_path, render_report, validate_outputs,
+)
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -170,7 +173,7 @@ def make_reader_report(record: dict) -> dict:
     if all(ci and ci[0] <= 0.0 <= ci[1] for ci in flux_ci):
         interpretation += "光斑框内通量误差的三组配对区间都包含零，当前种子数下仍无法确认通量优势。"
     return {
-        "style": "A",
+        "kind": "comparison", "primary_section": "弱光斑的恢复是否改善",
         "summary": (
             f"图谱热像素补全后由秩 {gallery['hot_pixels']['spectrum']['rank']} 降为 {full['spectrum']['rank']}。"
             f"在光斑与坏点分离的 {repetitions} 个种子中，扩展补全的整图坏点归属误差均值为 "
@@ -235,7 +238,7 @@ def make_reader_report(record: dict) -> dict:
     }
 
 
-def run(experiment_id: str, gallery: Path = GALLERY) -> Path:
+def run(experiment_id: str, gallery: Path = GALLERY, question: str | None = None) -> Path:
     if not re.fullmatch(r"EXP_\d{4}", experiment_id):
         raise ValueError("实验编号须为 EXP_ 加四位数字。")
     gallery = gallery.resolve()
@@ -243,7 +246,7 @@ def run(experiment_id: str, gallery: Path = GALLERY) -> Path:
         gallery = gallery.parent
     method = json.loads((HERE / "method.yaml").read_text(encoding="utf-8-sig"))
     base = ROOT / "输出与评价" / HERE.name
-    output = archive_path(base / experiment_id, PURPOSE, SAMPLE_NAME)
+    output = archive_path(base / experiment_id, PURPOSE, SAMPLE_NAME, question)
     config_path = ROOT / "实验管理" / f"{HERE.name}_{experiment_id}.yaml"
     if config_path.exists() or (base / experiment_id).exists() or any(base.glob(f"{experiment_id}_*")):
         raise FileExistsError(f"{experiment_id} 已归档，请使用新编号。")
@@ -253,10 +256,10 @@ def run(experiment_id: str, gallery: Path = GALLERY) -> Path:
     from .experiment import run_experiment
     from .preview import render_hot_support
 
-    staging = (base / f".{experiment_id}-{uuid4().hex}").resolve()
-    if staging.parent != base.resolve():
+    staging = (output.parent / f".{experiment_id}-{uuid4().hex}").resolve()
+    if staging.parent != output.parent.resolve():
         raise ValueError("暂存目录须位于本方案归档目录。")
-    staging.mkdir()
+    staging.mkdir(parents=True)
     try:
         run_experiment(method["parameters"], gallery, staging)
         record = json.loads((staging / "run.json").read_text(encoding="utf-8-sig"))
@@ -277,6 +280,7 @@ def run(experiment_id: str, gallery: Path = GALLERY) -> Path:
                         f"[查看放大图](<{diagnostic}>)",
             })
         report = staging / Path(config["output"]["report"]).name
+        prepare_archive(staging, config, config_path)
         report.write_text(render_report(staging, config, config_path, TEMPLATE_DIR), encoding="utf-8")
         validate_outputs(staging, config["output"])
         encoded = json.dumps(config, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
@@ -291,12 +295,14 @@ def run(experiment_id: str, gallery: Path = GALLERY) -> Path:
     finally:
         if staging.exists():
             rmtree(staging)
+    refresh_after_publish(ROOT)
     return output / report.name
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--question", help="已有研究问题短题，临时想法也可复用。省略时归入随手试验。")
     parser.add_argument("--experiment-id", required=True)
     parser.add_argument("--gallery", type=Path, default=GALLERY, help="原始单机制噪声图谱目录")
     args = parser.parse_args()
-    print(run(args.experiment_id, args.gallery))
+    print(run(args.experiment_id, args.gallery, args.question))

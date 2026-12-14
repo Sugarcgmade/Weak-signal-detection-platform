@@ -19,10 +19,33 @@ def sync_index(page: Path, name: str, rows: list[str], check: bool) -> None:
     if old != new:
         if check:
             raise ValueError(f"索引待刷新：{page}")
-        page.write_text(new, encoding="utf-8")
+        page.write_text(new, encoding="utf-8", newline="\n")
+
+
+def refresh_questions(root: Path, check: bool = False) -> None:
+    output = root / "输出与评价"
+    groups = []
+    for folder in sorted(output.iterdir(), key=lambda p: (p.name == "随手试验", p.name)):
+        if folder.name != "随手试验" and not folder.name.startswith("研究问题_"):
+            continue
+        reports = sorted(folder.glob("EXP_*/*.md"))
+        if reports:
+            groups.append((folder, reports))
+    empty = ["暂无新实验。[查看历史实验](输出与评价/README.md#历史实验)"]
+    links, rows = [], []
+    for folder, reports in groups:
+        title = folder.name.removeprefix("研究问题_")
+        links.append(f"- [{title}](<输出与评价/{folder.name}/>) · {len(reports)} 份报告")
+        rows.extend([f"### {title}", ""])
+        for report in reports:
+            rows.append(f"- [{report.parent.name}](<{report.relative_to(output).as_posix()}>)")
+        rows.append("")
+    sync_index(root / "README.md", "questions", links or empty, check)
+    sync_index(output / "README.md", "questions", rows[:-1] or ["新实验会在这里按问题列出。"], check)
 
 
 def refresh(root: Path, check: bool = False) -> None:
+    refresh_questions(root, check)
     library = root / "AlgorithmLibrary"
     methods = ["| 方案 | 用途 |", "| --- | --- |"]
     archives = []
@@ -60,7 +83,7 @@ def add_method(name: str, title: str, description: str) -> None:
         raise ValueError("方案名称和用途各占一行。")
     target = library / name
     output = ROOT / "输出与评价" / name
-    if target.exists() or output.exists():
+    if name == "随手试验" or name.startswith("研究问题_") or target.exists() or output.exists():
         raise FileExistsError(f"方案或输出目录已存在：{name}")
     temp = (library / f".方案登记-{uuid4().hex}").resolve()
     if temp.parent != library.resolve():
@@ -73,19 +96,14 @@ def add_method(name: str, title: str, description: str) -> None:
         copyfile(template / "METHOD_RECORD.md", build / "METHOD_RECORD.md")
         copyfile(template / "method.template.yaml", build / "method.yaml")
         (build / "README.md").write_text(f"# {title}\n\n{description}\n\n[方法记录](METHOD_RECORD.md)\n", encoding="utf-8")
-        (build / "AGENTS.md").write_text("# 方案执行\n\n遵循上级约定。记录运行入口、实际参数与验证结果到 METHOD_RECORD.md。\n", encoding="utf-8")
-        archive = temp / ".outputs"
-        archive.mkdir()
-        (archive / "README.md").write_text(f"# {title}实验\n\n按目的选取实验，按样本对照结果。\n", encoding="utf-8")
-        (archive / "AGENTS.md").write_text("# 实验归档\n\n按上级归档规则发布，实验配置记录实际路径。\n", encoding="utf-8")
+        (build / "AGENTS.md").write_text(
+            "# 方案执行\n\n按[算法库约定](../AGENTS.md)开发，在[方法记录](METHOD_RECORD.md)写明运行入口与验证方法。"
+            "实际参数写入实验配置。按[统一报告规则](../../输出与评价/报告模板/AGENTS.md)发布，"
+            "核对样本编号、图像和数值，缺项先查源记录。\n", encoding="utf-8",
+        )
         build.rename(target)
         try:
-            archive.rename(output)
-            try:
-                refresh(ROOT)
-            except BaseException:
-                output.rename(archive)
-                raise
+            refresh(ROOT)
         except BaseException:
             target.rename(build)
             refresh(ROOT)

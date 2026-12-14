@@ -1,9 +1,10 @@
 {
   "experiment_id": "EXP_0001",
+  "question": null,
   "purpose": "实验目的",
   "sample_short_name": "样本短名",
   "reader_report": {
-    "style": "A",
+    "kind": "quick",
     "summary": "",
     "confirmed": ""
   },
@@ -38,10 +39,10 @@
     }
   },
   "output": {
-    "directory": "输出与评价/IPI/EXP_0001_实验目的_样本短名",
-    "report": "输出与评价/IPI/EXP_0001_实验目的_样本短名/EXP_0001_数据集短名_1张.md",
-    "numerical_record": "输出与评价/IPI/EXP_0001_实验目的_样本短名/run.json",
-    "target_response": "输出与评价/IPI/EXP_0001_实验目的_样本短名/样本_001/最终目标响应图/D_混合图像_最终目标响应.tif",
+    "directory": "输出与评价/随手试验/EXP_0001_IPI_实验目的_样本短名",
+    "report": "输出与评价/随手试验/EXP_0001_IPI_实验目的_样本短名/EXP_0001_数据集短名_1张.md",
+    "numerical_record": "输出与评价/随手试验/EXP_0001_IPI_实验目的_样本短名/run.json",
+    "target_response": "输出与评价/随手试验/EXP_0001_IPI_实验目的_样本短名/样本_001/最终目标响应图/D_混合图像_最终目标响应.tif",
     "intermediates": [],
     "previews": []
   },

@@ -15,6 +15,7 @@ import cv2
 import numpy as np
 
 from AlgorithmLibrary.Common.archive import (
+    refresh_after_publish, prepare_archive,
     TEMPLATE_DIR, archive_path, format_detection_rate, format_detection_result, render_report, sample_folder, validate_outputs,
 )
 from AlgorithmLibrary.IPI.ipi import PatchGrid
@@ -209,7 +210,8 @@ def _reader(rows: list[dict], data: dict, budget: float) -> dict:
     excluded = {name: values["excluded_samples"] for name, values in data["froc"].items() if values["excluded_samples"]}
     scope = f"共评样本排除见 run.json，涉及 {', '.join(excluded)}。" if excluded else "三个组的响应图均通过共同 FROC 校验。"
     return {
-        "style": "A", "summary": title,
+        "kind": "comparison", "focus_roles": ["circle_split", "adaptive_split", "raw_circle", "ipi_clean"],
+        "labels": LABELS, "summary": title,
         "confirmed": f"确认组中，距较低峰值档光斑真中心最近的 {len(weak)} 个候选里，{angle_note}自选形状的 PC 字典有 {limit}/{len(cases)} 帧达到迭代上限。",
         "uncertain": ("开发与确认由独立种子生成。较低峰值档光斑均为椭圆。同场有斑与无斑帧共享背景和噪声。"
                       "各条件仅含两个确认背景，三张实拍裁剪取自同一帧。"),
@@ -265,6 +267,7 @@ def _configuration(experiment, output, report, purpose, length, rows, data, desi
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--question", help="已有研究问题短题，临时想法也可复用。省略时归入随手试验。")
     parser.add_argument("--experiment-id", required=True)
     exp = parser.parse_args().experiment_id
     if not re.fullmatch(r"EXP_\d{4}", exp):
@@ -293,10 +296,10 @@ def main():
     samples = prepare_shape_samples(design, cross, guide)
     print(f"{len(samples)} 张输入与标注预检通过。", flush=True)
     purpose, length = "圆形与自选形状竞争字典", f"弱光{len(samples)}图"
-    output = archive_path(output_base, purpose, length)
+    output = archive_path(output_base, purpose, length, args.question)
     report = f"{exp}_弱光_{len(samples)}张.md"
-    staging = output_base.parent / f".{exp}-{uuid4().hex}"
-    staging.mkdir()
+    staging = output.parent / f".{exp}-{uuid4().hex}"
+    staging.mkdir(parents=True)
     start = perf_counter()
     rows, groups = [], {}
     locked_k = {}
@@ -326,6 +329,7 @@ def main():
         }
         write_json(staging / "run.json", data)
         conf = _configuration(exp, output, report, purpose, length, rows, data, design, cross, guide, ipi, apg, budget)
+        prepare_archive(staging, conf, config_path)
         (staging / report).write_text(render_report(staging, conf, config_path, TEMPLATE_DIR), encoding="utf-8")
         validate_outputs(staging, conf["output"])
         content = json.dumps(conf, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
@@ -351,6 +355,7 @@ def main():
     except BaseException:
         print(f"本次未发布，暂存目录为 {project_path(staging)}。", flush=True)
         raise
+    refresh_after_publish(ROOT)
     print(project_path(output / report), flush=True)
 
 

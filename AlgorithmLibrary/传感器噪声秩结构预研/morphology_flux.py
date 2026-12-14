@@ -13,6 +13,7 @@ import cv2
 import numpy as np
 
 from AlgorithmLibrary.Common.archive import (
+    refresh_after_publish, prepare_archive,
     TEMPLATE_DIR, archive_path, render_report, sample_folder, validate_outputs,
 )
 from .hessian_shape_check import estimate_shape
@@ -227,7 +228,7 @@ def benchmark(kernel,validation=False):
     return rows,examples,cert,stats,ci,filters
 
 
-def publish(kernel_file,experiment_id):
+def publish(kernel_file,experiment_id,question=None):
     if not re.fullmatch(r"EXP_[0-9]{4}",experiment_id):
         raise ValueError("需要 EXP_ 和四位数字")
     spec=importlib.util.spec_from_file_location("spot_generator_kernel",kernel_file)
@@ -235,7 +236,7 @@ def publish(kernel_file,experiment_id):
     spec.loader.exec_module(kernel)
     parent=ROOT/"输出与评价"/METHOD
     purpose,label="形状留出的多尺度测光","六类光斑"
-    folder=archive_path(parent/experiment_id,purpose,label)
+    folder=archive_path(parent/experiment_id,purpose,label, question)
     cfg_path=ROOT/"实验管理"/f"{METHOD}_{experiment_id}.yaml"
     if cfg_path.exists() or any(parent.glob(experiment_id+"_*")):
         raise FileExistsError(experiment_id)
@@ -249,8 +250,8 @@ def publish(kernel_file,experiment_id):
     rel=folder.relative_to(ROOT).as_posix()
     report_name=f"{experiment_id}_{label}_6张.md"
     output=dict(directory=rel,report=f"{rel}/{report_name}",numerical_record=f"{rel}/run.json",samples={})
-    stage=parent/f".{experiment_id}-{uuid4().hex}"
-    stage.mkdir()
+    stage=folder.parent/f".{experiment_id}-{uuid4().hex}"
+    stage.mkdir(parents=True)
     try:
         inputs=[]
         for i,(family,imgs) in enumerate(examples.items(),1):
@@ -313,9 +314,10 @@ def publish(kernel_file,experiment_id):
                     notes="完整生成公式、拟合参数、噪声种子规则见入口源码；逐帧实参见 run.json。")),
             output=output,evaluation=dict(version="local flux study v1",metrics=["通量相对误差"],
                 settings="相对 RMSE 等于 sqrt(mean((Fhat/F−1)^2))，净通量为整帧期望光电子。",report_columns=cols),
-            reader_report=dict(style="A",summary=conclusions,confirmed="两批各768次带噪观测，"
+            reader_report=dict(kind="comparison",primary_section="空白校准的独立复验",summary=conclusions,confirmed="两批各768次带噪观测，"
                 "每批384次来自校准中未见的三种形状。形状未知时仅凭中心曲率难以确定总通量。",
                 uncertain="边界仅在规定亮度、近似中心与背景族内成立。真实素材与扣背景误差仍需测量。",sections=sections))
+        prepare_archive(stage, config, cfg_path)
         (stage/report_name).write_text(render_report(stage,config,cfg_path,TEMPLATE_DIR),encoding="utf-8")
         validate_outputs(stage,output)
         with cfg_path.open("x",encoding="utf-8") as f:
@@ -327,6 +329,7 @@ def publish(kernel_file,experiment_id):
                 f.close()
                 cfg_path.unlink(missing_ok=True)
                 raise
+        refresh_after_publish(ROOT)
         print(conclusions)
         for name,rec in records.items():
             for group in ["held_all","held_quadratic","held_stress","ring","comet","moffat"]:
@@ -339,7 +342,8 @@ def publish(kernel_file,experiment_id):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--question", help="已有研究问题短题，临时想法也可复用。省略时归入随手试验。")
     parser.add_argument("--experiment-id",required=True)
     parser.add_argument("--kernel",type=Path,default=ROOT.parent/"Weak-Light-Scene-Generator"/"源代码"/"弱光场景生成器"/"kernel.py")
     args=parser.parse_args()
-    publish(args.kernel,args.experiment_id)
+    publish(args.kernel,args.experiment_id,args.question)

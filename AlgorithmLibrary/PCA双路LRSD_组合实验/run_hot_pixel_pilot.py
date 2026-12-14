@@ -14,6 +14,7 @@ import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view
 
 from AlgorithmLibrary.Common.archive import (
+    refresh_after_publish, prepare_archive,
     TEMPLATE_DIR, archive_path, format_detection_rate, format_detection_result, render_report, sample_folder, validate_outputs,
 )
 from AlgorithmLibrary.IPI.ipi import PatchGrid
@@ -186,7 +187,8 @@ def _report(rows: list[dict], groups: dict, evaluation: dict) -> dict:
         + "，箭头表示同一方案应用亮点校正前后。"
     )
     return {
-        "style": "A", "summary": summary,
+        "kind": "comparison", "focus_roles": ["ipi", "ipi_clean", "legacy", "legacy_clean"],
+        "labels": LABELS, "summary": summary,
         "confirmed": (f"12 张合成图共标记 {mask_count} 个像素，包含已知热像素 {hit_count}/{hot_count}，"
                       f"标记了 {masked_targets}/{target_count} 个目标中心。"
                       f"同一虚警预算下，PC 整图降阈相对旧双路增加的命中数为校正前 {raw_delta:+d}、校正后 {clean_delta:+d}。"),
@@ -253,8 +255,10 @@ def _config(experiment_id: str, pilot: dict, design: dict, base: Path, params: d
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--question", help="已有研究问题短题，临时想法也可复用。省略时归入随手试验。")
     parser.add_argument("--experiment-id", required=True)
-    experiment_id = parser.parse_args().experiment_id
+    args = parser.parse_args()
+    experiment_id = args.experiment_id
     if not re.fullmatch(r"EXP_\d{4}", experiment_id):
         parser.error("实验编号格式为 EXP_0003。")
     base = ROOT / "输出与评价" / METHOD_DIR.name / experiment_id
@@ -275,10 +279,10 @@ def main() -> None:
     samples = prepare_samples(design)
     print(f"{len(samples)} 张输入及标注已预检。", flush=True)
     purpose, short_name = "孤立亮点校正与PC降阈", f"弱光{len(samples)}图"
-    output = archive_path(base, purpose, short_name)
+    output = archive_path(base, purpose, short_name, args.question)
     report_name = f"{experiment_id}_弱光_{len(samples)}张.md"
-    staging = base.parent / f".{experiment_id}-{uuid4().hex}"
-    staging.mkdir()
+    staging = output.parent / f".{experiment_id}-{uuid4().hex}"
+    staging.mkdir(parents=True)
     try:
         rows = [_sample(sample, grid, apg, design, pilot, staging) for sample in samples]
         fixed_k = {role: design["evaluation"]["fixed_k"] for role in LABELS}
@@ -297,6 +301,7 @@ def main() -> None:
         })
         config = _config(experiment_id, pilot, design, design_path, params, apg, output, output / report_name,
                          rows, groups, purpose, short_name)
+        prepare_archive(staging, config, config_path)
         (staging / report_name).write_text(render_report(staging, config, config_path, TEMPLATE_DIR), encoding="utf-8")
         validate_outputs(staging, config["output"])
         content = json.dumps(config, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
@@ -315,6 +320,7 @@ def main() -> None:
     except BaseException:
         print(f"本次未发布，已产生产物位于 {project_path(staging)}。", flush=True)
         raise
+    refresh_after_publish(ROOT)
     print(project_path(output / report_name), flush=True)
 
 

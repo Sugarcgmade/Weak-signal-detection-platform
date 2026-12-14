@@ -8,6 +8,6 @@
 - 新建或修改方案时，同步更新 `METHOD_RECORD.md`。记录原始论文的标题、作者、年份、期刊或会议，以及可获得的 DOI 或官方链接。说明基于哪个算法或版本、改进环节和数学模型、优化目标或计算流程的变化。无法核实的信息标为待核实。
 
 
-每个方案的 README.md 首行写显示名，第一段用一句话说明研究用途；这是首页索引的来源。方案 AGENTS.md 指向 METHOD_RECORD.md 和本方案的验证入口。新增、改名后在项目根运行 .venv/Scripts/python -m AlgorithmLibrary.Common.catalog，交付前加 --check 复核。实验发布遵循输出模块 AGENTS.md。
+每个方案的 README.md 首行写显示名，第一段用一句话说明研究用途；这是首页索引的来源。方案 AGENTS.md 指向 METHOD_RECORD.md 和本方案的验证入口。新增、改名或修改用途后按[首页验收步骤](../AGENTS.md#文档分工与-neat-freak-收尾)刷新并检查索引。新方案只生成一份[统一报告](../输出与评价/报告模板/AGENTS.md)，核对输入、图像和数值的样本编号，缺项先查源记录。发布实验遵循[输出规则](../输出与评价/AGENTS.md)，不为新算法另建同名输出目录。
 
 新方案使用登记入口 python -m AlgorithmLibrary.Common.catalog --add-method 目录名 显示名 一句话用途，目录创建和首页刷新在同一次操作内完成。

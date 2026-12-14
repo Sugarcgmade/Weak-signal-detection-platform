@@ -1,7 +1,8 @@
 """运行指定样本的 IPI、OC、PC 和矩阵融合对照。"""
 
 from AlgorithmLibrary.Common.archive import (
-    archive_path, format_detection_result, publish_brief, sample_folder, validate_outputs,
+    refresh_after_publish,
+    archive_path, format_detection_result, publish_brief, sample_folder,
 )
 
 import argparse
@@ -21,7 +22,7 @@ import numpy as np
 
 from AlgorithmLibrary.IPI.ipi import PatchGrid
 from AlgorithmLibrary.IPI.run import (
-    BATCH_REPORT_TEMPLATE, METRIC_VERSION, RING, ROOT, STOP_LABELS,
+    METRIC_VERSION, RING, ROOT, STOP_LABELS,
     TIFF_SUFFIXES, classify_image, matlab_grayscale, preview_path, project_path, read_input_image, write_component,
 )
 from AlgorithmLibrary.IPI.run_pca_components import gray_preview, read_json, target_crops, write_json, write_png
@@ -272,6 +273,7 @@ def experiment_config(experiment_id: str, method: dict, ipi: dict, output: Path,
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--purpose", default="块矩阵双路消融", help="本次实验目的，用于归档目录和摘要。")
+    parser.add_argument("--question", help="已有研究问题短题，临时想法也可复用。省略时归入随手试验。")
     parser.add_argument("--experiment-id", required=True)
     parser.add_argument("--method-config", type=Path, help="项目内写有实际图像、标注及 IPI 基线的方案配置。")
     parser.add_argument("--input-directory", type=Path, help="自定义清单中的图像和标注相对路径的基准目录。")
@@ -300,22 +302,17 @@ def main() -> None:
         raise FileExistsError(f"{experiment_id} 已占用，请选一个新的实验编号。")
     if not all(path.parent.resolve().is_relative_to(ROOT) for path in (output, config_path)):
         raise ValueError("配置和输出须位于项目内。")
-    template = BATCH_REPORT_TEMPLATE.read_text(encoding="utf-8-sig")
-    sections = re.findall(r"^(## .+?) <!-- report:([a-z_]+) -->[ \t]*$", template, re.MULTILINE)
-    keys = [key for _, key in sections]
-    if len(keys) != len(set(keys)) or not {"conditions", "samples", "results", "visuals"}.issubset(keys):
-        raise ValueError(f"{BATCH_REPORT_TEMPLATE.name} 的章节标记重复或缺失。")
     samples = prepare_samples(method, ipi, input_directory)
     print(f"{len(samples)} 张原图、矩形标注及原版 IPI 基线已全部核对。", flush=True)
 
     purpose = args.purpose
     sample_short_name = f"精选{len(samples)}图" if input_directory == SUBSET else f"{input_directory.name}_{len(samples)}图"
-    output = archive_path(output, purpose, sample_short_name)
+    output = archive_path(output, purpose, sample_short_name, args.question)
     output.parent.mkdir(parents=True, exist_ok=True)
     staging = (output.parent / f".{experiment_id}-{uuid4().hex}").resolve()
     if staging.parent != output.parent.resolve():
         raise ValueError("暂存目录须位于方案输出目录内。")
-    staging.mkdir()
+    staging.mkdir(parents=True)
     rows = []
     try:
         for sample in samples:
@@ -323,13 +320,10 @@ def main() -> None:
             write_json(staging / ".progress.json", {"samples": rows})
 
         from .evaluation import sweep_responses
-        from .report import froc_tables, make_report
 
         print("开始四路组级 FROC 评价。", flush=True)
         froc = sweep_responses(rows, staging, method["parameters"])
         report_name = f"{experiment_id}_{input_directory.name}_{len(rows)}张_B分支消融.md"
-        report = make_report(experiment_id, config_path, method, ipi, rows, froc, sections)
-        (staging / report_name).write_text(report, encoding="utf-8")
         write_json(staging / "run.json", {"samples": rows, "froc": froc, "numpy_version": np.__version__,
                                           "opencv_version": cv2.__version__, "openblas_threads": os.environ.get("OPENBLAS_NUM_THREADS")})
         (staging / ".progress.json").unlink()
@@ -337,7 +331,6 @@ def main() -> None:
         config.update(purpose=purpose, sample_short_name=sample_short_name)
         if (staging / "run.json").is_file():
             config["output"]["numerical_record"] = (output / "run.json").relative_to(ROOT).as_posix()
-        validate_outputs(staging, config["output"])
         zero_points = {role: next((p for p in points if p["budget"] == 0), None)
                        for role, points in froc["operating_points"].items()}
         truth_count = froc["truth_count"]
@@ -347,10 +340,16 @@ def main() -> None:
              "values": {sid: format_detection_result(sample) for sid, sample in point["samples"].items()}}
             for role, point in zero_points.items() if point
         ]
+        from 评价体系.froc import FROC_COMPARISON_BUDGETS, select_froc_budget_point
+        budget = FROC_COMPARISON_BUDGETS[0]
+        baseline, fusion = (select_froc_budget_point(froc["curves"][role], budget) for role in ("ipi", "sum"))
+        headline = finding
+        if baseline and fusion and truth_count:
+            headline = (f"同批回看，每图虚警不超过 {budget:g} 个时，IPI 检出 {baseline['tp']}/{truth_count} 个目标，"
+                        f"双路融合检出 {fusion['tp']}/{truth_count} 个。")
         publish_brief(staging, staging / report_name, config, config_path,
-                      summary="在同一组输入上比较了 IPI、仅 PC、仅 OC 和块矩阵双路融合。",
-                      confirmed=finding, comparison="同一输入、标注和有效覆盖区内比较四路响应。",
-                      sections=[{"title": "两档 FPPI 整组对照", "body": "\n".join(froc_tables(froc, method["parameters"]))}])
+                      summary=headline, focus_roles=("ipi", "sum", "oc", "pc"),
+                      kind="ablation", labels=ROLES, confirmed=finding, comparison="同一输入、标注和有效覆盖区内比较四路响应。")
         file = config_path.open("x", encoding="utf-8")
         try:
             with file:
@@ -372,6 +371,7 @@ def main() -> None:
         else:
             rmtree(staging)
         raise
+    refresh_after_publish(ROOT)
     print(project_path(output / report_name), flush=True)
 
 

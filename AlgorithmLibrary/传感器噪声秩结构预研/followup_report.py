@@ -78,7 +78,7 @@ def halo_report(record):
     error = max(c["embedding_identity"]["max_round_trip_abs_error"] for c in conditions.values())
     headers = ["光斑和坏点", *variants.values()]
     return {
-        "style": "A",
+        "kind": "comparison", "primary_section": "光斑净通量的绝对相对误差",
         "summary": (
             f"光斑正对等幅坏点时，{n} 个配对种子的坏点中心恢复误差均值为 "
             f"{value('center_equal','median',center):.5f}（中值）、{value('center_equal','peer',center):.5f}"
@@ -181,7 +181,7 @@ def flat_report(record):
     differences = np.array([row["shrink"]["clean_rmse_e"] - row["global"]["clean_rmse_e"] for row in control])
     lo, hi = np.quantile(differences[draws].mean(axis=1), [0.025, 0.975])
     return {
-        "style": "A",
+        "kind": "comparison", "primary_section": "校准误差、整图误差与光斑光度",
         "summary": (
             f"{len(trials)} 个模拟传感器各用同一张独立弱光 RAW 评分。只使用八张亮场时，固定总期望光量并拉开明暗差，"
             f"收缩回归的校准误差从 {narrow['calibration_rmse_e']['mean']:.3f} 降至 {wide['calibration_rmse_e']['mean']:.3f} e⁻。"

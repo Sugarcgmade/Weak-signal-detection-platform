@@ -1,6 +1,9 @@
 """对所选代表性输入逐图分解并归档 PC、OC 和实验报告。"""
 
-from AlgorithmLibrary.Common.archive import archive_path, publish_brief, sample_folder, validate_outputs
+from AlgorithmLibrary.Common.archive import (
+    refresh_after_publish,
+    archive_path, publish_brief, sample_folder,
+)
 
 import argparse
 from dataclasses import dataclass
@@ -17,7 +20,7 @@ import numpy as np
 
 from AlgorithmLibrary.IPI.ipi import PatchGrid
 from AlgorithmLibrary.IPI.run import (
-    BATCH_REPORT_TEMPLATE, REPORT_TEMPLATE, ROOT, TIFF_SUFFIXES,
+    ROOT, TIFF_SUFFIXES,
     classify_image, matlab_grayscale, preview_path, project_path, read_input_image, write_component, write_tiff_preview,
 )
 from 实验管理.replay_manifest import replay_manifest
@@ -38,7 +41,7 @@ class Sample:
     name: str
     grid: PatchGrid
     dtype: str
-    settings: dict[str, str]
+    settings: dict[str, object]
 
     @property
     def label(self) -> str:
@@ -85,7 +88,8 @@ def _prepare_samples(directory: Path, parameters: dict) -> list[Sample]:
             data = path.read_bytes()
             original = read_input_image(data)
             image = matlab_grayscale(original)
-            settings = {"sha256": hashlib.sha256(data).hexdigest(), "grayscale": "as stored"}
+            settings = {"sha256": hashlib.sha256(data).hexdigest(), "grayscale": "as stored",
+                        "image_shape": list(original.shape), "image_dtype": str(original.dtype)}
             if original.ndim == 3:
                 settings["grayscale"] = "MATLAB rgb2gray" if original.shape[2] == 3 else (
                     "MATLAB rgb2gray after removing fully opaque alpha"
@@ -174,73 +178,6 @@ def _process(sample: Sample, n_components: int, staging: Path) -> SampleResult:
     return SampleResult(sample, files, previews, summary)
 
 
-def _read_report_template(batch: bool) -> tuple[Path, list[tuple[str, str]]]:
-    template = BATCH_REPORT_TEMPLATE if batch else REPORT_TEMPLATE
-    sections = re.findall(r"^(## .+?) <!-- report:([a-z_]+) -->[ \t]*$", template.read_text(encoding="utf-8-sig"), re.MULTILINE)
-    keys = [key for _, key in sections]
-    needed = {"conditions", "results", "visuals", "samples"} if batch else {"conditions", "results", "visuals"}
-    if len(keys) != len(set(keys)) or not needed.issubset(keys):
-        raise ValueError(f"{template.name} 的章节标记重复或缺失。")
-    return template, sections
-
-
-def _make_report(experiment_id: str, method: dict, config_path: Path, results: list[SampleResult],
-                 template: Path, sections: list[tuple[str, str]]) -> str:
-    parameters = method["parameters"]
-    conditions = [
-        f"- {method['method_name']} v{method['method_version']} 对 {len(results)} 张图各自拟合 PCA。"
-        f"窗口 {parameters['patch_height']}×{parameters['patch_width']}，纵向步长 {parameters['y_step']}，"
-        f"横向步长 {parameters['x_step']}，固定 `k={parameters['n_components']}`。 "
-        f"[实验配置](<../../../{project_path(config_path)}>) · [逐图数值记录](run.json)",
-        "- 按 IPI 规则提取滑窗，每列是一块。每个块内像素位置跨块减均值。"
-        "PC 用前 k 个主方向投影并加回均值，OC 保留正交补的有符号残差。重叠区取中位数。",
-        "- 本次按设定跳过评价体系中的指标，累计解释方差用于描述 PCA 保留的方差比例。",
-    ]
-    samples = ["| 样本编号与短名 | 输入路径 | 灰度尺寸与类型 |", "| --- | --- | --- |"]
-    stats = [
-        "OC 预览以零为中灰。`±a` 表示残差 `−a` 对应黑色，`+a` 对应白色。"
-        f"阈值 `a` 取覆盖区残差绝对值的 {OC_PREVIEW_QUANTILE * 100:g} 百分位，为零时取最大绝对值。",
-        "",
-        "| 样本编号与短名 | Patch Matrix（行 × 列） | 未覆盖（右 / 下） | 累计解释方差 | PC 灰度范围 | OC 预览显示范围 |",
-        "| --- | --- | --- | --- | --- | --- |",
-    ]
-    images = ["| 样本编号与短名 | 原始输入 | PC | OC |", "| --- | --- | --- | --- |"]
-    for result in results:
-        sample, summary = result.sample, result.summary
-        height, width = sample.grid.image_shape
-        covered_height, covered_width = sample.grid.covered_shape
-        rows, columns = sample.grid.matrix_shape
-        ratio = summary["cumulative_explained_variance_ratio"]
-        ratio_label = "未定义（总方差为零）" if ratio is None else f"{ratio:.2%}"
-        pc_low, pc_high = summary["components"]["pc"]["preview_range"]
-        _, oc_high = summary["components"]["oc"]["preview_range"]
-        source = project_path(sample.path)
-        samples.append(f"| {sample.label} | [{sample.path.name}](<../../../{source}>) | {width}×{height} · {sample.dtype} |")
-        stats.append(f"| {sample.label} | {rows} × {columns} | {width-covered_width} / {height-covered_height} px | "
-                     f"{ratio_label} | [{pc_low:.5g}, {pc_high:.5g}] | ±{oc_high:.5g} |")
-        original_link = f"[原图](<{result.files['original'].as_posix()}>)"
-        if "original" in result.previews:
-            original_link += f" · [PNG](<{result.previews['original'].as_posix()}>)"
-        cells = []
-        for role in ("pc", "oc"):
-            png, tiff = result.previews[role].as_posix(), result.files[role].as_posix()
-            cells.append(f"[![{role.upper()}](<{png}>)](<{png}>)<br>[TIFF](<{tiff}>)")
-        images.append(f"| {sample.label} | {original_link} | {' | '.join(cells)} |")
-
-    if len(results) == 1:
-        conditions.extend(("", *samples))
-    visual_note = (
-        "PC 预览沿用输入灰度范围，8 位图用 `[0, 255]`，合成浮点图和其他位深按各自原图极值显示。"
-        "未覆盖的右侧和底部像素置零，预览留黑。分量 TIFF 保留显示裁剪之前的有符号 `float64` 数值。"
-    )
-    contents = {"conditions": "\n".join(conditions), "samples": "\n".join(samples),
-                "results": "\n".join(stats), "visuals": f"{visual_note}\n\n" + "\n".join(images)}
-    parts = [f"# {method['method_name']} {experiment_id} 实验报告",
-             f"采用模板 [{template.name}](../../报告模板/{template.name})。"]
-    parts += [f"{heading}\n\n{contents[key]}" for heading, key in sections if key in contents]
-    return "\n\n".join(parts) + "\n"
-
-
 def _make_config(experiment_id: str, method: dict, output: Path, report_name: str,
                  results: list[SampleResult]) -> dict:
     inputs, files, previews = [], {}, []
@@ -289,7 +226,7 @@ def _publish(staging: Path, output: Path, config_path: Path, config: dict) -> No
         raise
 
 
-def run(experiment_id: str, purpose: str = "观察PCA分量", *, input_directory: Path | None = None,
+def run(experiment_id: str, purpose: str = "观察PCA分量", *, question: str | None = None, input_directory: Path | None = None,
         boundary_mode: str | None = None) -> Path:
     if not re.fullmatch(r"EXP_\d{4}", experiment_id):
         raise ValueError("实验编号格式为 EXP_0001。")
@@ -306,17 +243,16 @@ def run(experiment_id: str, purpose: str = "观察PCA分量", *, input_directory
     input_directory = (ROOT / (input_directory if input_directory is not None else method["input_directory"])).resolve()
     print(f"正在检查 {input_directory} 输入。", flush=True)
     samples = _prepare_samples(input_directory, method["parameters"])
-    template, sections = _read_report_template(len(samples) > 1)
     print(f"{len(samples)} 张图通过检查，将逐图拟合 PCA 并保存 PC 和 OC。", flush=True)
     report_name = f"{experiment_id}_{input_directory.name}_{len(samples)}张.md"
     sample_short_name = f"{input_directory.name}_{len(samples)}张"
-    output = archive_path(output, purpose, sample_short_name)
+    output = archive_path(output, purpose, sample_short_name, question)
     output.parent.mkdir(parents=True, exist_ok=True)
 
     staging = (output.parent / f".{experiment_id}-{uuid4().hex}").resolve()
     if staging.parent != output.parent.resolve():
         raise ValueError("暂存目录须位于方案输出目录内。")
-    staging.mkdir()
+    staging.mkdir(parents=True)
     try:
         results = []
         for index, sample in enumerate(samples, start=1):
@@ -329,36 +265,35 @@ def run(experiment_id: str, purpose: str = "观察PCA分量", *, input_directory
         summary = {"sample_count": len(results), "numpy_version": np.__version__, "opencv_version": cv2.__version__,
                    "samples": [result.summary for result in results]}
         (staging / "run.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
-        report = _make_report(experiment_id, method, config_path, results, template, sections)
-        (staging / report_name).write_text(report, encoding="utf-8")
         config = _make_config(experiment_id, method, output, report_name, results)
         config.update(purpose=purpose, sample_short_name=sample_short_name)
         if (staging / "run.json").is_file():
             config["output"]["numerical_record"] = (output / "run.json").relative_to(ROOT).as_posix()
-        validate_outputs(staging, config["output"])
         ratios = [r.summary["cumulative_explained_variance_ratio"] for r in results
                   if r.summary["cumulative_explained_variance_ratio"] is not None]
         finding = (f"{len(ratios)} 张图的累计解释方差为 {min(ratios):.2%} 至 {max(ratios):.2%}。"
                    if ratios else "本次所有输入的累计解释方差均未定义。")
         publish_brief(staging, staging / report_name, config, config_path,
-                      summary=f"已将 {len(results)} 张图分别重建为主成分 PC 与正交补 OC。",
-                      confirmed=finding, comparison="同一输入的 PC 与 OC 分量。")
+                      summary=finding,
+                      confirmed=finding, kind="quick")
         _publish(staging, output, config_path, config)
     finally:
         if staging.exists():
             shutil.rmtree(staging)
+    refresh_after_publish(ROOT)
     return output / report_name
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--purpose", default="观察PCA分量", help="本次实验目的，用于归档目录和摘要。")
+    parser.add_argument("--question", help="已有研究问题短题，临时想法也可复用。省略时归入随手试验。")
     parser.add_argument("--experiment-id", required=True)
     parser.add_argument("--input-directory", type=Path, help="项目内待处理目录。省略时使用方案默认样本。")
     parser.add_argument("--boundary-mode", choices=("edge", "legacy"), help="edge 贴边补窗，legacy 沿用原版。")
     args = parser.parse_args()
     try:
-        report = run(args.experiment_id, args.purpose, input_directory=args.input_directory, boundary_mode=args.boundary_mode)
+        report = run(args.experiment_id, args.purpose, question=args.question, input_directory=args.input_directory, boundary_mode=args.boundary_mode)
     except (OSError, KeyError, TypeError, ValueError, MemoryError) as error:
         parser.exit(1, f"{error}\n")
     print(f"报告已保存到 {project_path(report)}", flush=True)

@@ -25,6 +25,7 @@ Chenqiang Gao、Deyu Meng、Yi Yang、Yongtao Wang、Xiaofang Zhou、Alexander G
 
 - `ipi.py` 保存分块、APG 和重建。`run.py` 支持在同一实验中逐张处理及归档。`method.yaml` 保存可人工修改的参数，沿用已有方案的 JSON 兼容 YAML 格式。
 - `solve_apg` 默认使用原经济型 SVD 做奇异值软阈值。组合方案可传入等价的背景更新函数，与原版 IPI 共用迭代和停止条件。
+- 首次试跑用[单高斯光斑示例](../../运行说明.md#开始一次实验)。以下为历史入口，缺少默认样本时不能直接使用。
 - 从项目根目录运行 `.\.venv\Scripts\python.exe -m AlgorithmLibrary.IPI.run --experiment-id EXP_0001`。`--sample-directory` 可接收一个或多个合成样本目录，每个目录须包含 `metadata.json` 及其中指定的混合图。每次用新实验编号。
 - 提亮样本的原版命令为 `.\.venv\Scripts\python.exe -m AlgorithmLibrary.IPI.run --experiment-id EXP_0002 --boundary-mode legacy --sample-directory '输入图像/Synthetic/多弱光斑_复杂噪声_2448x2048_提亮/001'`。上述两个编号为已归档实验，复跑时改用新编号。归档实验使用 `OPENBLAS_NUM_THREADS=8`。
 - `--image` 可依次传入项目内图像的实际路径。RGB 图按作者代码的 `rgb2gray` 转为同位深灰度，带全不透明 Alpha 的图像先取三个颜色通道。原始文件按原格式归档。
@@ -44,8 +45,8 @@ Chenqiang Gao、Deyu Meng、Yi Yang、Yongtao Wang、Xiaofang Zhou、Alexander G
 - `EXP_0001` 和 `EXP_0002` 已补充 `_预览.png` 和 `最终检测定位图/001_IPI检测_k3.png`。预览统一使用灰度范围 `[0, 0.025]`。补齐矩形标注后，使用平台 `froc-v1.0` 对浮点目标分量逐图扫描 `k=0…47`，步长 `0.25`。定位图用 `k=3` 展示，完整计数和匹配记录见各实验的 `run.json`。
 - 重排带 FROC 数值记录的单图报告时，读取原展示点。逐图表写目标检出率 $T_d$、虚警数和漏检数。若存有完整扫描记录，另列 FPPI ≤ 0.5 和 ≤ 1 个/图两档的回看结果。
 - `run.json` 保留 APG 迭代记录、覆盖范围、停止原因和评价状态。若已有矩形标注，可通过 `--roi` 指定项目原生或 Labelme JSON，多框文件用 `--roi-index` 选框。评价直接使用原图和同尺度目标分量，调用平台 `scrg-bsf-v1.1` 的比例环默认值 `1.5`、`4.0`。样本只有高斯生成参数时，记录 SCRG、BSF 缺少矩形 ROI。
-- 实验编号对应的配置保存在 `实验管理/`，图像、数值记录和报告保存在 `输出与评价/IPI/`。临时验证文件留在临时目录，完成对照后清理。
-- `run.py` 读取当前的[单图报告模板](../../输出与评价/报告模板/EXPERIMENT_REPORT.template.md)或[多图报告模板](../../输出与评价/报告模板/BATCH_EXPERIMENT_REPORT.template.md)，按模板标题和顺序填写报告。
+- 实验编号对应的配置保存在 `实验管理/`，报告与数值文件按[归档与题名确认规则](../../输出与评价/AGENTS.md#选择归档位置)定位。临时验证文件留在临时目录，完成对照后清理。
+- 按[统一报告规则](../../输出与评价/报告模板/AGENTS.md)直接从实验配置和数值记录生成一份报告。
 - 报告名由实验编号、数据集或子集短名、实际张数组成。可用 `--report-dataset` 指定短名，设置对照可用 `--report-setting` 补充实际设置。配置的 `output.report` 记录归档路径。
 - `EXP_0011` 用一个实验编号处理三张 SIRST 图，逐图计算 SCRG 与 BSF。[多图实验报告](../../输出与评价/IPI/EXP_0011_验证公开图分解_SIRST测试子集_3张/EXP_0011_SIRST测试子集_3张.md)
 
@@ -87,9 +88,10 @@ $env:OPENBLAS_NUM_THREADS = '8'
 | 1.0 | 可选贴边补窗 | 新实验入口默认 `edge`，用 `legacy` 保留作者窗口行为；配置记录实际模式。 |
 | 1.0 | PCA 重建图的 LRSD 对照入口 | 复用同一个 APG 求解器，以原始尺度在重建图的有效区进行分解。 |
 
-归档按 `--purpose` 指定的实验目的和样本短名命名，样本内原图与分量同目录。[阅读与归档](../../输出与评价/README.md)
 ## 从图像数组调用
 
 `AlgorithmLibrary.IPI.ipi.decompose_image(image, **parameters)` 接受灰度数组，以及实验 YAML 中的窗口、步长和 APG 参数。结果提供原强度尺度的背景与目标、覆盖区及 APG 轨迹。调用者可用 `AlgorithmLibrary.IPI.run.matlab_grayscale` 预处理 OpenCV 解码的彩色图。
 
 `AlgorithmLibrary.IPI.run_pca_components.solve_component(image, covered_shape, parameters)` 将已重建的 PC 或 OC 在指定覆盖区直接送入 APG，沿用原图强度尺度。复现时根据实验配置读取对应 PCA 分量、原图、标注及原始结果。
+
+图像域 PC 与 OC 对照报告按同一场景、同一标注框配对，比较两路稀疏输出的局部信杂比（SCR）。分别列出 OC 较高、PC 较高、相同和无法比较的框数。该统计只描述已知位置的区分度，不能据此判断检出率或虚警。

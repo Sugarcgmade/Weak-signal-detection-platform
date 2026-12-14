@@ -15,6 +15,7 @@ import cv2
 import numpy as np
 
 from AlgorithmLibrary.Common.archive import (
+    refresh_after_publish, prepare_archive,
     TEMPLATE_DIR, archive_path, format_detection_rate, format_detection_result, render_report, validate_outputs,
 )
 from AlgorithmLibrary.IPI.ipi import PatchGrid
@@ -135,6 +136,21 @@ def fixed_evaluation(rows: list[dict], staging: Path, k: dict) -> dict:
     return {"included_samples": included, "excluded_samples": excluded, "fixed_points": points}
 
 
+def _ordered_spots(rows):
+    for row in rows:
+        targets = row["source"].get("targets", [])
+        boxes = row.get("roi_boxes_xyxy", [])
+        if len(targets) != len(boxes) or len(boxes) not in (0, 2):
+            return []
+        if targets and targets[0]["peak"] >= targets[1]["peak"]:
+            return []
+        for target, (x0, y0, x1, y1) in zip(targets, boxes):
+            x, y = target["pixel_center_index_xy"]
+            if not (x0 <= x < x1 and y0 <= y < y1):
+                return []
+    return ["弱光斑", "亮光斑"]
+
+
 def _report(rows: list[dict], score: dict, lock: dict, budget: float) -> dict:
     points = score["fixed_points"]
     eligible = [role for role, point in points.items() if point["fppi"] <= budget]
@@ -177,7 +193,11 @@ def _report(rows: list[dict], score: dict, lock: dict, budget: float) -> dict:
             strata.append(f"| {label} | {name} | " + " | ".join(totals) + " |")
     excluded = f"共有排除 {len(score['excluded_samples'])} 帧，详情见 run.json。" if score["excluded_samples"] else "全部 48 帧通过共有 FROC 预检。"
     return {
-        "style": "A", "summary": overview,
+        "research_question": "原图邻域互证能否减少虚警？",
+        "comparison": "每个合成场景包含一张有斑图和一张无斑图。",
+        "roi_groups": _ordered_spots(rows),
+        "kind": "comparison", "focus_roles": ["circle_split", "supported_circle", "raw_circle", "ipi_clean"],
+        "labels": LABELS, "summary": overview,
         "confirmed": (f"校正裸图圆形匹配为 {format_detection_result(raw)}。"
                       f"圆形双路为 {format_detection_result(circle)}，"
                       f"加原图邻域互证后为 {format_detection_result(support)}。"),
@@ -239,6 +259,7 @@ def _configuration(exp, output, report, purpose, nickname, rows, data, design, s
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--question", help="已有研究问题短题，临时想法也可复用。省略时归入随手试验。")
     parser.add_argument("--experiment-id", required=True)
     parser.add_argument("--workers", type=int, choices=(1, 2, 3, 4), default=1)
     args = parser.parse_args()
@@ -268,10 +289,10 @@ def main() -> None:
     digest = sha256(json.dumps(lock, sort_keys=True).encode()).hexdigest()
     samples = prepare_frozen_samples(design, cross, shape, guide)
     purpose, nickname = "冻结泛化与原图邻域互证", f"弱光{len(samples)}图"
-    output = archive_path(output_base, purpose, nickname)
+    output = archive_path(output_base, purpose, nickname, args.question)
     report = f"{exp}_弱光_{len(samples)}张.md"
-    staging = output_base.parent / f".{exp}-{uuid4().hex}"
-    staging.mkdir()
+    staging = output.parent / f".{exp}-{uuid4().hex}"
+    staging.mkdir(parents=True)
     write_json(staging / "run.json", {"lock": lock, "lock_sha256": digest})
     print(f"{len(samples)} 张输入及标注通过检查，阈值锁定 {digest}。", lock["k"], flush=True)
     start = perf_counter()
@@ -296,6 +317,7 @@ def main() -> None:
         }
         write_json(staging / "run.json", data)
         config = _configuration(exp, output, report, purpose, nickname, rows, data, design, shape, cross, guide, ipi, apg)
+        prepare_archive(staging, config, config_path)
         (staging / report).write_text(render_report(staging, config, config_path, TEMPLATE_DIR), encoding="utf-8")
         validate_outputs(staging, config["output"])
         content = json.dumps(config, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
@@ -321,6 +343,7 @@ def main() -> None:
     except BaseException:
         print(f"本次未发布，暂存目录为 {project_path(staging)}。", flush=True)
         raise
+    refresh_after_publish(ROOT)
     print(project_path(output / report), flush=True)
 
 

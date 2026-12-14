@@ -9,7 +9,10 @@ from pathlib import Path
 from shutil import rmtree
 from uuid import uuid4
 
-from AlgorithmLibrary.Common.archive import TEMPLATE_DIR, archive_path, render_report, validate_outputs
+from AlgorithmLibrary.Common.archive import (
+    refresh_after_publish, prepare_archive,
+    TEMPLATE_DIR, archive_path, render_report, validate_outputs,
+)
 from .followup_report import flat_report, halo_report
 from .run import HERE, ROOT, digest, project_path
 
@@ -76,12 +79,12 @@ def make_config(study, spec, experiment_id, staging, output, settings, record):
     }
 
 
-def run(study: str, experiment_id: str) -> Path:
+def run(study: str, experiment_id: str, question: str | None = None) -> Path:
     if not re.fullmatch(r"EXP_\d{4}", experiment_id):
         raise ValueError("实验编号须为 EXP_ 加四位数字。")
     spec = STUDIES[study]
     base = ROOT / "输出与评价" / HERE.name
-    output = archive_path(base / experiment_id, spec["purpose"], spec["sample"])
+    output = archive_path(base / experiment_id, spec["purpose"], spec["sample"], question)
     config_path = ROOT / "实验管理" / f"{HERE.name}_{experiment_id}.yaml"
     if config_path.exists() or (base / experiment_id).exists() or any(base.glob(f"{experiment_id}_*")):
         raise FileExistsError(f"{experiment_id} 已归档，请使用新编号。")
@@ -92,15 +95,16 @@ def run(study: str, experiment_id: str) -> Path:
     else:
         from .flat_field_experiment import run_experiment
     settings = json.loads((HERE / spec["params"]).read_text(encoding="utf-8-sig"))
-    staging = (base / f".{experiment_id}-{uuid4().hex}").resolve()
-    if staging.parent != base.resolve():
+    staging = (output.parent / f".{experiment_id}-{uuid4().hex}").resolve()
+    if staging.parent != output.parent.resolve():
         raise ValueError("暂存目录须位于本方案归档目录。")
-    staging.mkdir()
+    staging.mkdir(parents=True)
     try:
         run_experiment(settings["parameters"], staging)
         record = json.loads((staging / "run.json").read_text(encoding="utf-8-sig"))
         config = make_config(study, spec, experiment_id, staging, output, settings, record)
         report = staging / Path(config["output"]["report"]).name
+        prepare_archive(staging, config, config_path)
         report.write_text(render_report(staging, config, config_path, TEMPLATE_DIR), encoding="utf-8")
         validate_outputs(staging, config["output"])
         payload = json.dumps(config, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
@@ -115,12 +119,14 @@ def run(study: str, experiment_id: str) -> Path:
     finally:
         if staging.exists():
             rmtree(staging)
+    refresh_after_publish(ROOT)
     return output / report.name
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("study", choices=STUDIES)
+    parser.add_argument("--question", help="已有研究问题短题，临时想法也可复用。省略时归入随手试验。")
     parser.add_argument("--experiment-id", required=True)
     args = parser.parse_args()
-    print(run(args.study, args.experiment_id))
+    print(run(args.study, args.experiment_id, args.question))

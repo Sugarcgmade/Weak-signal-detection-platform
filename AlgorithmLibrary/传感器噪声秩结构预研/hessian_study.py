@@ -5,12 +5,14 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import re
-from tempfile import TemporaryDirectory
+from shutil import rmtree
+from uuid import uuid4
 
 import cv2
 import numpy as np
 
 from AlgorithmLibrary.Common.archive import (
+    refresh_after_publish, prepare_archive,
     TEMPLATE_DIR, archive_path, render_report, sample_folder, validate_outputs,
 )
 
@@ -140,12 +142,12 @@ def image_pair(path, data, low, high):
         encoded.tofile(destination)
 
 
-def execute(exp_id):
+def execute(exp_id, question=None):
     if not re.fullmatch(r"EXP_[0-9]{4}", exp_id):
         raise ValueError("use EXP_ followed by four digits")
     purpose, label = "二阶曲率分解与局部测光", "两档亮度五光斑"
     parent = ROOT / "输出与评价" / METHOD
-    out = archive_path(parent / exp_id, purpose, label)
+    out = archive_path(parent / exp_id, purpose, label, question)
     config_path = ROOT / "实验管理" / f"{METHOD}_{exp_id}.yaml"
     if config_path.exists() or any(parent.glob(exp_id+"_*")):
         raise FileExistsError(exp_id)
@@ -160,9 +162,12 @@ def execute(exp_id):
     output = dict(directory=rel, report=f"{rel}/{report}", numerical_record=f"{rel}/run.json", samples={})
     rows, inputs = [], []
     ranges = {"D_原图": [0, .065], "U_平滑分量": [0, .065], "R_残差": [-.02, .02], "T_光斑真值": [0, .05]}
-    with TemporaryDirectory(dir=parent) as staging:
-        stage = Path(staging)/out.name
-        stage.mkdir()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    stage = (out.parent / f".{exp_id}-{uuid4().hex}").resolve()
+    if stage.parent != out.parent.resolve():
+        raise ValueError("暂存目录超出归档位置。")
+    stage.mkdir()
+    try:
         for n, (level, spot, source, box, frames) in enumerate(suite, 1):
             key = f"{n:03d}"
             d, b, t = (frames[k] for k in "DBT")
@@ -202,7 +207,7 @@ def execute(exp_id):
         summary = "两个亮度版本各取同一场景五个光斑，固定参数求出平滑图 U 和有符号残差 R。"
         for level, vals in stats.items():
             summary += f"{level}版本的孔径信号留在 U 的比例中位数为 {vals['retained_fraction']:.1%}。"
-        content = dict(style="A", summary=summary,
+        content = dict(kind="comparison", summary=summary,
             confirmed="所有裁块的求解均通过原始–对偶间隙检查。两档已知形状测光的通量绝对相对误差中位数"
                 + "，".join(f"{k}为原域拟合 {v['original_fit_rel_error']:.1%}、二阶拟合 {v['curvature_fit_rel_error']:.1%}" for k,v in stats.items())+"。",
             uncertain="两档图共用场景与种子。已知位置与光斑形状给出了理想化测光条件，结果只适用于这批局部样本。",
@@ -222,6 +227,7 @@ def execute(exp_id):
                 col("U 的 RMSE","smooth_rmse","以 B+T 为参考，单位同输入"),
                 col("原域通量相对误差（绝对值）","original_fit_rel_error","同一单位通量模板，已知形状与中心"),
                 col("二阶通量相对误差（绝对值）","curvature_fit_rel_error","同一单位通量模板，已知形状与中心")]))
+        prepare_archive(stage, config, config_path)
         (stage/report).write_text(render_report(stage, config, config_path, TEMPLATE_DIR), encoding="utf-8")
         validate_outputs(stage, output)
         serialized = json.dumps(config, indent=2, ensure_ascii=False, allow_nan=False)+"\n"
@@ -234,10 +240,16 @@ def execute(exp_id):
                 f.close()
                 config_path.unlink(missing_ok=True)
                 raise
+    finally:
+        if stage.exists() and stage.parent == out.parent.resolve():
+            rmtree(stage)
+    refresh_after_publish(ROOT)
     print(json.dumps(stats, ensure_ascii=False))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--question", help="已有研究问题短题，临时想法也可复用。省略时归入随手试验。")
     parser.add_argument("--experiment-id", required=True)
-    execute(parser.parse_args().experiment_id)
+    args = parser.parse_args()
+    execute(args.experiment_id, args.question)

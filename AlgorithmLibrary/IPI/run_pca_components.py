@@ -1,6 +1,9 @@
 """对 ichoose_less 的已归档 PCA 重建图执行图像域 LRSD。"""
 
-from AlgorithmLibrary.Common.archive import archive_path, publish_brief, sample_folder, validate_outputs
+from AlgorithmLibrary.Common.archive import (
+    refresh_after_publish,
+    archive_path, publish_brief, sample_folder,
+)
 
 import argparse
 from hashlib import sha256
@@ -22,7 +25,7 @@ from 实验管理.replay_manifest import replay_manifest
 
 from .ipi import solve_apg
 from .run import (
-    BATCH_REPORT_TEMPLATE, METHOD_DIR, METRIC_VERSION,
+    METHOD_DIR, METRIC_VERSION,
     RING, ROOT, STOP_LABELS, matlab_grayscale, preview_path, project_path,
     read_input_image, write_component,
 )
@@ -260,21 +263,6 @@ def solve_pair(pair: dict, first_id: int, parameters: dict, staging: Path) -> tu
                      "response_sum": write_response_sum(pair, results, responses, staging)}
 
 
-def response_sum_report(comparisons: list[dict]) -> list[str]:
-    lines = ["### 两路稀疏响应相加", "",
-             "以已归档的图像域 $S_{\\mathrm{OC}}$ 和 $S_{\\mathrm{PC}}$ 逐像素作有符号相加。"
-             "每行四幅图使用同一裁剪。三列稀疏响应用同一对称刻度，零为中灰。相加全图沿用单路全图刻度。", ""]
-    for item in comparisons:
-        response = item["response_sum"]
-        path = response["detail"]["path"]
-        tiff = Path(response["output"]["target_response"])
-        png = preview_path(tiff).as_posix()
-        limits = response["detail"]["sparse_display_range"]
-        lines.extend([f"**{item['name']}**（放大刻度 ±{limits[1]:.5g}） · [相加全图 PNG](<{png}>) · [TIFF](<{tiff.as_posix()}>)",
-                      "", f"[![{item['name']} 相加对照](<{path}>)](<{path}>)", ""])
-    return lines
-
-
 def add_response_sum_config(config: dict, output: Path, comparisons: list[dict]) -> None:
     archived = config["output"]
     archived["response_sums"] = {}
@@ -292,93 +280,34 @@ def add_response_sum_config(config: dict, output: Path, comparisons: list[dict])
         archived["target_comparisons"].append(comparison)
 
 
-def make_report(experiment_id: str, config_path: Path, pca: dict, results: list[dict], comparisons: list[dict], method: dict) -> str:
-    template = BATCH_REPORT_TEMPLATE
-    sections = re.findall(r"^(## .+?) <!-- report:([a-z_]+) -->[ \t]*$", template.read_text(encoding="utf-8-sig"), re.MULTILINE)
-    keys = [key for _, key in sections]
-    if len(keys) != len(set(keys)) or not {"conditions", "samples", "results", "visuals"}.issubset(keys):
-        raise ValueError(f"{template.name} 的章节标记重复或缺失。")
-
-    conditions = [
-        f"- 同一批五张原图的 OC 和 PC 成对对照，共 {len(results)} 张 LRSD 输入。上次 PCA 归档了 OC 和 PC，本次将请求中的 OA 按 PC 处理。"
-        f" [前次 PCA 报告](<../../../{pca['output']['report']}>) · [实验配置](<../../../{project_path(config_path)}>) · [逐次迭代与 ROI 数值](run.json)",
-        f"- 复用 IPI {method['method_version']} 的 APG，将每路 PCA 重建图的有效区作为 $X$，直接拟合 $X \\approx L+S$。"
-        "计算采用有符号 float64 原始灰度。每张图的 OC 和 PC 使用相同的 $\\lambda=1/\\sqrt{\\max(H,W)}$。"
-        f"每路最多迭代 {MAX_ITERATIONS} 次，另沿用 IPI 的数值容差、秩和稀疏非零数停止条件。 [方案记录](../../../AlgorithmLibrary/IPI/METHOD_RECORD.md)",
-        f"- ROI 评价使用 {METRIC_VERSION} 的比例背景环（1.5、4.0）。分别使用各路 PCA 图与对应的稀疏分量计算 SCRG 和 BSF，仅统计有效覆盖区。",
-        "- [目标区域放大](#目标区域放大) · [两路相加](#两路稀疏响应相加) · [输入与分量全图](#全图)",
-    ]
-    samples = ["| 样本编号与短名 | PCA 输入 | 宽×高 · 有效区 | 原图和标注 |", "| --- | --- | --- | --- |"]
-    roi_count = sum(len(result["roi_results"]) for result in results)
-    result_rows = [
-        f"已分解 {len(results)} 张浮点图，按两路计算了 {roi_count} 组 ROI 统计值。"
-        "相对拟合残差为 $\\lVert X-L-S\\rVert_F/\\lVert X\\rVert_F$。秩和非零比例来自有效区。",
-        "", "| 样本编号与短名 | 迭代 | 停止原因 | $L$ 的秩 | $S$ 非零比例 | 相对拟合残差 |",
-        "| --- | ---: | --- | ---: | ---: | ---: |",
-    ]
-    metrics = [
-        "SCR 使用目标与背景环均值差的绝对值。背景环方差为零的结果标为未定义，放大图可直接查看该处响应。",
-        "", "| 样本编号与短名 | 标注框 | 输入 SCR | 稀疏分量 SCR | SCRG | 局部 BSF | 全局 BSF |",
-        "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
-    ]
-    full_images = ["| 样本编号与短名 | 共用刻度 | PCA 输入 | 低秩 $L$ | 稀疏 $S$ |", "| --- | ---: | --- | --- | --- |"]
-    used_metrics = ("scr_in", "scr_out", "scrg", "bsf_local", "bsf_global")
-    for result in results:
-        sample = f"{result['sample_id']} · {result['name']}"
-        files = {role: Path(result["output"][role]) for role in ROLE_NAMES}
-        h, w = result["input_shape"]
-        ch, cw = result["covered_shape"]
-        original = Path(result["original_scene"])
-        original_link = f"[原图](<../../../{original.as_posix()}>)"
-        if original.suffix.lower() in {".tif", ".tiff"}:
-            original_link += f" · [PNG](<../../../{preview_path(original).as_posix()}>)"
-        samples.append(f"| {sample} | [PCA {result['pca_sample_id']}](<../../../{result['input_image']}>) · "
-                       f"[PNG](<../../../{preview_path(Path(result['input_image'])).as_posix()}>) | "
-                       f"{w}×{h} · {cw}×{ch} | {original_link} · [标注](<../../../{result['annotation']}>) |")
-        last = result["apg_trace"][-1]
-        result_rows.append(f"| {sample} | {last['iteration']} | {STOP_LABELS[result['stop_reason']]} | {last['rank']} | "
-                           f"{last['cardinality'] / (ch * cw):.2%} | {last['relative_image_residual']:.2%} |")
-        for index, row in enumerate(result["roi_results"], 1):
-            cells = ["未定义" if row[key] is None else f"{row[key]:.3g}" for key in used_metrics]
-            metrics.append(f"| {sample} | {index} | {' | '.join(cells)} |")
-        cells = []
-        for role, alt in (("original", "输入"), ("low_rank", "低秩 L"), ("target_response", "稀疏 S")):
-            tiff, png = files[role].as_posix(), preview_path(files[role]).as_posix()
-            cells.append(f"[![{alt}](<{png}>)](<{png}>)<br>[TIFF](<{tiff}>)")
-        full_images.append(f"| {sample} | ±{result['display_range'][1]:.5g} | {' | '.join(cells)} |")
-
-    visuals = ["### 目标区域放大", "",
-               "同一行的三幅图采用相同裁剪和最近邻放大。橙框是现有标注。两列稀疏分量共享对称刻度，零为中灰。原图列使用原图显示刻度。", ""]
-    for item in comparisons:
-        path = item["path"]
-        sample_ids = " / ".join(item["sample_ids"])
-        visuals.append(f"**{item['name']}**（{sample_ids}，稀疏分量刻度 ±{item['sparse_display_range'][1]:.5g}）")
-        visuals.extend(["", f"[![{item['name']} 目标区域对照](<{path}>)](<{path}>)", ""])
-    visuals.extend(response_sum_report(comparisons))
-    visuals.extend(["### 全图", "", "同一原图的两路全图共享刻度。未覆盖的右侧和底部填零，预览以黑边显示。TIFF 保留原始有符号 float64 数值。", "", *full_images])
-
-    by_id = {result["sample_id"]: result for result in results}
-    observations = ["| 原图 | OC 的稀疏分量 | PC 的稀疏分量 |", "| --- | --- | --- |"]
-    for item in comparisons:
-        cells = []
-        for sample_id in item["sample_ids"]:
-            rows = by_id[sample_id]["roi_results"]
-            positive = sum(row["sparse_max"] > 0 for row in rows)
-            empty = sum(row["sparse_nonzero"] == 0 for row in rows)
-            cells.append(f"{positive}/{len(rows)} 个标注框内有正响应，{empty} 个框全零")
-        observations.append(f"| {item['name']} | {' | '.join(cells)} |")
-    observations.extend(["", "框内出现正响应只表示对应位置有亮响应，实际目标形状和框外杂波可在放大图与全图核对。"])
-    content = {"conditions": conditions, "samples": samples, "results": [*result_rows, "", *metrics],
-               "visuals": visuals, "observations": observations}
-    parts = [f"# {experiment_id} · ichoose_less PCA 重建图的 LRSD 对照",
-             f"采用模板 [{template.name}](../../报告模板/{template.name})。"]
-    parts.extend(f"{heading}\n\n" + "\n".join(content[key]) for heading, key in sections if key in content)
-    return "\n\n".join(parts) + "\n"
+def component_finding(results: list[dict]) -> str:
+    """Compare only matching annotated locations, independently of input order."""
+    scenes = {}
+    for item in results:
+        scores = {tuple(row["bounds_xyxy"]): row["scr_out"] for row in item["roi_results"]}
+        scenes.setdefault(item["pca_sample_id"], {})[item["branch"]] = scores
+    oc_higher = pc_higher = equal = missing = 0
+    for scene in scenes.values():
+        oc, pc = scene.get("OC", {}), scene.get("PC", {})
+        for box in oc.keys() | pc.keys():
+            if oc.get(box) is None or pc.get(box) is None:
+                missing += 1
+            elif oc[box] > pc[box]:
+                oc_higher += 1
+            elif oc[box] < pc[box]:
+                pc_higher += 1
+            else:
+                equal += 1
+    excluded = f"，另有 {missing} 个框无法比较" if missing else ""
+    return (f"按稀疏输出的局部信杂比（SCR）比较，{oc_higher + pc_higher + equal} 个可比标注框中，"
+            f"OC 较高 {oc_higher} 个，PC 较高 {pc_higher} 个，相同 {equal} 个{excluded}。"
+            "这些数值只反映已知位置的区分度。")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--purpose", default="图像域双路对照", help="本次实验目的，用于归档目录和摘要。")
+    parser.add_argument("--question", help="已有研究问题短题，临时想法也可复用。省略时归入随手试验。")
     parser.add_argument("--experiment-id", required=True)
     args = parser.parse_args()
     experiment_id = args.experiment_id
@@ -399,11 +328,11 @@ def main() -> None:
     print(f"{len(pairs)} 张原图及 10 张 PCA TIFF 已通过检查。", flush=True)
     purpose = args.purpose
     sample_short_name = f"精选{len(pairs)}景_{2 * len(pairs)}张分量"
-    output = archive_path(output, purpose, sample_short_name)
+    output = archive_path(output, purpose, sample_short_name, args.question)
     staging = (output.parent / f".{experiment_id}-{uuid4().hex}").resolve()
     if staging.parent != output.parent.resolve():
         raise ValueError("暂存目录须位于 IPI 输出目录内。")
-    staging.mkdir()
+    staging.mkdir(parents=True)
     try:
         results, comparisons = [], []
         for pair in pairs:
@@ -412,7 +341,6 @@ def main() -> None:
             comparisons.append(comparison)
 
         report_name = f"{experiment_id}_ichoose_less_{len(results)}张_OC与PC.md"
-        (staging / report_name).write_text(make_report(experiment_id, config_path, pca, results, comparisons, method), encoding="utf-8")
         write_json(staging / "run.json", {"scene_count": len(pairs), "sample_count": len(results), "samples": results,
                                           "comparisons": comparisons, "numpy_version": np.__version__, "opencv_version": cv2.__version__})
         config = {
@@ -437,14 +365,17 @@ def main() -> None:
             "replay": replay_manifest("IPI_image_domain"),
         }
         add_response_sum_config(config, output, comparisons)
+        config["evaluation"]["report_columns"] = [{
+            "title": "输出信杂比 SCR", "reason": "比较同一位置的 PC 和 OC 稀疏响应",
+            "values": {r["sample_id"]: [row["scr_out"] for row in r["roi_results"]] for r in results},
+        }]
         config.update(purpose=purpose, sample_short_name=sample_short_name)
         if (staging / "run.json").is_file():
             config["output"]["numerical_record"] = (output / "run.json").relative_to(ROOT).as_posix()
-        validate_outputs(staging, config["output"])
         publish_brief(staging, staging / report_name, config, config_path,
-                      summary=f"{len(pairs)} 个场景的 PC 和 OC 重建图均完成图像域分解。",
+                      summary=component_finding(results),
                       confirmed=f"共生成 {len(results)} 路稀疏响应，{len(comparisons)} 组同景对照。",
-                      comparison="逐场景对照 PC、OC 重建图的稀疏响应及其图像域相加结果。")
+                      comparison=f"{len(pairs)} 组同景同框 · 主成分（PC）、正交补（OC）及两路稀疏响应相加")
         file = config_path.open("x", encoding="utf-8")
         try:
             with file:
@@ -463,6 +394,7 @@ def main() -> None:
     finally:
         if staging.exists():
             rmtree(staging)
+    refresh_after_publish(ROOT)
     print(project_path(output / report_name), flush=True)
 
 

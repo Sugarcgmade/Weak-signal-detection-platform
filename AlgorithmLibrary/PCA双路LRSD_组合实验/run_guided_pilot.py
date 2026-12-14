@@ -16,6 +16,7 @@ import cv2
 import numpy as np
 
 from AlgorithmLibrary.Common.archive import (
+    refresh_after_publish, prepare_archive,
     TEMPLATE_DIR, archive_path, format_detection_result, render_report, sample_folder, validate_outputs,
 )
 from AlgorithmLibrary.IPI.ipi import PatchGrid
@@ -218,7 +219,8 @@ def _reader_report(rows: list[dict], froc: dict, evaluation: dict) -> dict:
         residual = oc_result["trace"][-1]["relative_patch_residual"]
         kkt_table.append(f"| {row['sample_id']} | {' | '.join(pairs)} | {cardinality} | {oc_result['stop_reason']} / {residual:.3g} |")
     return {
-        "style": "A",
+        "kind": "comparison", "focus_roles": ["legacy", "guided", "ipi", "oc"],
+        "labels": ROLES,
         "summary": (
             f"合成组在 FPPI≤{primary:g} 个/图时，OC 导引为 {format_operating_point(guided)}。"
             f"仅 OC、旧双路和直接 IPI 分别为 "
@@ -317,6 +319,7 @@ def _config(experiment_id: str, design: dict, ipi: dict, output: Path, report_na
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--question", help="已有研究问题短题，临时想法也可复用。省略时归入随手试验。")
     parser.add_argument("--experiment-id", required=True)
     args = parser.parse_args()
     experiment_id = args.experiment_id
@@ -335,10 +338,10 @@ def main() -> None:
     if apg_parameters["lambda_weight"] is None:
         apg_parameters["lambda_weight"] = 1 / sqrt(max(grid.image_shape))
     purpose, sample_short_name = "OC导引PC稀疏阈值预试", f"弱光{len(samples)}图"
-    output = archive_path(base, purpose, sample_short_name)
+    output = archive_path(base, purpose, sample_short_name, args.question)
     report_name = f"{experiment_id}_弱光_{len(samples)}张.md"
-    staging = base.parent / f".{experiment_id}-{uuid4().hex}"
-    staging.mkdir()
+    staging = output.parent / f".{experiment_id}-{uuid4().hex}"
+    staging.mkdir(parents=True)
     print(f"{len(samples)} 张输入及标注已预检。", flush=True)
     try:
         rows = [_run_sample(sample, grid, apg_parameters, design, staging) for sample in samples]
@@ -357,6 +360,7 @@ def main() -> None:
             "code_sha256": {project_path(path): sha256(path.read_bytes()).hexdigest() for path in sources},
         })
         config = _config(experiment_id, design, ipi, output, report_name, rows, froc, purpose, sample_short_name)
+        prepare_archive(staging, config, config_path)
         report = render_report(staging, config, config_path, TEMPLATE_DIR)
         (staging / report_name).write_text(report, encoding="utf-8")
         validate_outputs(staging, config["output"])
@@ -382,6 +386,7 @@ def main() -> None:
     except BaseException:
         print(f"本次未发布，已产生产物位于 {project_path(staging)}。", flush=True)
         raise
+    refresh_after_publish(ROOT)
     print(project_path(output / report_name), flush=True)
 
 

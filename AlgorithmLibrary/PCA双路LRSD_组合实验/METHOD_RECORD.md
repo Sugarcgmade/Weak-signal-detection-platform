@@ -22,7 +22,7 @@
 
 ## 运行与输出
 
-从项目根目录运行。复算选择尚未使用的实验编号。
+在项目根目录运行。按[归档与题名确认规则](../../输出与评价/AGENTS.md#选择归档位置)分组。示例编号已有归档，复算时更换编号并核对 IPI 基线的边缘模式。
 
 ```powershell
 $env:OPENBLAS_NUM_THREADS = '8'
@@ -173,7 +173,6 @@ $env:OPENBLAS_NUM_THREADS = '2'
 | 1.4-pilot | 在相同盲候选和投影字典求解中比较固定圆形与逐候选自选椭圆模板。 |
 | 1.5-pilot | 仅用旧开发阈值比较新确认背景，加入圆形双路和原图匹配读出的邻域互证。 |
 
-归档按 `--purpose` 指定的实验目的和样本短名命名，样本内原图与分量同目录。[阅读与归档](../../输出与评价/README.md)
 ## 从图像数组调用
 
 `AlgorithmLibrary.PCA双路LRSD_组合实验.decomposition.decompose_image(image, patch_height=..., patch_width=..., y_step=..., x_step=..., n_components=..., **solver_parameters)` 返回 PC、OC、双路融合响应及求解诊断。实验用原版 IPI 基线和标注另行评价。
@@ -181,3 +180,7 @@ $env:OPENBLAS_NUM_THREADS = '2'
 命令行默认使用方案自带的精选五图。用 `--method-config` 指向同字段结构的自定义配置时，`samples` 中的图像和标注路径以项目根为起点。用 `--input-directory` 可指定这些路径的基准目录。每张图对应一个已有的原版 IPI 基线，运行前核对原图 SHA-256、实际参数和覆盖区。样本设置的 `baseline.config` 可显式引用该 IPI 实验配置。
 
 默认使用 IPI 参数中的 `edge` 贴边模式。旧精选五图的 IPI 基线使用原版固定步长，运行时须指定 `--boundary-mode legacy`；若使用 `edge`，须先为相同图像生成贴边模式的 IPI 基线并在配置中指定。不同覆盖模式的基线不能混用。
+
+冻结邻域互证对照的报告通过公共模板生成。仅在标注顺序与同帧两个目标的峰值对应时，分列弱、亮光斑命中。这一展示不改变检测阈值与匹配规则。
+
+按[统一报告规则](../../输出与评价/报告模板/AGENTS.md)直接从实验配置和数值记录生成一份报告。

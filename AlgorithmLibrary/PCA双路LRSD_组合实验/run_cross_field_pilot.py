@@ -15,6 +15,7 @@ import cv2
 import numpy as np
 
 from AlgorithmLibrary.Common.archive import (
+    refresh_after_publish, prepare_archive,
     TEMPLATE_DIR, archive_path, format_detection_rate, format_detection_result, render_report, sample_folder, validate_outputs,
 )
 from AlgorithmLibrary.IPI.ipi import PatchGrid
@@ -253,7 +254,8 @@ def _report(rows: list[dict], froc: dict, selection: dict, fixed: dict, budget: 
     exclusions = {name: sorted(source["excluded_samples"]) for name, source in froc.items() if source["excluded_samples"]}
     admission = f"共有样本排除记录见 run.json，样本编号 {exclusions}。" if exclusions else "各组图像均通过同一 FROC 输入预检。"
     return {
-        "style": "A", "summary": summary,
+        "kind": "comparison", "focus_roles": ["raw_clean", "dictionary_split", "ipi_clean", "legacy_clean"],
+        "labels": LABELS, "summary": summary,
         "confirmed": (
             f"确认集盲候选覆盖 {candidate_count}/{sum(len(row['roi_boxes_xyxy']) for row in confirm_rows)} 个标注框的 NCE 半径。"
             f"冻结阈值下，未拆分字典、独立双路字典、仅 OC 字典的目标检出率和虚警数分别为 "
@@ -330,8 +332,10 @@ def _config(experiment_id: str, design: dict, base_path: Path, base: dict, ipi: 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--question", help="已有研究问题短题，临时想法也可复用。省略时归入随手试验。")
     parser.add_argument("--experiment-id", required=True)
-    experiment_id = parser.parse_args().experiment_id
+    args = parser.parse_args()
+    experiment_id = args.experiment_id
     if not re.fullmatch(r"EXP_\d{4}", experiment_id):
         parser.error("实验编号格式为 EXP_0004。")
     base_output = ROOT / "输出与评价" / METHOD_DIR.name / experiment_id
@@ -352,10 +356,10 @@ def main() -> None:
     samples = prepare_cross_field_samples(design, base)
     print(f"{len(samples)} 张输入与标注预检通过。", flush=True)
     purpose, short_name = "跨领域结构与读出验证", f"弱光{len(samples)}图"
-    directory = archive_path(base_output, purpose, short_name)
+    directory = archive_path(base_output, purpose, short_name, args.question)
     report = f"{experiment_id}_弱光_{len(samples)}张.md"
-    staging = base_output.parent / f".{experiment_id}-{uuid4().hex}"
-    staging.mkdir()
+    staging = directory.parent / f".{experiment_id}-{uuid4().hex}"
+    staging.mkdir(parents=True)
     start = perf_counter()
     rows, froc = [], {}
     locked_k = {}
@@ -387,6 +391,7 @@ def main() -> None:
         write_json(staging / "run.json", numerical)
         config = _config(experiment_id, design, base_path, base, ipi, apg, directory, directory / report,
                          rows, numerical, purpose, short_name)
+        prepare_archive(staging, config, config_path)
         (staging / report).write_text(render_report(staging, config, config_path, TEMPLATE_DIR), encoding="utf-8")
         validate_outputs(staging, config["output"])
         content = json.dumps(config, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
@@ -412,6 +417,7 @@ def main() -> None:
     except BaseException:
         print(f"本次未发布，已产生产物位于 {project_path(staging)}。", flush=True)
         raise
+    refresh_after_publish(ROOT)
     print(project_path(directory / report), flush=True)
 
 

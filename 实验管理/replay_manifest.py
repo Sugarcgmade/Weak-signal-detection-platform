@@ -45,7 +45,7 @@ def software_environment() -> dict:
 
 def replay_manifest(method_name: str) -> dict:
     return {
-        "code_sha256": {path: sha256_file(SOURCE_ROOT / path) for path in CODE_BY_METHOD[method_name]},
+        "code_sha256": {path: sha256_file(SOURCE_ROOT / path) for path in (*CODE_BY_METHOD[method_name], "AlgorithmLibrary/Common/archive.py")},
         "environment": software_environment(),
         "tolerance": TOLERANCE.copy(),
     }
